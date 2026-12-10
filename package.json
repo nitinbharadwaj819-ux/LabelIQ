@@ -1,0 +1,13 @@
+{
+  "name": "labeliq",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "npm ci --prefix backend && npm ci --include=dev --prefix frontend && npm run build --prefix frontend",
+    "start": "node backend/server.js",
+    "test": "npm test --prefix backend"
+  }
+}

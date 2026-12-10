@@ -1,0 +1,20 @@
+# secrets
+.env
+.env.*
+
+# dependencies and builds
+node_modules/
+.venv/
+venv/
+__pycache__/
+frontend/build/
+
+# data: only the two small CSVs the site needs are committed
+data-pipeline/*.parquet
+data-pipeline/*.csv
+!data-pipeline/mysql_products.csv
+!data-pipeline/mysql_product_ingredients.csv
+
+.frontend-git-backup/
+.DS_Store
+*.log
