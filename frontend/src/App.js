@@ -4,7 +4,7 @@ import './App.css';
 import ProductModal from './ProductModal';
 import LabelScanner from './LabelScanner';
 
-// Same address as the site; in development, package.json proxies /api to port 5001
+// Same address as the site; in development, setupProxy.js sends /api to port 5001
 const API_BASE = '';
 
 const QUICK_SHELVES = [
