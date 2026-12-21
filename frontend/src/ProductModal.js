@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import ProductImage from './ProductImage';
+import { NutriScoreStrip, NovaBadge } from './foodScores';
 
 const REPORT_REASONS = [
   { value: 'ingredients', label: 'Ingredients are wrong or out of date' },
@@ -104,7 +105,7 @@ function ReportProblem({ productId }) {
   );
 }
 
-function ProductModal({ isOpen, onClose, product, loading, error, cleanName }) {
+function ProductModal({ isOpen, onClose, product, loading, error, cleanName, onShowHowWeGrade }) {
   const cardRef = useRef(null);
   const closeRef = useRef(null);
 
@@ -289,6 +290,41 @@ function ProductModal({ isOpen, onClose, product, loading, error, cleanName }) {
                 </div>
               )}
             </div>
+
+            <button type="button" className="lq-report-link" onClick={onShowHowWeGrade}>
+              How are grades worked out?
+            </button>
+
+            <section className="lq-modal-section" aria-labelledby="lq-nutrition-heading">
+              <h3 id="lq-nutrition-heading" className="lq-modal-h3">Nutrition &amp; Processing</h3>
+              <div className="lq-score-grid">
+                <div>
+                  <div className="lq-score-label">Nutri-Score</div>
+                  <NutriScoreStrip grade={product.nutriscore_grade} />
+                </div>
+                <div>
+                  <div className="lq-score-label">Processing</div>
+                  <NovaBadge group={product.nova_group} />
+                </div>
+              </div>
+
+              <div className="lq-score-label" style={{ marginTop: '14px' }}>Allergens</div>
+              {product.allergens ? (
+                <div className="lq-allergen-list">
+                  <span className="lq-allergen-contains">Contains:</span>
+                  {product.allergens.split(', ').map((a) => (
+                    <span key={a} className="lq-allergen-chip">{a}</span>
+                  ))}
+                </div>
+              ) : (
+                <p className="lq-score-note" style={{ marginTop: 0 }}>
+                  {rawIngredients ? 'None listed.' : 'Unknown.'} This doesn’t mean the product is allergen-free.
+                </p>
+              )}
+              <p className="lq-score-note">
+                Scores and allergens are from Open Food Facts. Always check the packet if you have an allergy.
+              </p>
+            </section>
 
             {rawIngredients && (
               <div style={{ borderTop: '1px solid #e8eaed', marginTop: '20px', paddingTop: '16px' }}>

@@ -1,9 +1,11 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import './App.css';
 import ProductModal from './ProductModal';
 import LabelScanner from './LabelScanner';
 import ProductImage from './ProductImage';
+import HowWeGrade from './HowWeGrade';
+import { nutriGrade, novaGroup } from './foodScores';
 
 // Same address as the site; in development, setupProxy.js sends /api to port 5001
 const API_BASE = '';
@@ -18,6 +20,14 @@ const QUICK_SHELVES = [
   { label: 'Dabur', query: 'dabur', icon: '🌿' },
   { label: 'Haldiram', query: 'haldiram', icon: '🥨' }
 ];
+
+const FILTERS = [
+  { key: 'graded', label: 'Graded only' },
+  { key: 'cleanish', label: 'Grade A–B' },
+  { key: 'noPalm', label: 'No palm oil' },
+  { key: 'notUltra', label: 'Not ultra-processed' }
+];
+const NO_FILTERS = { graded: false, cleanish: false, noPalm: false, notUltra: false };
 
 function getGradeMeta(riskCount, hasIngredients) {
   // Without an ingredient list there is nothing to grade: unknown, not clean
@@ -68,6 +78,8 @@ function App() {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchError, setSearchError] = useState(null);
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const searchSeq = useRef(0); // ignore replies to older searches
 
   // Analytics state (status prevents repeat fetch loops on empty/error responses)
   const [brandData, setBrandData] = useState([]);
@@ -111,9 +123,10 @@ function App() {
   const [modalLoading, setModalLoading] = useState(false);
   const [modalError, setModalError] = useState(null);
 
-  const runSearch = async (searchTerm, signal) => {
+  const runSearch = async (searchTerm, signal, activeFilters) => {
     const trimmed = String(searchTerm || '').trim();
     if (!trimmed) return;
+    const seq = ++searchSeq.current;
 
     setLoading(true);
     setSearchError(null);
@@ -121,18 +134,23 @@ function App() {
 
     try {
       const res = await axios.get(`${API_BASE}/api/search`, {
-        params: { q: trimmed },
+        params: {
+          q: trimmed,
+          ...Object.fromEntries(Object.entries(activeFilters || NO_FILTERS).filter(([, v]) => v).map(([k]) => [k, '1']))
+        },
         timeout: REQUEST_TIMEOUT_MS,
         signal
       });
+      if (seq !== searchSeq.current) return;
       setResults(Array.isArray(res.data) ? res.data : []);
     } catch (error) {
       if (axios.isCancel(error) || error.code === 'ERR_CANCELED') return;
+      if (seq !== searchSeq.current) return;
       console.error('Error fetching search results:', error);
       setResults([]);
       setSearchError('Could not load products right now. Please try again.');
     } finally {
-      if (!signal?.aborted) {
+      if (!signal?.aborted && seq === searchSeq.current) {
         setLoading(false);
       }
     }
@@ -141,7 +159,7 @@ function App() {
   // Runs strictly once on mount with clean cancellation
   useEffect(() => {
     const controller = new AbortController();
-    runSearch('chips', controller.signal);
+    runSearch('chips', controller.signal, NO_FILTERS);
     return () => controller.abort();
   }, []);
 
@@ -172,13 +190,31 @@ function App() {
     e.preventDefault();
     if (!query.trim()) return;
     setActiveTab('search');
-    runSearch(query);
+    runSearch(query, undefined, filters);
   };
 
   const handleQuickShelf = (term) => {
     setQuery(term);
     setActiveTab('search');
-    runSearch(term);
+    runSearch(term, undefined, filters);
+  };
+
+  const toggleFilter = (key) => {
+    const next = { ...filters, [key]: !filters[key] };
+    setFilters(next);
+    runSearch(activeSearchLabel, undefined, next);
+  };
+
+  const clearFilters = () => {
+    setFilters(NO_FILTERS);
+    runSearch(activeSearchLabel, undefined, NO_FILTERS);
+  };
+
+  const anyFilter = Object.values(filters).some(Boolean);
+
+  const showHowWeGrade = () => {
+    setIsModalOpen(false);
+    setActiveTab('about');
   };
 
   const handleProductClick = async (productId) => {
@@ -306,6 +342,9 @@ function App() {
                 >
                   Scan Any Packet →
                 </button>
+                <button type="button" className="lq-hero-link" onClick={showHowWeGrade}>
+                  How we grade
+                </button>
               </div>
             </section>
 
@@ -335,13 +374,33 @@ function App() {
               </span>
             </div>
 
+            <div className="lq-filter-row" role="group" aria-label="Filter results">
+              {FILTERS.map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  className={`lq-filter-chip ${filters[f.key] ? 'active' : ''}`}
+                  aria-pressed={filters[f.key]}
+                  onClick={() => toggleFilter(f.key)}
+                >
+                  {filters[f.key] && <span aria-hidden="true">✓ </span>}
+                  {f.label}
+                </button>
+              ))}
+              {anyFilter && (
+                <button type="button" className="lq-report-link lq-filter-clear" onClick={clearFilters}>
+                  Clear filters
+                </button>
+              )}
+            </div>
+
             {searchError ? (
               <div className="lq-empty-state" style={{ color: '#dc2626' }}>
                 <strong style={{ display: 'block', marginBottom: '8px' }}>{searchError}</strong>
                 <button
                   type="button"
                   className="lq-btn-primary"
-                  onClick={() => runSearch(activeSearchLabel)}
+                  onClick={() => runSearch(activeSearchLabel, undefined, filters)}
                 >
                   Retry Search
                 </button>
@@ -351,9 +410,11 @@ function App() {
             ) : results.length === 0 ? (
               <div className="lq-empty-state">
                 <strong style={{ color: '#1c1c1c', display: 'block', marginBottom: '6px' }}>
-                  No products found for “{activeSearchLabel}”
+                  {anyFilter ? `No products match these filters for “${activeSearchLabel}”` : `No products found for “${activeSearchLabel}”`}
                 </strong>
-                Try another snack name, or switch to <strong>Scan Label</strong> to audit any packet directly.
+                {anyFilter
+                  ? 'Try removing a filter.'
+                  : <>Try another snack name, or switch to <strong>Scan Label</strong> to audit any packet directly.</>}
               </div>
             ) : (
               <div className="lq-product-grid">
@@ -384,6 +445,18 @@ function App() {
                         <div className="lq-card-brand">{product.brand || 'Indian Brand'}</div>
                         <h3 className="lq-card-title">{cleanName(product.product_name)}</h3>
                         <div className="lq-card-cat">{product.category || 'Packaged Food'}</div>
+                        {(nutriGrade(product.nutriscore_grade) || novaGroup(product.nova_group) === 4) && (
+                          <div className="lq-card-badges">
+                            {nutriGrade(product.nutriscore_grade) && (
+                              <span className={`lq-mini-badge ns-${nutriGrade(product.nutriscore_grade)}`}>
+                                Nutri-Score {nutriGrade(product.nutriscore_grade).toUpperCase()}
+                              </span>
+                            )}
+                            {novaGroup(product.nova_group) === 4 && (
+                              <span className="lq-mini-badge lq-mini-ultra">Ultra-processed</span>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       <div className="lq-card-footer">
@@ -536,9 +609,15 @@ function App() {
 
         {/* === TAB 3: LIVE LABEL SCANNER === */}
         {activeTab === 'scanner' && <LabelScanner />}
+
+        {/* === HOW WE GRADE === */}
+        {activeTab === 'about' && <HowWeGrade onBack={() => setActiveTab('search')} />}
       </main>
 
       <footer className="lq-footer">
+        <button type="button" className="lq-report-link lq-footer-link" onClick={showHowWeGrade}>
+          How LabelIQ grades products
+        </button>
         For general information only, not medical advice. Results come from ingredient lists shared by
         the public and automatic label reading, so they can be wrong or incomplete. Always check the packet.
         Product data ©{' '}
@@ -553,6 +632,7 @@ function App() {
         product={selectedProduct}
         loading={modalLoading}
         error={modalError}
+        onShowHowWeGrade={showHowWeGrade}
         cleanName={cleanName}
       />
     </div>

@@ -1,3 +1,6 @@
+// Used by the search filter "No palm oil" (server.js)
+const PALM_OIL = 'Palm / Palmolein Oil';
+
 const ADDITIVE_RULES = [
   // Hidden Sugars
   { name: 'Maltodextrin', category: 'Hidden Sugar', pattern: /\bmaltodextrin\b/i, note: 'High-glycemic starch derivative that spikes blood sugar rapidly.' },
@@ -7,7 +10,7 @@ const ADDITIVE_RULES = [
   { name: 'Refined Sugar / Sucrose', category: 'Hidden Sugar', pattern: /\b(?:refined\s+sugar|sugar|sucrose|fructose)\b/i, note: 'Added simple sugar.' },
 
   // Refined & Palm Oils
-  { name: 'Palm / Palmolein Oil', category: 'Refined Oil / Fat', pattern: /\b(?:palm\s+oil|palmolein|edible\s+vegetable\s+oil\s*\(palm)/i, note: 'High in saturated fat; widely used in Indian packaged snacks.' },
+  { name: PALM_OIL, category: 'Refined Oil / Fat', pattern: /\b(?:palm\s+oil|palmolein|edible\s+vegetable\s+oil\s*\(palm)/i, note: 'High in saturated fat; widely used in Indian packaged snacks.' },
   { name: 'Hydrogenated / Interesterified Fat', category: 'Refined Oil / Fat', pattern: /\b(?:hydrogenated|interesterified)\s+(?:vegetable\s+)?(?:oil|fat)\b/i, note: 'Chemically modified fat associated with cardiovascular risk.' },
 
   // Preservatives & Synthetic Antioxidants (FSSAI INS Codes)
@@ -116,4 +119,4 @@ function auditIngredientText(rawText) {
   };
 }
 
-module.exports = { auditIngredientText };
+module.exports = { auditIngredientText, ADDITIVE_RULES, PALM_OIL };

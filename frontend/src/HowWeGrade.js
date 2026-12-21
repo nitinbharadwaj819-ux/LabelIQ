@@ -1,0 +1,132 @@
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
+import { NOVA_GROUPS } from './foodScores';
+
+const GRADES = [
+  { grade: 'A', rule: 'No tracked additives found', className: 'grade-A' },
+  { grade: 'B', rule: '1 tracked additive', className: 'grade-B' },
+  { grade: 'C', rule: '2 tracked additives', className: 'grade-C' },
+  { grade: 'D', rule: '3–4 tracked additives', className: 'grade-D' },
+  { grade: 'F', rule: '5 or more tracked additives', className: 'grade-F' },
+  { grade: '?', rule: 'Not graded: no English ingredient list yet', className: 'grade-unknown' }
+];
+
+function HowWeGrade({ onBack }) {
+  const [rules, setRules] = useState([]);
+  const [rulesError, setRulesError] = useState(false);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    const controller = new AbortController();
+    axios
+      .get('/api/rules', { signal: controller.signal, timeout: 70000 })
+      .then((res) => setRules(Array.isArray(res.data) ? res.data : []))
+      .catch((err) => {
+        if (err.code !== 'ERR_CANCELED') setRulesError(true);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const byCategory = rules.reduce((groups, rule) => {
+    (groups[rule.category] = groups[rule.category] || []).push(rule);
+    return groups;
+  }, {});
+
+  return (
+    <article className="lq-about">
+      <button type="button" className="lq-report-link lq-about-back" onClick={onBack}>
+        ← Back to catalog
+      </button>
+
+      <h1>How LabelIQ grades products</h1>
+      <p className="lq-about-lead">
+        LabelIQ reads a product’s ingredient list and counts how many ingredients from a fixed list of
+        added sugars, refined fats, synthetic colours, preservatives, flavour enhancers, artificial
+        sweeteners and emulsifiers it contains. The label scanner and the catalog use exactly the same rules.
+      </p>
+
+      <section>
+        <h2>The grade</h2>
+        <ul className="lq-about-grades">
+          {GRADES.map((g) => (
+            <li key={g.grade}>
+              <span className={`lq-about-grade ${g.className}`}>{g.grade}</span>
+              {g.rule}
+            </li>
+          ))}
+        </ul>
+        <p>
+          The grade counts additives; it is <strong>not</strong> a safety rating. Every additive on the list is
+          permitted by FSSAI, and the grade does not consider how much of each is used. It also says nothing
+          about calories, salt or fat. For that, look at the Nutri-Score below.
+        </p>
+      </section>
+
+      <section>
+        <h2>How the ingredient list is read</h2>
+        <ul>
+          <li>INS / E numbers are decoded, including lists like “Flavour enhancers (INS 627, 631)”.</li>
+          <li>Claims such as “No added sugar” or “Free from MSG” are ignored, so they don’t count as the ingredient itself.</li>
+          <li>Each ingredient is counted once, even if it appears several times.</li>
+          <li>Label photos are read in your browser. Only the text is sent to LabelIQ; the photo never leaves your device.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>What we look for</h2>
+        {rulesError && <p>Could not load the list right now. Please try again later.</p>}
+        {!rulesError && rules.length === 0 && <p>Loading the list…</p>}
+        <div className="lq-about-rules">
+          {Object.entries(byCategory).map(([category, items]) => (
+            <div key={category} className="lq-about-rule-group">
+              <h3>{category}</h3>
+              <ul>
+                {items.map((rule) => (
+                  <li key={rule.name}>
+                    <strong>{rule.name}</strong>: {rule.note}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2>Nutri-Score and NOVA</h2>
+        <p>
+          Product pop-ups also show two scores calculated by Open Food Facts, when they are available:
+        </p>
+        <ul>
+          <li>
+            <strong>Nutri-Score (A to E)</strong> rates overall nutrition: sugar, salt, saturated fat and
+            calories count against a product; fibre, protein, fruit and vegetables count for it.
+          </li>
+          <li>
+            <strong>NOVA (1 to 4)</strong> describes how processed a food is:{' '}
+            {Object.entries(NOVA_GROUPS)
+              .map(([n, g]) => `${n} = ${g.label.toLowerCase()}`)
+              .join('; ')}
+            .
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Where the data comes from</h2>
+        <p>
+          Products, ingredient lists, photos, allergens and scores come from{' '}
+          <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>, a free
+          database built by volunteers, filtered to products sold in India. Entries can be incomplete or out of
+          date, so always check the packet, especially for allergies. You can add or correct a product on Open
+          Food Facts, or use “Report a problem” in any product pop-up.
+        </p>
+        <p>
+          LabelIQ is for general information only and is not medical or dietary advice.
+        </p>
+      </section>
+    </article>
+  );
+}
+
+export default HowWeGrade;

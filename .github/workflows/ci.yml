@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      # Same build command Render runs (installs backend + frontend, builds the site).
+      # CI=true makes the React build fail on any lint warning.
+      - name: Install and build
+        run: npm run build
+        env:
+          CI: true
+
+      - name: Unit and API tests
+        run: npm test

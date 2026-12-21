@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
 const db = require('./db'); 
-const { auditIngredientText } = require('./labelAuditor');
+const { auditIngredientText, ADDITIVE_RULES, PALM_OIL } = require('./labelAuditor');
 
 const app = express();
 
@@ -53,18 +53,34 @@ app.get('/api/search', (req, res) => {
         // Escape LIKE wildcards so "%" does not match everything
         const searchTerm = `%${searchQuery.replace(/[\\%_]/g, '\\$&')}%`;
         
-        // Find products matching the search term, sorted by highest risk first
+        // Optional filters (?graded=1&cleanish=1&noPalm=1&notUltra=1). "A-B" and "no palm oil"
+        // only make sense for products we could grade, so they imply graded=1.
+        const on = (name) => req.query[name] === '1';
+        const conditions = ["(p.product_name LIKE ? ESCAPE '\\' OR p.brand LIKE ? ESCAPE '\\')"];
+        if (on('graded') || on('cleanish') || on('noPalm')) conditions.push("p.ingredients_text != ''");
+        const params = [searchTerm, searchTerm];
+        if (on('noPalm')) {
+            conditions.push(`NOT EXISTS (SELECT 1 FROM product_ingredients x
+                WHERE x.product_id = p.product_id AND x.exact_ingredient = ?)`);
+            params.push(PALM_OIL);
+        }
+        if (on('notUltra')) conditions.push("p.nova_group IN ('1', '2', '3')");
+        const having = on('cleanish') ? 'HAVING risk_count <= 1' : '';
+
+        // Find matching products, most flagged first
         const rows = db.query(
             `SELECT p.product_id, p.product_name, p.brand, p.category, p.image_url,
+                    p.nutriscore_grade, p.nova_group,
                     p.ingredients_text != '' AS has_ingredients,
                     COUNT(DISTINCT pi.exact_ingredient) AS risk_count
              FROM products p
              LEFT JOIN product_ingredients pi ON p.product_id = pi.product_id
-             WHERE p.product_name LIKE ? ESCAPE '\\' OR p.brand LIKE ? ESCAPE '\\'
-             GROUP BY p.product_id, p.product_name, p.brand, p.category
+             WHERE ${conditions.join(' AND ')}
+             GROUP BY p.product_id
+             ${having}
              ORDER BY risk_count DESC, has_ingredients DESC, p.product_name ASC
              LIMIT 20`,
-            [searchTerm, searchTerm]
+            params
         );
 
         res.json(rows);
@@ -179,7 +195,13 @@ app.post('/api/audit-label', (req, res) => {
 });
 
 // ==========================================
-// 6. REPORT A PROBLEM WITH A PRODUCT
+// 6. LIST OF TRACKED ADDITIVES ("How we grade" page)
+// ==========================================
+const RULES_LIST = ADDITIVE_RULES.map(({ name, category, note }) => ({ name, category, note }));
+app.get('/api/rules', (req, res) => res.json(RULES_LIST));
+
+// ==========================================
+// 7. REPORT A PROBLEM WITH A PRODUCT
 // ==========================================
 // Reports are written to the server log as one "[REPORT]" JSON line each
 // (Render dashboard > Logs, search "[REPORT]"). No IP or personal data is kept.
@@ -237,6 +259,10 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5001;
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`);
+    });
+}
+
+module.exports = app;

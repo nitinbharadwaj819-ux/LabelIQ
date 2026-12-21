@@ -1,0 +1,155 @@
+# LabelIQ
+
+[![CI](https://github.com/nitinbharadwaj819-ux/LabelIQ/actions/workflows/ci.yml/badge.svg)](https://github.com/nitinbharadwaj819-ux/LabelIQ/actions/workflows/ci.yml)
+
+**Find what's really in Indian packaged food.** LabelIQ grades 1,500+ packaged foods sold in India by the added sugars, palm oil, synthetic colours, preservatives and flavour enhancers in their ingredient lists. You can also point it at any packet: it reads the ingredient label from a photo and grades it on the spot.
+
+**Live site:** https://labeliq-lucs.onrender.com
+(free hosting: the first visit after a quiet spell can take up to a minute while the server wakes up)
+
+![Catalog](docs/screenshots/catalog.png)
+
+| Product details | Label scanner |
+| --- | --- |
+| ![Product pop-up with grade, Nutri-Score, NOVA and allergens](docs/screenshots/product-nutrition.png) | ![Label scanner grading a pasted ingredient list](docs/screenshots/scanner.png) |
+
+| Brand insights | On a phone |
+| --- | --- |
+| ![Brand and product rankings](docs/screenshots/insights.png) | <img src="docs/screenshots/mobile.png" alt="Catalog on a phone" width="300"> |
+
+## Features
+
+- **Search and quick shelves:** chips, biscuits, namkeen, honey, chocolates and popular brands, with product photos.
+- **Additive grade (A–F)** for every product with an English ingredient list, with an explanation of each flagged ingredient.
+- **Nutri-Score, NOVA processing level and allergens** from Open Food Facts in each product pop-up.
+- **Filters:** graded only, grade A–B, no palm oil, not ultra-processed.
+- **Label scanner:** upload a photo of an ingredient list (read in the browser with Tesseract OCR, so the photo never leaves the device) or paste the text.
+- **Market insights:** brands with the most flagged additives per product, and the most flagged products.
+- **"How we grade" page** listing every rule, generated from the same rule list the grader uses.
+- **Installable app** with an offline copy of the interface, keyboard and screen-reader support, and a "Report a problem" form on each product.
+
+## How grading works
+
+`backend/labelAuditor.js` holds a list of 24 tracked ingredients in 7 groups (hidden sugars, refined oils and fats, preservatives, synthetic colours, flavour enhancers, artificial sweeteners, emulsifiers). Each has a regular expression that matches its common names and INS/E numbers.
+
+| Grade | Tracked additives found |
+| --- | --- |
+| A | 0 |
+| B | 1 |
+| C | 2 |
+| D | 3–4 |
+| F | 5 or more |
+| Not graded | no English ingredient list |
+
+The parser handles how Indian labels are written:
+
+- INS number lists are expanded, e.g. `Flavour enhancers (INS 627, 631)` counts as both 627 and 631.
+- Negated claims are ignored, e.g. `No added sugar` or `Free from MSG, colours or preservatives`, while `No MSG. Palm oil` still flags palm oil.
+- Each ingredient counts once, even when it matches more than one pattern.
+
+The same function grades the catalog (once, when the server starts) and anything typed or scanned in the label scanner, so the two always agree. The grade counts additives; it is not a safety rating, since every tracked additive is permitted by FSSAI and quantities are not considered.
+
+## Data
+
+Product data comes from [Open Food Facts](https://world.openfoodfacts.org), a free, volunteer-built food database, © Open Food Facts contributors, under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
+
+`data-pipeline/off_import.py` streams the Open Food Facts Parquet export (about 4 GB, not in Git), keeps products sold in India, cleans names, brands, categories and ingredient text, and writes `data-pipeline/products.csv` (1,578 products, about 450 KB). That CSV is the only data file the app needs.
+
+Coverage: 870 products have an English ingredient list and are graded, 1,360 have a photo, 578 have a Nutri-Score and 775 have a NOVA group.
+
+## Tech stack
+
+| Part | Built with |
+| --- | --- |
+| Frontend | React 19 (Create React App), axios, Tesseract.js for in-browser OCR, a hand-written service worker |
+| Backend | Node.js 24, Express 5, helmet (security headers and CSP), express-rate-limit |
+| Database | Node's built-in `node:sqlite`, in memory, loaded from the CSV at startup (no database server) |
+| Data pipeline | Python 3 with pyarrow |
+| Hosting and CI | Render (`render.yaml`), GitHub Actions |
+
+Express serves both the API and the built React app, so the whole site deploys as one service.
+
+## Run it locally
+
+Needs Node.js 22.13 or newer (24 recommended).
+
+```bash
+npm run build   # install backend and frontend dependencies, then build the React app
+npm start       # http://localhost:5001
+```
+
+For frontend development with hot reload, run the API and the React dev server in two terminals:
+
+```bash
+npm start                  # API on port 5001
+npm start --prefix frontend  # site on http://localhost:3000, /api is proxied to 5001
+```
+
+## Tests
+
+```bash
+npm test
+```
+
+Runs the grading rule tests (`backend/labelAuditor.test.js`) and the API tests (`backend/api.test.js`) with Node's built-in test runner. GitHub Actions runs the build and all tests on every push to `main` and on every pull request.
+
+## Refresh the product data
+
+1. Download `food.parquet` from the [Open Food Facts product database on Hugging Face](https://huggingface.co/datasets/openfoodfacts/product-database) into `data-pipeline/`.
+2. Run:
+
+   ```bash
+   cd data-pipeline
+   python3 -m venv venv && venv/bin/pip install -r requirements.txt
+   venv/bin/python off_import.py
+   ```
+
+3. Commit the new `products.csv`. The server re-grades everything the next time it starts.
+
+## Deploy
+
+The repo includes a Render Blueprint (`render.yaml`): one free Node web service that runs `npm run build` and `npm start`, with `/api/health` as the health check. Pushing to `main` redeploys it.
+
+Problem reports sent from the site are written to the server log as single `[REPORT]` lines (Render dashboard → Logs, search `[REPORT]`). No IP address or personal data is stored.
+
+## API
+
+| Method | Path | Returns |
+| --- | --- | --- |
+| GET | `/api/search?q=chips` | Up to 20 matching products, most flagged first. Optional filters: `graded=1`, `cleanish=1` (grade A–B), `noPalm=1`, `notUltra=1` |
+| GET | `/api/products/:id` | One product with its flagged ingredients, Nutri-Score, NOVA group and allergens |
+| GET | `/api/analytics/brands` | Brands ranked by average flagged additives per product (3+ graded products) |
+| GET | `/api/analytics/top-flagged` | The 10 products with the most flagged additives |
+| GET | `/api/rules` | Every tracked ingredient with its group and explanation |
+| POST | `/api/audit-label` | Grades `{ "ingredientsText": "..." }` |
+| POST | `/api/report` | Logs a problem report: `{ "productId", "reason", "note" }` |
+| GET | `/api/health` | Health check |
+
+All API routes are rate limited (120 requests a minute per IP; 10 reports an hour).
+
+## Project structure
+
+```
+backend/
+  server.js            Express app: API, security headers, serves the React build
+  db.js                Loads products.csv into in-memory SQLite and grades each product
+  labelAuditor.js      Grading rules and ingredient-list parser
+  *.test.js            Rule and API tests
+frontend/
+  public/sw.js         Service worker (offline copy of the app)
+  src/App.js           Catalog, filters, insights, page layout
+  src/ProductModal.js  Product pop-up and report form
+  src/LabelScanner.js  Photo OCR and paste-to-grade
+  src/HowWeGrade.js    "How we grade" page
+data-pipeline/
+  off_import.py        Builds products.csv from the Open Food Facts export
+  products.csv         The product data the app uses
+docs/screenshots/      Images used in this README
+render.yaml            Render deployment
+```
+
+## Limitations
+
+- Only products with an English ingredient list on Open Food Facts can be graded. Open Food Facts entries can be incomplete or out of date.
+- OCR accuracy depends on the photo. Crop closely around the ingredient list and use good light.
+- LabelIQ is for general information only and is not medical or dietary advice.

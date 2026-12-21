@@ -59,6 +59,19 @@ function gradingText(product) {
     return codes.length ? `${product.ingredients_text}\nAdditives: ${codes.join(', ')}` : product.ingredients_text;
 }
 
+// Open Food Facts allergen tags -> display names. Only the 14 major allergens are kept;
+// free-text tags like "banana" or "creme" are dropped.
+const ALLERGEN_NAMES = {
+    milk: 'Milk', gluten: 'Gluten', soybeans: 'Soy', nuts: 'Tree nuts', peanuts: 'Peanuts',
+    'sesame-seeds': 'Sesame', mustard: 'Mustard', 'sulphur-dioxide-and-sulphites': 'Sulphites',
+    eggs: 'Eggs', celery: 'Celery', fish: 'Fish', crustaceans: 'Crustaceans', molluscs: 'Molluscs', lupin: 'Lupin'
+};
+
+function cleanAllergens(raw) {
+    const names = String(raw || '').split(',').map((t) => ALLERGEN_NAMES[t.trim()]).filter(Boolean);
+    return [...new Set(names)].join(', ');
+}
+
 const COLUMNS = ['product_id', 'product_name', 'brand', 'category', 'quantity', 'ingredients_text',
     'additives', 'image_url', 'nutriscore_grade', 'nova_group', 'allergens'];
 
@@ -75,6 +88,7 @@ const addFlag = database.prepare('INSERT INTO product_ingredients VALUES (?, ?, 
 const products = readCsv('products.csv');
 let flagCount = 0;
 for (const product of products) {
+    product.allergens = cleanAllergens(product.allergens);
     addProduct.run(...COLUMNS.map((c) => product[c]));
     if (!product.ingredients_text) continue; // no ingredient list: shown as "not graded"
     for (const flag of auditIngredientText(gradingText(product)).flagged_additives) {
