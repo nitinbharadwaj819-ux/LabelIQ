@@ -3,6 +3,7 @@ import axios from 'axios';
 import './App.css';
 import ProductModal from './ProductModal';
 import LabelScanner from './LabelScanner';
+import ProductImage from './ProductImage';
 
 // Same address as the site; in development, setupProxy.js sends /api to port 5001
 const API_BASE = '';
@@ -324,7 +325,13 @@ function App() {
                           <span className={`lq-grade-ribbon ${gradeMeta.className}`}>
                             {gradeMeta.grade ? `Grade ${gradeMeta.grade}` : 'No grade'}
                           </span>
-                          <div className="lq-brand-monogram">{getBrandInitials(product.brand)}</div>
+                          <ProductImage
+                            src={product.image_url}
+                            alt={cleanName(product.product_name)}
+                            className="lq-card-photo"
+                            size={200}
+                            fallback={<div className="lq-brand-monogram">{getBrandInitials(product.brand)}</div>}
+                          />
                         </div>
 
                         <div className="lq-card-brand">{product.brand || 'Indian Brand'}</div>
@@ -439,7 +446,14 @@ function App() {
                         onClick={() => handleProductClick(item.product_id)}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
-                          <div>
+                          <ProductImage
+                            src={item.image_url}
+                            alt=""
+                            className="lq-expose-thumb"
+                            size={100}
+                            fallback={<div className="lq-expose-thumb lq-expose-thumb-empty">{getBrandInitials(item.brand)}</div>}
+                          />
+                          <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ fontWeight: 800, color: '#1c1c1c', fontSize: '14px', lineHeight: 1.35 }}>
                               {cleanName(item.product_name)}
                             </div>

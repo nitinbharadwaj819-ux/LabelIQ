@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import ProductImage from './ProductImage';
 
 function ProductModal({ isOpen, onClose, product, loading, error, cleanName }) {
   useEffect(() => {
@@ -59,6 +60,11 @@ function ProductModal({ isOpen, onClose, product, loading, error, cleanName }) {
 
         {!loading && !error && product && (
           <>
+            <ProductImage
+              src={product.image_url}
+              alt={`Packet of ${cleanName(product.product_name)}`}
+              className="lq-modal-photo"
+            />
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '22px', paddingRight: '34px' }}>
               <div
                 className={gradeInfo.className}

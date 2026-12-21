@@ -19,7 +19,7 @@ app.use(helmet({
             scriptSrc: ["'self'", "'wasm-unsafe-eval'", 'blob:', 'https://cdn.jsdelivr.net'],
             workerSrc: ["'self'", 'blob:'],
             connectSrc: ["'self'", 'data:', 'blob:', 'https://cdn.jsdelivr.net'],
-            imgSrc: ["'self'", 'data:', 'blob:'],
+            imgSrc: ["'self'", 'data:', 'blob:', 'https://images.openfoodfacts.org'],
             upgradeInsecureRequests: null // breaks http://localhost in Safari; the host forces HTTPS
         }
     }
@@ -55,7 +55,7 @@ app.get('/api/search', (req, res) => {
         
         // Find products matching the search term, sorted by highest risk first
         const rows = db.query(
-            `SELECT p.product_id, p.product_name, p.brand, p.category,
+            `SELECT p.product_id, p.product_name, p.brand, p.category, p.image_url,
                     p.ingredients_text != '' AS has_ingredients,
                     COUNT(DISTINCT pi.exact_ingredient) AS risk_count
              FROM products p
@@ -146,7 +146,7 @@ app.get('/api/analytics/brands', (req, res) => {
 app.get('/api/analytics/top-flagged', (req, res) => {
     try {
         const query = `
-            SELECT p.product_id, p.product_name, p.brand,
+            SELECT p.product_id, p.product_name, p.brand, p.image_url,
                    COUNT(DISTINCT pi.risk_category) AS risk_types_found, 
                    COUNT(DISTINCT pi.exact_ingredient) AS total_flagged, 
                    GROUP_CONCAT(DISTINCT pi.exact_ingredient) AS flagged_ingredients_list
