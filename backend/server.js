@@ -178,6 +178,47 @@ app.post('/api/audit-label', (req, res) => {
     res.json(report);
 });
 
+// ==========================================
+// 6. REPORT A PROBLEM WITH A PRODUCT
+// ==========================================
+// Reports are written to the server log as one "[REPORT]" JSON line each
+// (Render dashboard > Logs, search "[REPORT]"). No IP or personal data is kept.
+const REPORT_REASONS = new Set(['ingredients', 'grade', 'photo', 'other']);
+
+app.post('/api/report', rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Too many reports from this device. Please try again later.' }
+}), (req, res) => {
+    const { productId, reason, note = '' } = req.body || {};
+
+    if (typeof productId !== 'string' || !/^\d{1,20}$/.test(productId)) {
+        return res.status(400).json({ error: 'Invalid product.' });
+    }
+    if (!REPORT_REASONS.has(reason)) {
+        return res.status(400).json({ error: 'Please choose what is wrong.' });
+    }
+    if (typeof note !== 'string' || note.length > 500) {
+        return res.status(400).json({ error: 'Please keep the note under 500 characters.' });
+    }
+
+    const product = db.query('SELECT product_name FROM products WHERE product_id = ?', [productId])[0];
+    if (!product) {
+        return res.status(404).json({ error: 'Product not found.' });
+    }
+
+    console.log('[REPORT]', JSON.stringify({
+        at: new Date().toISOString(),
+        product_id: productId,
+        product_name: product.product_name,
+        reason,
+        note: note.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim()
+    }));
+    res.status(201).json({ ok: true });
+});
+
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 // Serve the built React app, so the site and API share one address

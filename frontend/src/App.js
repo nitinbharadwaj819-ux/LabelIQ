@@ -42,6 +42,10 @@ function cleanName(rawString) {
     .slice(0, 80) || 'Unknown Product';
 }
 
+// Render's free plan sleeps when idle; the first request can take up to ~50 s.
+const REQUEST_TIMEOUT_MS = 70000;
+const SLOW_NOTICE_AFTER_MS = 4000;
+
 function getBrandInitials(brand) {
   const words = String(brand || 'LQ')
     .trim()
@@ -70,6 +74,37 @@ function App() {
   const [topFlaggedData, setTopFlaggedData] = useState([]);
   const [analyticsStatus, setAnalyticsStatus] = useState('idle'); // 'idle' | 'loading' | 'done' | 'error'
 
+  // Shown when any API request takes longer than SLOW_NOTICE_AFTER_MS
+  const [serverWaking, setServerWaking] = useState(false);
+
+  useEffect(() => {
+    let pending = 0;
+    let timer = null;
+    const start = (config) => {
+      pending += 1;
+      if (!timer) timer = setTimeout(() => setServerWaking(true), SLOW_NOTICE_AFTER_MS);
+      return config;
+    };
+    const end = () => {
+      pending = Math.max(0, pending - 1);
+      if (pending === 0) {
+        clearTimeout(timer);
+        timer = null;
+        setServerWaking(false);
+      }
+    };
+    const reqId = axios.interceptors.request.use(start);
+    const resId = axios.interceptors.response.use(
+      (response) => { end(); return response; },
+      (error) => { end(); return Promise.reject(error); }
+    );
+    return () => {
+      axios.interceptors.request.eject(reqId);
+      axios.interceptors.response.eject(resId);
+      clearTimeout(timer);
+    };
+  }, []);
+
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -87,7 +122,7 @@ function App() {
     try {
       const res = await axios.get(`${API_BASE}/api/search`, {
         params: { q: trimmed },
-        timeout: 8000,
+        timeout: REQUEST_TIMEOUT_MS,
         signal
       });
       setResults(Array.isArray(res.data) ? res.data : []);
@@ -114,8 +149,8 @@ function App() {
     setAnalyticsStatus('loading');
     try {
       const [brandsRes, topFlaggedRes] = await Promise.all([
-        axios.get(`${API_BASE}/api/analytics/brands`, { timeout: 8000 }),
-        axios.get(`${API_BASE}/api/analytics/top-flagged`, { timeout: 8000 })
+        axios.get(`${API_BASE}/api/analytics/brands`, { timeout: REQUEST_TIMEOUT_MS }),
+        axios.get(`${API_BASE}/api/analytics/top-flagged`, { timeout: REQUEST_TIMEOUT_MS })
       ]);
       setBrandData(Array.isArray(brandsRes.data) ? brandsRes.data : []);
       setTopFlaggedData(Array.isArray(topFlaggedRes.data) ? topFlaggedRes.data : []);
@@ -154,7 +189,7 @@ function App() {
     setSelectedProduct(null);
 
     try {
-      const res = await axios.get(`${API_BASE}/api/products/${productId}`, { timeout: 8000 });
+      const res = await axios.get(`${API_BASE}/api/products/${productId}`, { timeout: REQUEST_TIMEOUT_MS });
       setSelectedProduct(res.data);
     } catch (error) {
       console.error('Error fetching product audit:', error);
@@ -179,7 +214,7 @@ function App() {
       {/* ===== STICKY NAVBAR ===== */}
       <header className="lq-navbar">
         <div className="lq-navbar-inner">
-          <div className="lq-brand" onClick={() => setActiveTab('search')}>
+          <button type="button" className="lq-brand" onClick={() => setActiveTab('search')} aria-label="LabelIQ home">
             <div className="lq-logo-badge">
               <span className="lq-logo-label">label</span>
               <span className="lq-logo-q">Q</span>
@@ -188,7 +223,7 @@ function App() {
               <span className="lq-brand-speed">Audit in seconds</span>
               <span className="lq-brand-sub">India FMCG • FSSAI INS</span>
             </div>
-          </div>
+          </button>
 
           <form className="lq-header-search" onSubmit={handleSearchSubmit}>
             <span className="lq-search-icon" aria-hidden="true">
@@ -202,16 +237,19 @@ function App() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder='Search "bhujia", "parle", "chips", "honey"...'
+              aria-label="Search products or brands"
+              enterKeyHint="search"
             />
             <button type="submit" className="lq-search-submit">
               Search
             </button>
           </form>
 
-          <nav className="lq-nav-tabs">
+          <nav className="lq-nav-tabs" aria-label="Sections">
             <button
               type="button"
               onClick={() => setActiveTab('search')}
+              aria-current={activeTab === 'search' ? 'page' : undefined}
               className={`lq-tab-btn ${activeTab === 'search' ? 'active' : ''}`}
             >
               Catalog
@@ -219,6 +257,7 @@ function App() {
             <button
               type="button"
               onClick={() => setActiveTab('analytics')}
+              aria-current={activeTab === 'analytics' ? 'page' : undefined}
               className={`lq-tab-btn ${activeTab === 'analytics' ? 'active' : ''}`}
             >
               Market Insights
@@ -226,9 +265,10 @@ function App() {
             <button
               type="button"
               onClick={() => setActiveTab('scanner')}
+              aria-current={activeTab === 'scanner' ? 'page' : undefined}
               className={`lq-tab-btn ${activeTab === 'scanner' ? 'scanner-cta' : ''}`}
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
                 <circle cx="12" cy="13" r="4" />
               </svg>
@@ -237,6 +277,13 @@ function App() {
           </nav>
         </div>
       </header>
+
+      {serverWaking && (
+        <div className="lq-waking" role="status">
+          <span className="lq-waking-dot" aria-hidden="true" />
+          Waking up the server… The free server sleeps when nobody is using it, so the first load can take up to a minute.
+        </div>
+      )}
 
       {/* ===== MAIN CONTENT ===== */}
       <main className="lq-container">
@@ -275,7 +322,7 @@ function App() {
                   onClick={() => handleQuickShelf(shelf.query)}
                   className={`lq-cat-chip ${activeSearchLabel.toLowerCase() === shelf.query ? 'active' : ''}`}
                 >
-                  <span>{shelf.icon}</span>
+                  <span aria-hidden="true">{shelf.icon}</span>
                   <span>{shelf.label}</span>
                 </button>
               ))}
@@ -346,7 +393,11 @@ function App() {
                           </span>
                           <span className="lq-risk-sub">{gradeMeta.text}</span>
                         </div>
-                        <button type="button" className="lq-audit-btn">
+                        <button
+                          type="button"
+                          className="lq-audit-btn"
+                          aria-label={`Audit ${cleanName(product.product_name)}`}
+                        >
                           AUDIT
                         </button>
                       </div>
@@ -461,7 +512,12 @@ function App() {
                               {item.brand}
                             </div>
                           </div>
-                          <button type="button" className="lq-audit-btn" style={{ padding: '5px 12px', fontSize: '11px' }}>
+                          <button
+                            type="button"
+                            className="lq-audit-btn"
+                            style={{ padding: '5px 12px', fontSize: '11px' }}
+                            aria-label={`Audit ${cleanName(item.product_name)}`}
+                          >
                             AUDIT
                           </button>
                         </div>

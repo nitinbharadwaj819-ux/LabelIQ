@@ -1,15 +1,148 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import axios from 'axios';
 import ProductImage from './ProductImage';
 
-function ProductModal({ isOpen, onClose, product, loading, error, cleanName }) {
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown);
+const REPORT_REASONS = [
+  { value: 'ingredients', label: 'Ingredients are wrong or out of date' },
+  { value: 'grade', label: 'The grade or a flagged additive looks wrong' },
+  { value: 'photo', label: 'Wrong product photo' },
+  { value: 'other', label: 'Something else' }
+];
+
+function ReportProblem({ productId }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [note, setNote] = useState('');
+  const [status, setStatus] = useState('idle'); // 'idle' | 'sending' | 'sent' | 'error'
+  const [errorText, setErrorText] = useState('');
+
+  if (status === 'sent') {
+    return (
+      <p className="lq-report-done" role="status">
+        Thanks! Your report was sent and will be reviewed.
+      </p>
+    );
+  }
+
+  if (!open) {
+    return (
+      <button type="button" className="lq-report-link" onClick={() => setOpen(true)}>
+        Report a problem with this product
+      </button>
+    );
+  }
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!reason) {
+      setStatus('error');
+      setErrorText('Please choose what is wrong.');
+      return;
     }
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    setStatus('sending');
+    try {
+      await axios.post('/api/report', { productId: String(productId), reason, note: note.trim() }, { timeout: 70000 });
+      setStatus('sent');
+    } catch (err) {
+      setStatus('error');
+      setErrorText(err.response?.data?.error || 'Could not send the report. Please try again.');
+    }
+  };
+
+  const fixOnOpenFoodFacts = reason === 'ingredients' || reason === 'photo';
+
+  return (
+    <form className="lq-report-form" onSubmit={submit}>
+      <fieldset>
+        <legend>What’s wrong?</legend>
+        {REPORT_REASONS.map((r) => (
+          <label key={r.value} className="lq-report-option">
+            <input
+              type="radio"
+              name="report-reason"
+              value={r.value}
+              checked={reason === r.value}
+              onChange={() => setReason(r.value)}
+            />
+            {r.label}
+          </label>
+        ))}
+      </fieldset>
+
+      {fixOnOpenFoodFacts && (
+        <p className="lq-report-hint">
+          Tip: you can also fix this directly on{' '}
+          <a href={`https://world.openfoodfacts.org/product/${productId}`} target="_blank" rel="noreferrer">
+            Open Food Facts
+          </a>
+          . LabelIQ picks up corrections when its data is refreshed.
+        </p>
+      )}
+
+      <label className="lq-report-note">
+        Details (optional)
+        <textarea
+          rows={3}
+          maxLength={500}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="e.g. The packet now lists palm oil"
+        />
+      </label>
+
+      {status === 'error' && <p className="lq-report-error" role="alert">{errorText}</p>}
+
+      <div className="lq-report-actions">
+        <button type="submit" className="lq-btn-primary" disabled={status === 'sending'}>
+          {status === 'sending' ? 'Sending…' : 'Send report'}
+        </button>
+        <button type="button" className="lq-btn-secondary" onClick={() => setOpen(false)}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function ProductModal({ isOpen, onClose, product, loading, error, cleanName }) {
+  const cardRef = useRef(null);
+  const closeRef = useRef(null);
+
+  // Focus the dialog on open, keep Tab inside it, close on Escape,
+  // stop the page behind from scrolling, and return focus on close.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const previouslyFocused = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab' || !cardRef.current) return;
+      const focusable = [...cardRef.current.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select, [tabindex]:not([tabindex="-1"])'
+      )];
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.();
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -41,8 +174,15 @@ function ProductModal({ isOpen, onClose, product, loading, error, cleanName }) {
 
   return (
     <div className="lq-modal-backdrop" onClick={onClose}>
-      <div className="lq-modal-card" onClick={(e) => e.stopPropagation()}>
-        <button className="lq-modal-close" onClick={onClose} aria-label="Close modal">
+      <div
+        className="lq-modal-card"
+        ref={cardRef}
+        role="dialog"
+        aria-modal="true"
+        {...(product ? { 'aria-labelledby': 'lq-modal-title' } : { 'aria-label': 'Product details' })}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button type="button" className="lq-modal-close" onClick={onClose} aria-label="Close" ref={closeRef}>
           ×
         </button>
 
@@ -87,7 +227,7 @@ function ProductModal({ isOpen, onClose, product, loading, error, cleanName }) {
                 <div style={{ fontSize: '11px', fontWeight: 700, color: '#828894', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
                   {product.brand || 'Unknown Brand'} • {product.category || 'Packaged Food'}
                 </div>
-                <h2 style={{ margin: '4px 0 8px 0', color: '#1c1c1c', fontSize: '20px', fontWeight: 800, lineHeight: 1.25 }}>
+                <h2 id="lq-modal-title" style={{ margin: '4px 0 8px 0', color: '#1c1c1c', fontSize: '20px', fontWeight: 800, lineHeight: 1.25 }}>
                   {cleanName(product.product_name)}
                 </h2>
                 <span
@@ -170,6 +310,8 @@ function ProductModal({ isOpen, onClose, product, loading, error, cleanName }) {
                 . Something wrong? You can correct it there.
               </div>
             )}
+
+            {product.product_id && <ReportProblem key={product.product_id} productId={product.product_id} />}
           </>
         )}
       </div>
