@@ -2,20 +2,22 @@
 
 [![CI](https://github.com/nitinbharadwaj819-ux/LabelIQ/actions/workflows/ci.yml/badge.svg)](https://github.com/nitinbharadwaj819-ux/LabelIQ/actions/workflows/ci.yml)
 
-**Find what's really in Indian packaged food.** LabelIQ grades 1,500+ packaged foods sold in India by the added sugars, palm oil, synthetic colours, preservatives and flavour enhancers in their ingredient lists. You can also point it at any packet: it reads the ingredient label from a photo and grades it on the spot.
+**Find what's really in Indian packaged food.** LabelIQ grades 1,500+ packaged foods sold in India by the added sugars, palm oil, synthetic colours, preservatives and flavour enhancers in their ingredient lists. Scan a packet's barcode to open its grade, or photograph the ingredient label to grade any packet on the spot.
 
 **Live site:** https://labeliq-lucs.onrender.com
 (free hosting: the first visit after a quiet spell can take up to a minute while the server wakes up)
 
 ![Catalog](docs/screenshots/catalog.png)
 
-| Product details | Label scanner |
+| Product details and healthier alternatives | Compare products |
 | --- | --- |
-| ![Product pop-up with grade, Nutri-Score, NOVA and allergens](docs/screenshots/product-nutrition.png) | ![Label scanner grading a pasted ingredient list](docs/screenshots/scanner.png) |
+| ![Product pop-up with flagged additives and alternatives with fewer additives](docs/screenshots/product.png) | ![Two products compared side by side](docs/screenshots/compare.png) |
 
-| Brand insights | On a phone |
+| Label scanner | Brand insights |
 | --- | --- |
-| ![Brand and product rankings](docs/screenshots/insights.png) | <img src="docs/screenshots/mobile.png" alt="Catalog on a phone" width="300"> |
+| ![Label scanner grading a pasted ingredient list](docs/screenshots/scanner.png) | ![Brand and product rankings](docs/screenshots/insights.png) |
+
+<img src="docs/screenshots/mobile.png" alt="Catalog with filters on a phone" width="300">
 
 ## Features
 
@@ -23,6 +25,10 @@
 - **Additive grade (A–F)** for every product with an English ingredient list, with an explanation of each flagged ingredient.
 - **Nutri-Score, NOVA processing level and allergens** from Open Food Facts in each product pop-up.
 - **Filters:** graded only, grade A–B, no palm oil, not ultra-processed.
+- **Barcode scanning:** scan with the phone camera, upload a photo of the barcode, or type the number. Barcodes that are not in the catalog are looked up live on Open Food Facts and graded on the spot.
+- **Healthier alternatives:** each product suggests up to 4 products in the same category with fewer flagged additives.
+- **Compare** up to 3 products side by side; the one with the fewest additives is highlighted.
+- **Shareable links:** every product has its own address (`/product/<barcode>`) with a link preview showing its name, grade and photo, plus a Share button.
 - **Label scanner:** upload a photo of an ingredient list (read in the browser with Tesseract OCR, so the photo never leaves the device) or paste the text.
 - **Market insights:** brands with the most flagged additives per product, and the most flagged products.
 - **"How we grade" page** listing every rule, generated from the same rule list the grader uses.
@@ -61,7 +67,7 @@ Coverage: 870 products have an English ingredient list and are graded, 1,360 hav
 
 | Part | Built with |
 | --- | --- |
-| Frontend | React 19 (Create React App), axios, Tesseract.js for in-browser OCR, a hand-written service worker |
+| Frontend | React 19 (Create React App), axios, Tesseract.js for in-browser OCR, ZXing for barcodes, a hand-written service worker |
 | Backend | Node.js 24, Express 5, helmet (security headers and CSP), express-rate-limit |
 | Database | Node's built-in `node:sqlite`, in memory, loaded from the CSV at startup (no database server) |
 | Data pipeline | Python 3 with pyarrow |
@@ -91,7 +97,7 @@ npm start --prefix frontend  # site on http://localhost:3000, /api is proxied to
 npm test
 ```
 
-Runs the grading rule tests (`backend/labelAuditor.test.js`) and the API tests (`backend/api.test.js`) with Node's built-in test runner. GitHub Actions runs the build and all tests on every push to `main` and on every pull request.
+Runs the grading rule tests (`backend/labelAuditor.test.js`) and the API tests (`backend/api.test.js`) with Node's built-in test runner. The tests never call Open Food Facts, so they run offline. GitHub Actions runs the build and all tests on every push to `main` and on every pull request.
 
 ## Refresh the product data
 
@@ -117,7 +123,8 @@ Problem reports sent from the site are written to the server log as single `[REP
 | Method | Path | Returns |
 | --- | --- | --- |
 | GET | `/api/search?q=chips` | Up to 20 matching products, most flagged first. Optional filters: `graded=1`, `cleanish=1` (grade A–B), `noPalm=1`, `notUltra=1` |
-| GET | `/api/products/:id` | One product with its flagged ingredients, Nutri-Score, NOVA group and allergens |
+| GET | `/api/products/:id` | One product with its flagged ingredients, Nutri-Score, NOVA group and allergens. Barcodes not in the catalog are looked up live on Open Food Facts (`source: "openfoodfacts"`) |
+| GET | `/api/products/:id/alternatives` | Up to 4 products in the same category with fewer flagged additives |
 | GET | `/api/analytics/brands` | Brands ranked by average flagged additives per product (3+ graded products) |
 | GET | `/api/analytics/top-flagged` | The 10 products with the most flagged additives |
 | GET | `/api/rules` | Every tracked ingredient with its group and explanation |
@@ -125,14 +132,17 @@ Problem reports sent from the site are written to the server log as single `[REP
 | POST | `/api/report` | Logs a problem report: `{ "productId", "reason", "note" }` |
 | GET | `/api/health` | Health check |
 
-All API routes are rate limited (120 requests a minute per IP; 10 reports an hour).
+All API routes are rate limited (120 requests a minute per IP; 20 live barcode lookups a minute; 10 reports an hour). Live lookups are cached for a day.
+
+Page addresses: `/`, `/insights`, `/scan`, `/how-we-grade`, `/compare` and `/product/<barcode>`. The server fills in each product page's title and link-preview tags, so shared links show the product.
 
 ## Project structure
 
 ```
 backend/
-  server.js            Express app: API, security headers, serves the React build
+  server.js            Express app: API, security headers, link previews, serves the React build
   db.js                Loads products.csv into in-memory SQLite and grades each product
+  liveLookup.js        Live Open Food Facts lookup for barcodes not in the catalog
   labelAuditor.js      Grading rules and ingredient-list parser
   *.test.js            Rule and API tests
 frontend/
@@ -140,6 +150,8 @@ frontend/
   src/App.js           Catalog, filters, insights, page layout
   src/ProductModal.js  Product pop-up and report form
   src/LabelScanner.js  Photo OCR and paste-to-grade
+  src/BarcodeScanner.js  Camera / photo / typed barcode lookup
+  src/Compare.js       Side-by-side comparison
   src/HowWeGrade.js    "How we grade" page
 data-pipeline/
   off_import.py        Builds products.csv from the Open Food Facts export

@@ -103,4 +103,4 @@ function query(sql, params = []) {
     return database.prepare(sql).all(...params);
 }
 
-module.exports = { query };
+module.exports = { query, gradingText, cleanAllergens };

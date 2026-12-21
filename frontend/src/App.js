@@ -5,6 +5,8 @@ import ProductModal from './ProductModal';
 import LabelScanner from './LabelScanner';
 import ProductImage from './ProductImage';
 import HowWeGrade from './HowWeGrade';
+import Compare from './Compare';
+import BarcodeScanner from './BarcodeScanner';
 import { nutriGrade, novaGroup } from './foodScores';
 
 // Same address as the site; in development, setupProxy.js sends /api to port 5001
@@ -69,8 +71,44 @@ function getBrandInitials(brand) {
     .toUpperCase();
 }
 
+// Each page has its own address, and /product/<barcode> opens a product, so links can be shared
+const TAB_PATHS = { search: '/', analytics: '/insights', scanner: '/scan', about: '/how-we-grade', compare: '/compare' };
+const TAB_TITLES = {
+  search: 'LabelIQ – Check additives in Indian packaged food',
+  analytics: 'Market insights – LabelIQ',
+  scanner: 'Scan a packet – LabelIQ',
+  about: 'How we grade – LabelIQ',
+  compare: 'Compare products – LabelIQ'
+};
+
+function parseLocation() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const product = path.match(/^\/product\/(\d{1,20})$/);
+  if (product) return { tab: 'search', productId: product[1] };
+  return { tab: Object.keys(TAB_PATHS).find((t) => TAB_PATHS[t] === path) || 'search' };
+}
+
+function loadCompareIds() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('lq-compare') || '[]');
+    return Array.isArray(saved) ? saved.filter((id) => /^\d{1,20}$/.test(id)).slice(0, 3) : [];
+  } catch {
+    return [];
+  }
+}
+
 function App() {
-  const [activeTab, setActiveTab] = useState('search');
+  const [initialRoute] = useState(parseLocation);
+  const [activeTab, setActiveTab] = useState(initialRoute.tab);
+  const activeTabRef = useRef(activeTab);
+  useEffect(() => {
+    activeTabRef.current = activeTab;
+  }, [activeTab]);
+
+  const goTab = (tab) => {
+    setActiveTab(tab);
+    if (window.location.pathname !== TAB_PATHS[tab]) window.history.pushState(null, '', TAB_PATHS[tab]);
+  };
 
   // Search state
   const [query, setQuery] = useState('');
@@ -122,6 +160,23 @@ function App() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [modalLoading, setModalLoading] = useState(false);
   const [modalError, setModalError] = useState(null);
+  const [modalNotFound, setModalNotFound] = useState(null); // barcode that is nowhere to be found
+  const productSeq = useRef(0); // ignore replies for products the user has moved away from
+
+  // Compare list (up to 3), kept between visits
+  const [compareIds, setCompareIds] = useState(loadCompareIds);
+  useEffect(() => {
+    try {
+      localStorage.setItem('lq-compare', JSON.stringify(compareIds));
+    } catch {
+      // private browsing: compare still works for this visit
+    }
+  }, [compareIds]);
+  const toggleCompare = (id) => {
+    const key = String(id);
+    setCompareIds((ids) => (ids.includes(key) ? ids.filter((x) => x !== key) : ids.length >= 3 ? ids : [...ids, key]));
+  };
+  const removeCompare = (id) => setCompareIds((ids) => ids.filter((x) => x !== String(id)));
 
   const runSearch = async (searchTerm, signal, activeFilters) => {
     const trimmed = String(searchTerm || '').trim();
@@ -189,13 +244,13 @@ function App() {
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     if (!query.trim()) return;
-    setActiveTab('search');
+    goTab('search');
     runSearch(query, undefined, filters);
   };
 
   const handleQuickShelf = (term) => {
     setQuery(term);
-    setActiveTab('search');
+    goTab('search');
     runSearch(term, undefined, filters);
   };
 
@@ -212,48 +267,109 @@ function App() {
 
   const anyFilter = Object.values(filters).some(Boolean);
 
-  const showHowWeGrade = () => {
-    setIsModalOpen(false);
-    setActiveTab('about');
-  };
-
-  const handleProductClick = async (productId) => {
-    if (!productId) return;
+  const loadProduct = useCallback(async (productId) => {
+    const seq = ++productSeq.current;
     setIsModalOpen(true);
     setModalLoading(true);
     setModalError(null);
+    setModalNotFound(null);
     setSelectedProduct(null);
 
     try {
       const res = await axios.get(`${API_BASE}/api/products/${productId}`, { timeout: REQUEST_TIMEOUT_MS });
-      setSelectedProduct(res.data);
+      if (seq === productSeq.current) setSelectedProduct(res.data);
     } catch (error) {
-      console.error('Error fetching product audit:', error);
-      setModalError('Could not load this product right now. Please try again.');
+      if (seq !== productSeq.current) return;
+      if (error.response?.status === 404 && /^\d{8,14}$/.test(productId)) {
+        setModalNotFound(productId);
+      } else {
+        console.error('Error fetching product audit:', error);
+        setModalError(error.response?.data?.error || 'Could not load this product right now. Please try again.');
+      }
     } finally {
-      setModalLoading(false);
+      if (seq === productSeq.current) setModalLoading(false);
     }
-  };
+  }, []);
 
-  const closeModal = useCallback(() => {
+  // mode: 'push' adds a browser history entry, 'replace' swaps the product shown in an open pop-up
+  const openProduct = useCallback((productId, mode = 'push') => {
+    if (!productId) return;
+    const path = `/product/${productId}`;
+    if (mode === 'push') window.history.pushState({ lqModal: true }, '', path);
+    else window.history.replaceState({ lqModal: window.history.state?.lqModal === true }, '', path);
+    loadProduct(String(productId));
+  }, [loadProduct]);
+
+  const handleProductClick = (productId) => openProduct(productId, 'push');
+
+  const resetModal = () => {
+    productSeq.current += 1;
     setIsModalOpen(false);
     setSelectedProduct(null);
     setModalError(null);
+    setModalNotFound(null);
+  };
+
+  const closeModal = useCallback(() => {
+    productSeq.current += 1;
+    setIsModalOpen(false);
+    setSelectedProduct(null);
+    setModalError(null);
+    setModalNotFound(null);
+    if (/^\/product\//.test(window.location.pathname)) {
+      if (window.history.state?.lqModal) window.history.back();
+      else window.history.replaceState(null, '', TAB_PATHS[activeTabRef.current]);
+    }
   }, []);
+
+  // Leave an open pop-up for another page without leaving its address in the history
+  const leaveModalTo = (tab) => {
+    resetModal();
+    setActiveTab(tab);
+    window.history.replaceState(null, '', TAB_PATHS[tab]);
+  };
+
+  const showHowWeGrade = () => (isModalOpen ? leaveModalTo('about') : goTab('about'));
+
+  // Back/forward buttons, and opening a shared /product/... link
+  useEffect(() => {
+    const onPopState = () => {
+      const route = parseLocation();
+      if (route.productId) {
+        loadProduct(route.productId);
+      } else {
+        productSeq.current += 1;
+        setIsModalOpen(false);
+        setSelectedProduct(null);
+        setModalError(null);
+        setModalNotFound(null);
+        setActiveTab(route.tab);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    if (initialRoute.productId) loadProduct(initialRoute.productId);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [loadProduct, initialRoute]);
+
+  useEffect(() => {
+    document.title = isModalOpen && selectedProduct
+      ? `${cleanName(selectedProduct.product_name)} – LabelIQ`
+      : TAB_TITLES[activeTab] || TAB_TITLES.search;
+  }, [isModalOpen, selectedProduct, activeTab]);
 
   const maxAvgFlags = brandData.length
     ? Math.max(...brandData.map((b) => Number(b.avg_flags) || 0), 1)
     : 1;
 
   return (
-    <div>
+    <div className={compareIds.length > 0 && activeTab !== 'compare' ? 'lq-has-tray' : undefined}>
       {/* ===== STICKY NAVBAR ===== */}
       <header className="lq-navbar">
         <div className="lq-navbar-inner">
-          <button type="button" className="lq-brand" onClick={() => setActiveTab('search')} aria-label="LabelIQ home">
+          <button type="button" className="lq-brand" onClick={() => goTab('search')} aria-label="LabelIQ home">
             <div className="lq-logo-badge">
-              <span className="lq-logo-label">label</span>
-              <span className="lq-logo-q">Q</span>
+              <span className="lq-logo-label">Label</span>
+              <span className="lq-logo-q">IQ</span>
             </div>
             <div className="lq-brand-meta">
               <span className="lq-brand-speed">Audit in seconds</span>
@@ -284,7 +400,7 @@ function App() {
           <nav className="lq-nav-tabs" aria-label="Sections">
             <button
               type="button"
-              onClick={() => setActiveTab('search')}
+              onClick={() => goTab('search')}
               aria-current={activeTab === 'search' ? 'page' : undefined}
               className={`lq-tab-btn ${activeTab === 'search' ? 'active' : ''}`}
             >
@@ -292,7 +408,7 @@ function App() {
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('analytics')}
+              onClick={() => goTab('analytics')}
               aria-current={activeTab === 'analytics' ? 'page' : undefined}
               className={`lq-tab-btn ${activeTab === 'analytics' ? 'active' : ''}`}
             >
@@ -300,7 +416,7 @@ function App() {
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('scanner')}
+              onClick={() => goTab('scanner')}
               aria-current={activeTab === 'scanner' ? 'page' : undefined}
               className={`lq-tab-btn ${activeTab === 'scanner' ? 'scanner-cta' : ''}`}
             >
@@ -308,7 +424,7 @@ function App() {
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
                 <circle cx="12" cy="13" r="4" />
               </svg>
-              Scan Label
+              Scan
             </button>
           </nav>
         </div>
@@ -331,14 +447,14 @@ function App() {
                 <span className="lq-hero-pill">Instant OCR + FSSAI INS Decoder</span>
                 <h1 className="lq-hero-title">Know what’s really inside your snacks.</h1>
                 <p className="lq-hero-desc">
-                  Search 1,500+ packaged foods sold in India for added sugars, palm oil, synthetic colours, preservatives and flavour enhancers in their ingredient lists, or scan any packet.
+                  Search 1,500+ packaged foods sold in India for added sugars, palm oil, synthetic colours, preservatives and flavour enhancers in their ingredient lists, or scan a packet’s barcode or ingredient label.
                 </p>
               </div>
               <div className="lq-hero-actions">
                 <button
                   type="button"
                   className="lq-btn-accent"
-                  onClick={() => setActiveTab('scanner')}
+                  onClick={() => goTab('scanner')}
                 >
                   Scan Any Packet →
                 </button>
@@ -406,7 +522,7 @@ function App() {
                 </button>
               </div>
             ) : loading ? (
-              <div className="lq-empty-state">Querying Label Q Indian FMCG database...</div>
+              <div className="lq-empty-state">Loading products…</div>
             ) : results.length === 0 ? (
               <div className="lq-empty-state">
                 <strong style={{ color: '#1c1c1c', display: 'block', marginBottom: '6px' }}>
@@ -608,11 +724,44 @@ function App() {
         )}
 
         {/* === TAB 3: LIVE LABEL SCANNER === */}
-        {activeTab === 'scanner' && <LabelScanner />}
+        {activeTab === 'scanner' && (
+          <>
+            <BarcodeScanner onFound={(code) => openProduct(code, 'push')} />
+            <LabelScanner />
+          </>
+        )}
 
         {/* === HOW WE GRADE === */}
-        {activeTab === 'about' && <HowWeGrade onBack={() => setActiveTab('search')} />}
+        {activeTab === 'about' && <HowWeGrade onBack={() => goTab('search')} />}
+
+        {/* === COMPARE === */}
+        {activeTab === 'compare' && (
+          <Compare
+            ids={compareIds}
+            onRemove={removeCompare}
+            onOpen={(id) => openProduct(id, 'push')}
+            onBack={() => goTab('search')}
+            cleanName={cleanName}
+          />
+        )}
       </main>
+
+      {compareIds.length > 0 && activeTab !== 'compare' && (
+        <div className="lq-compare-tray" role="region" aria-label="Products to compare">
+          <span>
+            <strong>{compareIds.length} of 3</strong> selected to compare
+            {compareIds.length < 2 && <span className="lq-tray-hint"> · add one more</span>}
+          </span>
+          <span className="lq-tray-actions">
+            <button type="button" className="lq-btn-primary" disabled={compareIds.length < 2} onClick={() => goTab('compare')}>
+              Compare
+            </button>
+            <button type="button" className="lq-btn-secondary" onClick={() => setCompareIds([])}>
+              Clear
+            </button>
+          </span>
+        </div>
+      )}
 
       <footer className="lq-footer">
         <button type="button" className="lq-report-link lq-footer-link" onClick={showHowWeGrade}>
@@ -632,7 +781,14 @@ function App() {
         product={selectedProduct}
         loading={modalLoading}
         error={modalError}
+        notFoundCode={modalNotFound}
         onShowHowWeGrade={showHowWeGrade}
+        onOpenProduct={(id) => openProduct(id, 'replace')}
+        onScanLabel={() => leaveModalTo('scanner')}
+        inCompare={Boolean(selectedProduct) && compareIds.includes(String(selectedProduct.product_id))}
+        compareCount={compareIds.length}
+        onToggleCompare={toggleCompare}
+        onGoCompare={() => leaveModalTo('compare')}
         cleanName={cleanName}
       />
     </div>

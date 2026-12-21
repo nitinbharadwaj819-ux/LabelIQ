@@ -119,4 +119,4 @@ function auditIngredientText(rawText) {
   };
 }
 
-module.exports = { auditIngredientText, ADDITIVE_RULES, PALM_OIL };
+module.exports = { auditIngredientText, getSafetyGrade, ADDITIVE_RULES, PALM_OIL };

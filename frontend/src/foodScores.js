@@ -48,3 +48,14 @@ export function NovaBadge({ group }) {
     </div>
   );
 }
+
+// Same thresholds as the backend (labelAuditor.js getSafetyGrade)
+export function additiveGrade(flagCount, hasIngredients) {
+  if (!hasIngredients) return { grade: '?', label: 'Not graded', className: 'grade-unknown' };
+  if (flagCount === 0) return { grade: 'A', label: 'No tracked additives found', className: 'grade-A' };
+  const label = `${flagCount} additive${flagCount === 1 ? '' : 's'} found`;
+  if (flagCount === 1) return { grade: 'B', label, className: 'grade-B' };
+  if (flagCount === 2) return { grade: 'C', label, className: 'grade-C' };
+  if (flagCount <= 4) return { grade: 'D', label, className: 'grade-D' };
+  return { grade: 'F', label, className: 'grade-F' };
+}

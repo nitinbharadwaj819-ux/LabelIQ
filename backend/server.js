@@ -5,7 +5,8 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
 const db = require('./db'); 
-const { auditIngredientText, ADDITIVE_RULES, PALM_OIL } = require('./labelAuditor');
+const { auditIngredientText, getSafetyGrade, ADDITIVE_RULES, PALM_OIL } = require('./labelAuditor');
+const { lookupBarcode, cachedLookup, isBarcode } = require('./liveLookup');
 
 const app = express();
 
@@ -91,37 +92,76 @@ app.get('/api/search', (req, res) => {
 });
 
 // ==========================================
-// 2. PRODUCT AUDIT ENDPOINT (Get details + hidden ingredients)
+// 2. PRODUCT DETAILS (catalog first, then live Open Food Facts for other barcodes)
 // ==========================================
-app.get('/api/products/:id', (req, res) => {
+function catalogProduct(productId) {
+    const product = db.query('SELECT * FROM products WHERE product_id = ?', [productId])[0];
+    if (!product) return null;
+    product.hidden_ingredients = db.query(
+        'SELECT risk_category, exact_ingredient, note FROM product_ingredients WHERE product_id = ?',
+        [productId]
+    );
+    product.source = 'catalog';
+    return product;
+}
+
+const isInCatalog = (productId) => db.query('SELECT 1 FROM products WHERE product_id = ?', [productId]).length > 0;
+
+// Live lookups call Open Food Facts, so they get a tighter limit than catalog reads
+const liveLookupLimit = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 20,
+    skip: (req) => isInCatalog(req.params.id),
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Too many barcode lookups. Please wait a minute and try again.' }
+});
+
+app.get('/api/products/:id', liveLookupLimit, async (req, res) => {
+    const productId = req.params.id;
+    const fromCatalog = catalogProduct(productId);
+    if (fromCatalog) return res.json(fromCatalog);
+    if (!isBarcode(productId)) return res.status(404).json({ error: 'Product not found' });
+
     try {
-        const productId = req.params.id;
-
-        // Fetch the main product details
-        const productRows = db.query(
-            'SELECT * FROM products WHERE product_id = ?',
-            [productId]
-        );
-
-        if (productRows.length === 0) {
-            return res.status(404).json({ error: 'Product not found' });
-        }
-
-        // Fetch the hidden ingredients for this specific product
-        const ingredientRows = db.query(
-            'SELECT risk_category, exact_ingredient, note FROM product_ingredients WHERE product_id = ?',
-            [productId]
-        );
-
-        // Package the data together nicely for the React frontend
-        const productData = productRows[0];
-        productData.hidden_ingredients = ingredientRows;
-
-        res.json(productData);
+        const live = await lookupBarcode(productId);
+        if (!live) return res.status(404).json({ error: 'Product not found' });
+        res.json(live);
     } catch (error) {
-        console.error('Product fetch error:', error);
-        res.status(500).json({ error: 'Internal server error' });
+        console.error('Open Food Facts lookup failed:', error.message);
+        res.status(502).json({ error: 'Could not reach Open Food Facts. Please try again.' });
     }
+});
+
+// ==========================================
+// 2b. HEALTHIER ALTERNATIVES (same category, fewer flagged additives)
+// ==========================================
+app.get('/api/products/:id/alternatives', (req, res) => {
+    const product = catalogProduct(req.params.id) || cachedLookup(req.params.id);
+    if (!product || !product.category) return res.json([]);
+
+    const graded = Boolean(product.ingredients_text);
+    const flags = new Set(product.hidden_ingredients.map((f) => f.exact_ingredient)).size;
+    if (graded && flags === 0) return res.json([]); // already grade A
+    const maxFlags = graded ? flags - 1 : 1;
+
+    const rows = db.query(
+        `SELECT p.product_id, p.product_name, p.brand, p.category, p.image_url,
+                p.nutriscore_grade, p.nova_group,
+                1 AS has_ingredients,
+                COUNT(DISTINCT pi.exact_ingredient) AS risk_count
+         FROM products p
+         LEFT JOIN product_ingredients pi ON p.product_id = pi.product_id
+         WHERE p.category = ? AND p.ingredients_text != '' AND p.product_id != ?
+         GROUP BY p.product_id
+         HAVING risk_count <= ?
+         ORDER BY risk_count ASC,
+                  CASE WHEN p.nutriscore_grade = '' THEN 'z' ELSE p.nutriscore_grade END ASC,
+                  p.product_name ASC
+         LIMIT 4`,
+        [product.category, product.product_id, maxFlags]
+    );
+    res.json(rows);
 });
 
 // ==========================================
@@ -226,7 +266,8 @@ app.post('/api/report', rateLimit({
         return res.status(400).json({ error: 'Please keep the note under 500 characters.' });
     }
 
-    const product = db.query('SELECT product_name FROM products WHERE product_id = ?', [productId])[0];
+    const product = db.query('SELECT product_name FROM products WHERE product_id = ?', [productId])[0]
+        || cachedLookup(productId);
     if (!product) {
         return res.status(404).json({ error: 'Product not found.' });
     }
@@ -245,10 +286,67 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 // Serve the built React app, so the site and API share one address
 const BUILD_DIR = path.join(__dirname, '..', 'frontend', 'build');
-if (fs.existsSync(BUILD_DIR)) {
-    app.use(express.static(BUILD_DIR));
-    app.get('/{*path}', (req, res) => res.sendFile(path.join(BUILD_DIR, 'index.html')));
+
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+// Link previews (WhatsApp, X, etc.): absolute image/page URLs, and for /product/:id
+// the product's own name, grade and photo.
+function pageMeta(req) {
+    const origin = `${req.protocol}://${req.get('host')}`;
+    const meta = { url: origin + req.path, image: `${origin}/logo512.png` };
+    const match = req.path.match(/^\/product\/(\d{1,20})\/?$/);
+    const product = match && (catalogProduct(match[1]) || cachedLookup(match[1]));
+    if (!product) return meta;
+
+    const flags = [...new Set(product.hidden_ingredients.map((f) => f.exact_ingredient))];
+    const name = product.brand && !product.product_name.toLowerCase().includes(product.brand.toLowerCase())
+        ? `${product.brand} ${product.product_name}` : product.product_name;
+    if (product.ingredients_text) {
+        const { grade, label } = getSafetyGrade(flags.length);
+        meta.title = `${name}: Grade ${grade} | LabelIQ`;
+        meta.description = flags.length
+            ? `${label}: ${flags.slice(0, 4).join(', ')}${flags.length > 4 ? ` and ${flags.length - 4} more` : ''}. Check what’s inside on LabelIQ.`
+            : 'No tracked additives found in its ingredient list. Check what’s inside on LabelIQ.';
+    } else {
+        meta.title = `${name} | LabelIQ`;
+        meta.description = 'See this product on LabelIQ, which checks Indian packaged food for added sugars, palm oil and additives.';
+    }
+    if (product.image_url) meta.image = product.image_url;
+    return meta;
 }
+
+function renderIndex(req, res) {
+    let html;
+    try {
+        html = fs.readFileSync(path.join(BUILD_DIR, 'index.html'), 'utf8');
+    } catch {
+        return res.status(404).send('Not found');
+    }
+    const meta = pageMeta(req);
+    const setMeta = (attr, key, value) => {
+        const re = new RegExp(`(<meta ${attr}="${key}" content=")[^"]*(")`);
+        html = re.test(html)
+            ? html.replace(re, `$1${escapeHtml(value)}$2`)
+            : html.replace('</head>', `<meta ${attr}="${key}" content="${escapeHtml(value)}"/></head>`);
+    };
+    if (meta.title) {
+        html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(meta.title)}</title>`);
+        setMeta('property', 'og:title', meta.title);
+        setMeta('name', 'description', meta.description);
+        setMeta('property', 'og:description', meta.description);
+    }
+    setMeta('property', 'og:image', meta.image);
+    setMeta('property', 'og:url', meta.url);
+    setMeta('name', 'twitter:card', 'summary');
+    res.set('Cache-Control', 'no-cache').type('html').send(html);
+}
+
+if (fs.existsSync(BUILD_DIR)) {
+    app.use(express.static(BUILD_DIR, { index: false }));
+    app.get('/{*path}', renderIndex);
+}
+
 
 // Never send stack traces to visitors
 app.use((err, req, res, next) => {

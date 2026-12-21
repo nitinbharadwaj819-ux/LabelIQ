@@ -1,7 +1,11 @@
 // API tests against the real product data. Run with: npm test
 const test = require('node:test');
 const assert = require('node:assert');
+process.env.LABELIQ_OFFLINE = '1'; // never call Open Food Facts from tests
+const fs = require('fs');
+const path = require('path');
 const app = require('./server');
+const { fromApiResponse } = require('./liveLookup');
 
 let server;
 let base;
@@ -131,4 +135,83 @@ test('unknown API route is JSON 404', async () => {
   const { status, body } = await get('/api/nope');
   assert.strictEqual(status, 404);
   assert.strictEqual(body.error, 'Not found');
+});
+
+test('alternatives: same category, fewer flags, not itself', async () => {
+  const { body: results } = await get('/api/search?q=chips&graded=1');
+  const target = results.find((p) => p.risk_count >= 3);
+  const { body: product } = await get(`/api/products/${target.product_id}`);
+  const { status, body } = await get(`/api/products/${target.product_id}/alternatives`);
+  assert.strictEqual(status, 200);
+  assert.ok(body.length <= 4);
+  for (const alt of body) {
+    assert.notStrictEqual(alt.product_id, target.product_id);
+    assert.strictEqual(alt.category, product.category);
+    assert.ok(alt.risk_count < target.risk_count);
+  }
+});
+
+test('alternatives: none for grade A or unknown products', async () => {
+  const { body: honey } = await get('/api/search?q=honey&cleanish=1');
+  const gradeA = honey.find((p) => p.risk_count === 0);
+  assert.deepStrictEqual((await get(`/api/products/${gradeA.product_id}/alternatives`)).body, []);
+  assert.deepStrictEqual((await get('/api/products/0000000000000/alternatives')).body, []);
+});
+
+test('barcodes not in the catalog are 404 when offline; non-numeric ids are 404', async () => {
+  assert.strictEqual((await get('/api/products/3017620422003')).status, 404);
+  assert.strictEqual((await get('/api/products/abc')).status, 404);
+});
+
+test('Open Food Facts replies are cleaned and graded like the catalog', () => {
+  const product = fromApiResponse('3017620422003', {
+    status: 1,
+    product: {
+      product_name: 'Hazelnut &amp; cocoa spread',
+      brands: 'Ferrero,Nutella',
+      lang: 'en',
+      ingredients_text: 'Sugar, palm oil, hazelnuts 13%, skimmed _milk_ powder, emulsifier: lecithins (_soya_)',
+      additives_tags: ['en:e322'],
+      categories_tags: ['en:spreads', 'en:cocoa-and-hazelnuts-spreads'],
+      image_front_url: 'https://images.openfoodfacts.org/images/products/301/762/042/2003/front_en.1.400.jpg',
+      nutriscore_grade: 'e',
+      nova_group: 4,
+      allergens_tags: ['en:milk', 'en:nuts', 'en:soybeans', 'en:banana']
+    }
+  });
+  assert.strictEqual(product.product_name, 'Hazelnut & cocoa spread');
+  assert.strictEqual(product.brand, 'Ferrero');
+  assert.strictEqual(product.category, 'Cocoa and hazelnuts spreads');
+  assert.ok(product.ingredients_text.includes('skimmed milk powder'));
+  assert.strictEqual(product.allergens, 'Milk, Tree nuts, Soy');
+  assert.strictEqual(product.nutriscore_grade, 'e');
+  assert.strictEqual(product.nova_group, '4');
+  assert.strictEqual(product.source, 'openfoodfacts');
+  assert.deepStrictEqual(product.hidden_ingredients.map((f) => f.exact_ingredient).sort(),
+    ['Palm / Palmolein Oil', 'Refined Sugar / Sucrose']);
+});
+
+test('Open Food Facts: missing, empty placeholder and unsafe image', () => {
+  assert.strictEqual(fromApiResponse('123', { status: 0 }), null);
+  assert.strictEqual(fromApiResponse('99999999999993', { status: 1, product: { code: '99999999999993' } }), null);
+  const p = fromApiResponse('12345678', { status: 1, product: { product_name: 'X', image_front_url: 'https://evil.example/x.jpg', lang: 'fr', ingredients_text: 'sucre' } });
+  assert.strictEqual(p.image_url, '');
+  assert.strictEqual(p.ingredients_text, ''); // only English lists are graded
+  assert.deepStrictEqual(p.hidden_ingredients, []);
+});
+
+const BUILD_INDEX = path.join(__dirname, '..', 'frontend', 'build', 'index.html');
+
+test('product pages carry a link preview for that product', { skip: !fs.existsSync(BUILD_INDEX) && 'frontend not built' }, async () => {
+  const { body: results } = await get('/api/search?q=chips&graded=1');
+  const top = results[0];
+  const res = await fetch(`${base}/product/${top.product_id}`);
+  const html = await res.text();
+  assert.strictEqual(res.status, 200);
+  assert.match(html, /<title>[^<]*Grade [A-F] \| LabelIQ<\/title>/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/images\.openfoodfacts\.org\//);
+  assert.match(html, new RegExp(`<meta property="og:url" content="http://127\\.0\\.0\\.1:\\d+/product/${top.product_id}"`));
+  // other pages still get absolute preview images
+  const home = await (await fetch(`${base}/how-we-grade`)).text();
+  assert.match(home, /<meta property="og:image" content="http:\/\/127\.0\.0\.1:\d+\/logo512\.png"/);
 });
