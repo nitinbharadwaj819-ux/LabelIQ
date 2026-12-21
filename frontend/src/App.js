@@ -12,19 +12,20 @@ const QUICK_SHELVES = [
   { label: 'Biscuits', query: 'biscuits', icon: '🍪' },
   { label: 'Namkeen & Bhujia', query: 'bhujia', icon: '🌶️' },
   { label: 'Honey & Spreads', query: 'honey', icon: '🍯' },
-  { label: 'Protein Bars', query: 'bar', icon: '🍫' },
+  { label: 'Chocolates', query: 'chocolate', icon: '🍫' },
   { label: 'Britannia', query: 'britannia', icon: '🏷️' },
   { label: 'Dabur', query: 'dabur', icon: '🌿' },
   { label: 'Haldiram', query: 'haldiram', icon: '🥨' }
 ];
 
-function getGradeMeta(riskCount) {
-  // Catalog data comes from product descriptions, so no flags means unknown, not clean
-  if (riskCount === 0) return { grade: null, text: 'Not graded', className: 'grade-unknown', color: '#555961' };
-  if (riskCount === 1) return { grade: 'B', text: 'In description', className: 'grade-B', color: '#b45309' };
-  if (riskCount === 2) return { grade: 'C', text: 'In description', className: 'grade-C', color: '#c2410c' };
-  if (riskCount <= 4) return { grade: 'D', text: 'In description', className: 'grade-D', color: '#dc2626' };
-  return { grade: 'F', text: 'In description', className: 'grade-F', color: '#991b1b' };
+function getGradeMeta(riskCount, hasIngredients) {
+  // Without an ingredient list there is nothing to grade: unknown, not clean
+  if (!hasIngredients) return { grade: null, text: 'No ingredient list', className: 'grade-unknown', color: '#555961' };
+  if (riskCount === 0) return { grade: 'A', text: 'No tracked additives', className: 'grade-A', color: '#0c831f' };
+  if (riskCount === 1) return { grade: 'B', text: 'In ingredients', className: 'grade-B', color: '#b45309' };
+  if (riskCount === 2) return { grade: 'C', text: 'In ingredients', className: 'grade-C', color: '#c2410c' };
+  if (riskCount <= 4) return { grade: 'D', text: 'In ingredients', className: 'grade-D', color: '#dc2626' };
+  return { grade: 'F', text: 'In ingredients', className: 'grade-F', color: '#991b1b' };
 }
 
 function cleanName(rawString) {
@@ -246,7 +247,7 @@ function App() {
                 <span className="lq-hero-pill">Instant OCR + FSSAI INS Decoder</span>
                 <h1 className="lq-hero-title">Know what’s really inside your snacks.</h1>
                 <p className="lq-hero-desc">
-                  Check thousands of Indian packaged foods for sugars, sweeteners, preservatives and MSG mentioned in their descriptions. Scan a packet to also check for palm oil, synthetic colours and more.
+                  Search 1,500+ packaged foods sold in India for added sugars, palm oil, synthetic colours, preservatives and flavour enhancers in their ingredient lists, or scan any packet.
                 </p>
               </div>
               <div className="lq-hero-actions">
@@ -310,7 +311,7 @@ function App() {
               <div className="lq-product-grid">
                 {results.map((product) => {
                   const riskCount = Number(product.risk_count) || 0;
-                  const gradeMeta = getGradeMeta(riskCount);
+                  const gradeMeta = getGradeMeta(riskCount, Number(product.has_ingredients) === 1);
 
                   return (
                     <article
@@ -334,7 +335,7 @@ function App() {
                       <div className="lq-card-footer">
                         <div className="lq-risk-metric">
                           <span className="lq-risk-count" style={{ color: gradeMeta.color }}>
-                            {riskCount > 0 ? `${riskCount} Flagged` : 'Not enough data'}
+                            {!gradeMeta.grade ? 'Not graded' : riskCount > 0 ? `${riskCount} Flagged` : 'Clean (0)'}
                           </span>
                           <span className="lq-risk-sub">{gradeMeta.text}</span>
                         </div>
@@ -390,7 +391,7 @@ function App() {
                     <div className="lq-panel-header">
                       <div>
                         <h2 className="lq-panel-title">Flagged Ingredients by Brand</h2>
-                        <p className="lq-panel-sub">Average per product, from descriptions only (brands with 3+ products)</p>
+                        <p className="lq-panel-sub">Average per product with an ingredient list (brands with 3+)</p>
                       </div>
                       <span className="lq-tag lq-tag-red">Top 10</span>
                     </div>
@@ -468,8 +469,12 @@ function App() {
       </main>
 
       <footer className="lq-footer">
-        For general information only, not medical advice. Results come from product descriptions and
-        automatic label reading, so they can be wrong or incomplete. Always check the packet.
+        For general information only, not medical advice. Results come from ingredient lists shared by
+        the public and automatic label reading, so they can be wrong or incomplete. Always check the packet.
+        Product data ©{' '}
+        <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>{' '}
+        contributors, available under the{' '}
+        <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">Open Database License</a>.
       </footer>
 
       <ProductModal

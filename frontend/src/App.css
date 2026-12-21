@@ -888,3 +888,7 @@ body {
   line-height: 1.5;
   color: var(--text-secondary);
 }
+
+.lq-footer a {
+  color: var(--brand);
+}

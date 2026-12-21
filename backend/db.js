@@ -1,7 +1,10 @@
-// Read-only product data: the pipeline's CSV files, loaded into in-memory SQLite at startup.
+// Read-only product data from Open Food Facts (data-pipeline/products.csv), loaded into
+// in-memory SQLite at startup. Each product is graded from its ingredient list with the
+// same rules as the label scanner, so the catalog and the scanner always agree.
 const fs = require('fs');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
+const { auditIngredientText } = require('./labelAuditor');
 
 const DATA_DIR = path.join(__dirname, '..', 'data-pipeline');
 
@@ -41,27 +44,46 @@ function parseCsv(text) {
         row.push(field);
         rows.push(row);
     }
-    return rows.slice(1); // drop the header row
+    return rows;
 }
 
-const readRows = (file) => parseCsv(fs.readFileSync(path.join(DATA_DIR, file), 'utf8'));
+// Rows as objects keyed by the header line
+function readCsv(file) {
+    const [header, ...rows] = parseCsv(fs.readFileSync(path.join(DATA_DIR, file), 'utf8'));
+    return rows.map((row) => Object.fromEntries(header.map((name, i) => [name, row[i] ?? ''])));
+}
+
+// The ingredient list, plus the additive codes Open Food Facts parsed from it ("e211" -> "INS 211")
+function gradingText(product) {
+    const codes = product.additives.split(',').filter(Boolean).map((code) => `INS ${code.replace(/^e/, '')}`);
+    return codes.length ? `${product.ingredients_text}\nAdditives: ${codes.join(', ')}` : product.ingredients_text;
+}
+
+const COLUMNS = ['product_id', 'product_name', 'brand', 'category', 'quantity', 'ingredients_text',
+    'additives', 'image_url', 'nutriscore_grade', 'nova_group', 'allergens'];
 
 const database = new DatabaseSync(':memory:');
-const products = readRows('mysql_products.csv');
-const ingredients = readRows('mysql_product_ingredients.csv');
-
 database.exec(`
-    CREATE TABLE products (product_id TEXT PRIMARY KEY, product_name TEXT, brand TEXT, category TEXT);
-    CREATE TABLE product_ingredients (product_id TEXT, risk_category TEXT, exact_ingredient TEXT);
+    CREATE TABLE products (${COLUMNS.map((c) => (c === 'product_id' ? `${c} TEXT PRIMARY KEY` : `${c} TEXT`)).join(', ')});
+    CREATE TABLE product_ingredients (product_id TEXT, risk_category TEXT, exact_ingredient TEXT, note TEXT);
     CREATE INDEX idx_pi_product ON product_ingredients (product_id);
     BEGIN;
 `);
-const addProduct = database.prepare('INSERT INTO products VALUES (?, ?, ?, ?)');
-const addIngredient = database.prepare('INSERT INTO product_ingredients VALUES (?, ?, ?)');
-products.forEach((r) => addProduct.run(...r));
-ingredients.forEach((r) => addIngredient.run(...r));
+const addProduct = database.prepare(`INSERT INTO products VALUES (${COLUMNS.map(() => '?').join(', ')})`);
+const addFlag = database.prepare('INSERT INTO product_ingredients VALUES (?, ?, ?, ?)');
+
+const products = readCsv('products.csv');
+let flagCount = 0;
+for (const product of products) {
+    addProduct.run(...COLUMNS.map((c) => product[c]));
+    if (!product.ingredients_text) continue; // no ingredient list: shown as "not graded"
+    for (const flag of auditIngredientText(gradingText(product)).flagged_additives) {
+        addFlag.run(product.product_id, flag.risk_category, flag.exact_ingredient, flag.note);
+        flagCount++;
+    }
+}
 database.exec('COMMIT');
-console.log(`Loaded ${products.length} products and ${ingredients.length} flagged ingredients.`);
+console.log(`Loaded ${products.length} products and graded them (${flagCount} additives flagged).`);
 
 function query(sql, params = []) {
     return database.prepare(sql).all(...params);

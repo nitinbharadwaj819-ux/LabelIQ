@@ -13,14 +13,16 @@ function ProductModal({ isOpen, onClose, product, loading, error, cleanName }) {
 
   if (!isOpen) return null;
 
-  const getSafetyGrade = (risks = []) => {
+  // Same grades as the label scanner (backend/labelAuditor.js)
+  const getSafetyGrade = (risks, hasIngredients) => {
     const count = risks.length;
-    // Based on product descriptions, so no flags means unknown, not clean
-    if (count === 0) return { grade: '?', label: 'Not enough data', className: 'grade-unknown' };
-    if (count === 1) return { grade: 'B', label: '1 flagged ingredient', className: 'grade-B' };
-    if (count === 2) return { grade: 'C', label: `${count} flagged ingredients`, className: 'grade-C' };
-    if (count <= 4) return { grade: 'D', label: `${count} flagged ingredients`, className: 'grade-D' };
-    return { grade: 'F', label: `${count} flagged ingredients`, className: 'grade-F' };
+    if (!hasIngredients) return { grade: '?', label: 'Not graded', className: 'grade-unknown' };
+    if (count === 0) return { grade: 'A', label: 'No tracked additives found', className: 'grade-A' };
+    const label = `${count} additive${count === 1 ? '' : 's'} found`;
+    if (count === 1) return { grade: 'B', label, className: 'grade-B' };
+    if (count === 2) return { grade: 'C', label, className: 'grade-C' };
+    if (count <= 4) return { grade: 'D', label, className: 'grade-D' };
+    return { grade: 'F', label, className: 'grade-F' };
   };
 
   const getCategoryStyle = (category = '') => {
@@ -33,8 +35,8 @@ function ProductModal({ isOpen, onClose, product, loading, error, cleanName }) {
   };
 
   const ingredients = product?.hidden_ingredients || [];
-  const gradeInfo = getSafetyGrade(ingredients);
-  const rawIngredients = product?.clean_ingredients || product?.ingredients_text || null;
+  const rawIngredients = product?.ingredients_text || null;
+  const gradeInfo = getSafetyGrade(ingredients, Boolean(rawIngredients));
 
   return (
     <div className="lq-modal-backdrop" onClick={onClose}>
@@ -99,28 +101,36 @@ function ProductModal({ isOpen, onClose, product, loading, error, cleanName }) {
 
             <div style={{ borderTop: '1px solid #e8eaed', paddingTop: '18px' }}>
               <h3 style={{ margin: '0 0 12px 0', fontSize: '14px', fontWeight: 800, color: '#1c1c1c', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
-                Flagged Ingredients
+                Flagged Additives
               </h3>
 
-              {ingredients.length === 0 ? (
+              {!rawIngredients ? (
                 <div style={{ padding: '16px', backgroundColor: '#f3f4f6', border: '1px solid #d1d5db', color: '#555961', borderRadius: '10px', fontSize: '14px', fontWeight: 600 }}>
-                  We don’t have a full ingredient list for this product, so we can’t grade it. Use Scan Label on the packet to check it.
+                  We don’t have an English ingredient list for this product, so we can’t grade it. Use Scan Label on the packet to check it.
+                </div>
+              ) : ingredients.length === 0 ? (
+                <div style={{ padding: '16px', backgroundColor: '#f7fff9', border: '1px solid #c5e8cc', color: '#0c831f', borderRadius: '10px', fontSize: '14px', fontWeight: 600 }}>
+                  No tracked hidden sugars, palm oils, synthetic colours or high-concern INS additives in this ingredient list.
                 </div>
               ) : (
                 <div style={{ display: 'grid', gap: '10px' }}>
                   {ingredients.map((item, idx) => {
                     const pill = getCategoryStyle(item.risk_category);
                     return (
-                      <div key={idx} className="lq-additive-row" style={{ alignItems: 'center' }}>
-                        <span style={{ fontWeight: 700, color: '#1c1c1c', textTransform: 'capitalize', fontSize: '14px' }}>
-                          {item.exact_ingredient}
-                        </span>
+                      <div key={idx} className="lq-additive-row">
+                        <div>
+                          <div style={{ fontWeight: 700, color: '#1c1c1c', fontSize: '14px' }}>{item.exact_ingredient}</div>
+                          {item.note && (
+                            <div style={{ fontSize: '12px', color: '#555961', marginTop: '3px', lineHeight: 1.45 }}>{item.note}</div>
+                          )}
+                        </div>
                         <span
                           style={{
                             padding: '4px 10px',
                             borderRadius: '6px',
                             fontSize: '11px',
                             fontWeight: 700,
+                            whiteSpace: 'nowrap',
                             backgroundColor: pill.bg,
                             color: pill.color
                           }}
@@ -137,11 +147,21 @@ function ProductModal({ isOpen, onClose, product, loading, error, cleanName }) {
             {rawIngredients && (
               <div style={{ borderTop: '1px solid #e8eaed', marginTop: '20px', paddingTop: '16px' }}>
                 <h4 style={{ margin: '0 0 8px 0', fontSize: '12px', fontWeight: 800, color: '#828894', textTransform: 'uppercase' }}>
-                  Parsed Description / Ingredients
+                  Ingredients
                 </h4>
                 <p style={{ margin: 0, fontSize: '13px', lineHeight: '1.6', color: '#555961' }}>
                   {rawIngredients}
                 </p>
+              </div>
+            )}
+
+            {product.product_id && (
+              <div style={{ marginTop: '16px', fontSize: '12px', color: '#828894' }}>
+                Data from{' '}
+                <a href={`https://world.openfoodfacts.org/product/${product.product_id}`} target="_blank" rel="noreferrer" style={{ color: '#4338ca' }}>
+                  Open Food Facts
+                </a>
+                . Something wrong? You can correct it there.
               </div>
             )}
           </>

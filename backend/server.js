@@ -56,12 +56,13 @@ app.get('/api/search', (req, res) => {
         // Find products matching the search term, sorted by highest risk first
         const rows = db.query(
             `SELECT p.product_id, p.product_name, p.brand, p.category,
+                    p.ingredients_text != '' AS has_ingredients,
                     COUNT(DISTINCT pi.exact_ingredient) AS risk_count
              FROM products p
              LEFT JOIN product_ingredients pi ON p.product_id = pi.product_id
              WHERE p.product_name LIKE ? ESCAPE '\\' OR p.brand LIKE ? ESCAPE '\\'
              GROUP BY p.product_id, p.product_name, p.brand, p.category
-             ORDER BY risk_count DESC, p.product_name ASC
+             ORDER BY risk_count DESC, has_ingredients DESC, p.product_name ASC
              LIMIT 20`,
             [searchTerm, searchTerm]
         );
@@ -92,7 +93,7 @@ app.get('/api/products/:id', (req, res) => {
 
         // Fetch the hidden ingredients for this specific product
         const ingredientRows = db.query(
-            'SELECT risk_category, exact_ingredient FROM product_ingredients WHERE product_id = ?',
+            'SELECT risk_category, exact_ingredient, note FROM product_ingredients WHERE product_id = ?',
             [productId]
         );
 
@@ -117,7 +118,7 @@ app.get('/api/analytics/brands', (req, res) => {
                 SELECT p.brand, p.product_id, COUNT(pi.exact_ingredient) AS hidden_ingredients_count
                 FROM products p
                 LEFT JOIN product_ingredients pi ON p.product_id = pi.product_id
-                WHERE p.brand IS NOT NULL AND p.brand != ''
+                WHERE p.brand != '' AND p.ingredients_text != ''
                 GROUP BY p.brand, p.product_id
             ),
             BrandAverages AS (

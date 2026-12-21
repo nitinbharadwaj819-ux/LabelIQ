@@ -1,3 +1,4 @@
+# LEGACY: BigBasket pipeline. The website now uses off_import.py (Open Food Facts).
 import re
 
 import pandas as pd

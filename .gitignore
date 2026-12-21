@@ -9,11 +9,10 @@ venv/
 __pycache__/
 frontend/build/
 
-# data: only the two small CSVs the site needs are committed
+# data: only products.csv (used by the site) is committed
 data-pipeline/*.parquet
 data-pipeline/*.csv
-!data-pipeline/mysql_products.csv
-!data-pipeline/mysql_product_ingredients.csv
+!data-pipeline/products.csv
 
 .frontend-git-backup/
 .DS_Store
