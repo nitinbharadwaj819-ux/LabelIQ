@@ -1,6 +1,21 @@
 // Used by the search filter "No palm oil" (server.js)
 const PALM_OIL = 'Palm / Palmolein Oil';
 
+// A number in an ingredient list is only an additive code when it isn't a quantity:
+// "(211 kcal per serve)" and "sugar (102 g)" are not INS 211 / INS 102.
+const NOT_A_QUANTITY = String.raw`(?!\s*(?:(?:k?cal|kj|k?g|mg|mcg|µg|ml|l)\b|%))`;
+
+// Matches "INS 211", "E211", "E-211" and a code inside brackets: "Preservative (211)", "(627, 631)"
+function code(number) {
+  const n = `${number}\\b${NOT_A_QUANTITY}`;
+  return String.raw`(?:\bins|\be)[\s-]*` + n + String.raw`|\([^)]*\b` + n + String.raw`[^)]*\)`;
+}
+
+function rule(name, category, names, number, note) {
+  const parts = [names, number && code(number)].filter(Boolean);
+  return { name, category, pattern: new RegExp(parts.join('|'), 'i'), note };
+}
+
 const ADDITIVE_RULES = [
   // Hidden Sugars
   { name: 'Maltodextrin', category: 'Hidden Sugar', pattern: /\bmaltodextrin\b/i, note: 'High-glycemic starch derivative that spikes blood sugar rapidly.' },
@@ -10,35 +25,51 @@ const ADDITIVE_RULES = [
   { name: 'Refined Sugar / Sucrose', category: 'Hidden Sugar', pattern: /\b(?:refined\s+sugar|sugar|sucrose|fructose)\b/i, note: 'Added simple sugar.' },
 
   // Refined & Palm Oils
-  { name: PALM_OIL, category: 'Refined Oil / Fat', pattern: /\b(?:palm\s+oil|palmolein|edible\s+vegetable\s+oil\s*\(palm)/i, note: 'High in saturated fat; widely used in Indian packaged snacks.' },
-  { name: 'Hydrogenated / Interesterified Fat', category: 'Refined Oil / Fat', pattern: /\b(?:hydrogenated|interesterified)\s+(?:vegetable\s+)?(?:oil|fat)\b/i, note: 'Chemically modified fat associated with cardiovascular risk.' },
+  // "palm" as an oil or fat: "palm oil", "palmolein", "palm kernel oil", "vegetable fat (palm)",
+  // "(sunflower, palm)", plus common label misspellings ("palm lein", "palmolien", "palmol", "(PALMI").
+  // Not "palmitate" (a vitamin form) and not palm sugar or jaggery. The sugar rules run first
+  // and blank out the words they match, so "palm sugar" arrives here as "palm _____".
+  { name: PALM_OIL, category: 'Refined Oil / Fat', pattern: /\bpalm(?:o?lein|olien|ol|i)?\b(?!\s+(?:sugar|jaggery|nectar|candy|_))(?:\s+kernel)?(?:\s+(?:oil|fat|olein|lein|stearin|fruit)s?\b)?/i, note: 'High in saturated fat; widely used in Indian packaged snacks.' },
+  // Any hydrogenated or interesterified oil or fat, however it is spelled out, but not "non-hydrogenated"
+  // and not the sweetener "hydrogenated starch hydrolysate".
+  { name: 'Hydrogenated / Interesterified Fat', category: 'Refined Oil / Fat', pattern: /(?<!\bnon[\s-]?)\b(?:partially\s+)?(?:hydrogen(?:at|t)?ed|interesterified)\b(?!\s+(?:starch|glucose|maltose))/i, note: 'Chemically modified fat associated with cardiovascular risk.' },
 
   // Preservatives & Synthetic Antioxidants (FSSAI INS Codes)
-  { name: 'Sodium Benzoate (INS 211)', category: 'Preservative', pattern: /\bsodium\s+benzoate\b|(?:\bins|\be)[\s-]*211\b|\([^)]*\b211\b[^)]*\)/i, note: 'Synthetic preservative common in sauces, juices, and pickles.' },
-  { name: 'Potassium Sorbate (INS 202)', category: 'Preservative', pattern: /\bpotassium\s+sorbate\b|(?:\bins|\be)[\s-]*202\b|\([^)]*\b202\b[^)]*\)/i, note: 'Chemical mold inhibitor used in baked goods and spreads.' },
-  { name: 'BHA (INS 320)', category: 'Preservative', pattern: /\b(?:bha|butylated\s+hydroxy\s*anisole)\b|(?:\bins|\be)[\s-]*320\b|\([^)]*\b320\b[^)]*\)/i, note: 'Synthetic antioxidant used to stop snack oils from going rancid.' },
-  { name: 'BHT (INS 321)', category: 'Preservative', pattern: /\b(?:bht|butylated\s+hydroxy\s*toluene)\b|(?:\bins|\be)[\s-]*321\b|\([^)]*\b321\b[^)]*\)/i, note: 'Synthetic antioxidant preservative.' },
-  { name: 'TBHQ (INS 319)', category: 'Preservative', pattern: /\b(?:tbhq|tertiary\s+butyl\s+hydroquinone)\b|(?:\bins|\be)[\s-]*319\b|\([^)]*\b319\b[^)]*\)/i, note: 'Synthetic preservative frequently used in fried snacks and instant noodles.' },
+  rule('Sodium Benzoate (INS 211)', 'Preservative', String.raw`\bsodium\s+benzoate\b`, '211', 'Synthetic preservative common in sauces, juices, and pickles.'),
+  rule('Potassium Sorbate (INS 202)', 'Preservative', String.raw`\bpotassium\s+sorbate\b`, '202', 'Chemical mold inhibitor used in baked goods and spreads.'),
+  rule('Sodium Metabisulphite (INS 223)', 'Preservative', String.raw`\bsodium\s+meta[\s-]?bisul(?:ph|f)ite\b`, '223', 'Sulphite preservative used in biscuit dough and dried fruit; can trigger asthma in sensitive people.'),
+  rule('Sodium Nitrite (INS 250)', 'Preservative', String.raw`\bsodium\s+nitrite\b`, '250', 'Curing preservative in processed meats; forms nitrosamines when cooked at high heat.'),
+  rule('Calcium Propionate (INS 282)', 'Preservative', String.raw`\bcalcium\s+propionate\b`, '282', 'Mould inhibitor used in packaged bread and cakes.'),
+  rule('BHA (INS 320)', 'Preservative', String.raw`\b(?:bha|butylated\s+hydroxy\s*anisole)\b`, '320', 'Synthetic antioxidant used to stop snack oils from going rancid.'),
+  rule('BHT (INS 321)', 'Preservative', String.raw`\b(?:bht|butylated\s+hydroxy\s*toluene)\b`, '321', 'Synthetic antioxidant preservative.'),
+  rule('TBHQ (INS 319)', 'Preservative', String.raw`\b(?:tbhq|tertiary\s+butyl\s+hydroquinone)\b`, '319', 'Synthetic preservative frequently used in fried snacks and instant noodles.'),
 
   // Synthetic Colors
-  { name: 'Tartrazine (INS 102)', category: 'Synthetic Color', pattern: /\btartrazine\b|(?:\bins|\be)[\s-]*102\b|\([^)]*\b102\b[^)]*\)/i, note: 'Synthetic yellow dye used in namkeen, drinks, and sweets.' },
-  { name: 'Sunset Yellow (INS 110)', category: 'Synthetic Color', pattern: /\bsunset\s+yellow\b|(?:\bins|\be)[\s-]*110\b|\([^)]*\b110\b[^)]*\)/i, note: 'Synthetic orange-yellow food dye.' },
-  { name: 'Allura Red (INS 129)', category: 'Synthetic Color', pattern: /\ballura\s+red\b|(?:\bins|\be)[\s-]*129\b|\([^)]*\b129\b[^)]*\)/i, note: 'Synthetic red food coloring.' },
-  { name: 'Caramel Color (INS 150d)', category: 'Synthetic Color', pattern: /\bcaramel\s+colou?r\b|(?:\bins|\be)[\s-]*150[a-d]?\b|\([^)]*\b150[a-d]?\b[^)]*\)/i, note: 'Artificial brown coloring used in colas and baked goods.' },
+  rule('Tartrazine (INS 102)', 'Synthetic Color', String.raw`\btartrazine\b`, '102', 'Synthetic yellow dye used in namkeen, drinks, and sweets.'),
+  rule('Sunset Yellow (INS 110)', 'Synthetic Color', String.raw`\bsunset\s+yellow\b`, '110', 'Synthetic orange-yellow food dye.'),
+  rule('Carmoisine (INS 122)', 'Synthetic Color', String.raw`\b(?:carmoisine|azorubine)\b`, '122', 'Synthetic red dye common in Indian sweets, jams, and biscuit creams.'),
+  rule('Ponceau 4R (INS 124)', 'Synthetic Color', String.raw`\bponceau(?:\s+4r)?\b`, '124', 'Synthetic red dye; one of the colours linked to hyperactivity in children.'),
+  rule('Allura Red (INS 129)', 'Synthetic Color', String.raw`\ballura\s+red\b`, '129', 'Synthetic red food coloring.'),
+  rule('Brilliant Blue (INS 133)', 'Synthetic Color', String.raw`\bbrilliant\s+blue\b`, '133', 'Synthetic blue dye used in sweets, drinks, and icings.'),
+  rule('Caramel Color (INS 150d)', 'Synthetic Color', String.raw`\bcaramel\s+colou?r\b`, '150[a-d]?', 'Artificial brown coloring used in colas and baked goods.'),
 
   // Flavor Enhancers
-  { name: 'MSG (INS 621)', category: 'Flavor Enhancer', pattern: /\b(?:monosodium\s+glutamate|msg)\b|(?:\bins|\be)[\s-]*621\b|\([^)]*\b621\b[^)]*\)/i, note: 'Savory flavor enhancer common in masala seasonings.' },
-  { name: 'Disodium Guanylate (INS 627)', category: 'Flavor Enhancer', pattern: /\bdisodium\s+guanylate\b|(?:\bins|\be)[\s-]*627\b|\([^)]*\b627\b[^)]*\)/i, note: 'Umami flavor booster often paired with INS 631 in chips and noodles.' },
-  { name: 'Disodium Inosinate (INS 631)', category: 'Flavor Enhancer', pattern: /\bdisodium\s+inosinate\b|(?:\bins|\be)[\s-]*631\b|\([^)]*\b631\b[^)]*\)/i, note: 'Savory flavor enhancer frequently used in Indian snack seasonings.' },
+  rule('MSG (INS 621)', 'Flavor Enhancer', String.raw`\b(?:monosodium\s+glutamate|msg)\b`, '621', 'Savory flavor enhancer common in masala seasonings.'),
+  rule('Disodium Guanylate (INS 627)', 'Flavor Enhancer', String.raw`\bdisodium\s+guanylate\b`, '627', 'Umami flavor booster often paired with INS 631 in chips and noodles.'),
+  rule('Disodium Inosinate (INS 631)', 'Flavor Enhancer', String.raw`\bdisodium\s+inosinate\b`, '631', 'Savory flavor enhancer frequently used in Indian snack seasonings.'),
+  rule('Disodium Ribonucleotides (INS 635)', 'Flavor Enhancer', String.raw`\b(?:disodium\s+5['’]?[\s-]*)?ribonucleotides?\b`, '635', 'Blend of INS 627 and 631 used to boost savoury flavour in chips, noodles, and soups.'),
 
   // Artificial Sweeteners
-  { name: 'Acesulfame K (INS 950)', category: 'Artificial Sweetener', pattern: /\bacesulfame\b|(?:\bins|\be)[\s-]*950\b|\([^)]*\b950\b[^)]*\)/i, note: 'Synthetic zero-calorie sweetener.' },
-  { name: 'Aspartame (INS 951)', category: 'Artificial Sweetener', pattern: /\baspartame\b|(?:\bins|\be)[\s-]*951\b|\([^)]*\b951\b[^)]*\)/i, note: 'Artificial sweetener common in sugar-free gums and drinks.' },
-  { name: 'Sucralose (INS 955)', category: 'Artificial Sweetener', pattern: /\bsucralose\b|(?:\bins|\be)[\s-]*955\b|\([^)]*\b955\b[^)]*\)/i, note: 'Chlorinated artificial sweetener.' },
+  rule('Acesulfame K (INS 950)', 'Artificial Sweetener', String.raw`\bacesulfame\b`, '950', 'Synthetic zero-calorie sweetener.'),
+  rule('Aspartame (INS 951)', 'Artificial Sweetener', String.raw`\baspartame\b`, '951', 'Artificial sweetener common in sugar-free gums and drinks.'),
+  rule('Saccharin (INS 954)', 'Artificial Sweetener', String.raw`\bsaccharin(?:e)?\b`, '954', 'The oldest artificial sweetener; common in sugar-free drinks and table-top sweeteners.'),
+  rule('Sucralose (INS 955)', 'Artificial Sweetener', String.raw`\bsucralose\b`, '955', 'Chlorinated artificial sweetener.'),
 
   // Emulsifiers
-  { name: 'Mono & Diglycerides (INS 471)', category: 'Emulsifier / Additive', pattern: /\bmono[\s-]*and[\s-]*diglycerides\b|(?:\bins|\be)[\s-]*471\b|\([^)]*\b471\b[^)]*\)/i, note: 'Ultra-processed emulsifier used in biscuits, bread, and ice cream.' },
-  { name: 'Polyglycerol Polyricinoleate (INS 476)', category: 'Emulsifier / Additive', pattern: /\bpgpr\b|(?:\bins|\be)[\s-]*476\b|\([^)]*\b476\b[^)]*\)/i, note: 'Synthetic chocolate emulsifier used to cut cocoa butter costs.' }
+  // "mono and diglycerides", "mono & di-glycerides", "mono- and diglycerides", "MONO D DI GLYCERIDES",
+  // but not "esters of mono and diglycerides", which is a different emulsifier (INS 472).
+  rule('Mono & Diglycerides (INS 471)', 'Emulsifier / Additive', String.raw`(?<!\besters\s+of\s+)\bmono[\s-]*(?:(?:and|&|d)[\s-]*)?di[\s-]*glycerides?\b`, '471', 'Ultra-processed emulsifier used in biscuits, bread, and ice cream.'),
+  rule('Polyglycerol Polyricinoleate (INS 476)', 'Emulsifier / Additive', String.raw`\bpgpr\b`, '476', 'Synthetic chocolate emulsifier used to cut cocoa butter costs.')
 ];
 
 // Absence claims: "no added sugar", "without preservatives", "does not contain MSG"

@@ -36,7 +36,7 @@
 
 ## How grading works
 
-`backend/labelAuditor.js` holds a list of 24 tracked ingredients in 7 groups (hidden sugars, refined oils and fats, preservatives, synthetic colours, flavour enhancers, artificial sweeteners, emulsifiers). Each has a regular expression that matches its common names and INS/E numbers.
+`backend/labelAuditor.js` holds a list of 32 tracked ingredients in 7 groups (hidden sugars, refined oils and fats, preservatives, synthetic colours, flavour enhancers, artificial sweeteners, emulsifiers). Each has a regular expression that matches its common names and INS/E numbers.
 
 | Grade | Tracked additives found |
 | --- | --- |
@@ -51,6 +51,8 @@ The parser handles how Indian labels are written:
 
 - INS number lists are expanded, e.g. `Flavour enhancers (INS 627, 631)` counts as both 627 and 631.
 - Negated claims are ignored, e.g. `No added sugar` or `Free from MSG, colours or preservatives`, while `No MSG. Palm oil` still flags palm oil.
+- Quantities in brackets are not read as additive codes, e.g. `Milk (211 kcal per serve)` is not INS 211.
+- Common label spellings are matched, e.g. `vegetable fat (palm)`, `palm kernel oil`, `mono & di-glycerides` and `partially hydrogenated oils`, but not `non-hydrogenated` or vitamin `palmitate`.
 - Each ingredient counts once, even when it matches more than one pattern.
 
 The same function grades the catalog (once, when the server starts) and anything typed or scanned in the label scanner, so the two always agree. The grade counts additives; it is not a safety rating, since every tracked additive is permitted by FSSAI and quantities are not considered.
