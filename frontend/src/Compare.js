@@ -63,7 +63,7 @@ function Compare({ ids, onRemove, onOpen, onBack, cleanName }) {
               <article key={id} className={`lq-compare-col ${isBest ? 'is-best' : ''}`}>
                 {isBest && <span className="lq-compare-best">Fewest additives</span>}
                 <div className="lq-compare-photo">
-                  <ProductImage src={p.image_url} alt="" size={400} className="lq-card-photo" />
+                  <ProductImage photo={p.photo_url} src={p.image_url} alt="" size={400} className="lq-card-photo" />
                 </div>
                 <div className="lq-card-brand">{p.brand}</div>
                 <button type="button" className="lq-compare-name" onClick={() => onOpen(id)}>

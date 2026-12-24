@@ -76,7 +76,7 @@ app.get('/api/search', (req, res) => {
 
         // Find matching products, most flagged first
         const rows = db.query(
-            `SELECT p.product_id, p.product_name, p.brand, p.category, p.image_url,
+            `SELECT p.product_id, p.product_name, p.brand, p.category, p.image_url, p.photo_url,
                     p.nutriscore_grade, p.nova_group,
                     p.ingredients_text != '' AS has_ingredients,
                     COUNT(DISTINCT pi.exact_ingredient) AS flag_count,
@@ -155,7 +155,7 @@ app.get('/api/products/:id/alternatives', (req, res) => {
     const maxScore = graded ? score - 1 : 1;
 
     const rows = db.query(
-        `SELECT p.product_id, p.product_name, p.brand, p.category, p.image_url,
+        `SELECT p.product_id, p.product_name, p.brand, p.category, p.image_url, p.photo_url,
                 p.nutriscore_grade, p.nova_group,
                 1 AS has_ingredients,
                 COUNT(DISTINCT pi.exact_ingredient) AS flag_count,
@@ -213,7 +213,7 @@ app.get('/api/analytics/brands', (req, res) => {
 app.get('/api/analytics/top-flagged', (req, res) => {
     try {
         const query = `
-            SELECT p.product_id, p.product_name, p.brand, p.image_url,
+            SELECT p.product_id, p.product_name, p.brand, p.image_url, p.photo_url,
                    COUNT(DISTINCT pi.risk_category) AS risk_types_found, 
                    COUNT(DISTINCT pi.exact_ingredient) AS total_flagged, 
                    GROUP_CONCAT(DISTINCT pi.exact_ingredient) AS flagged_ingredients_list
@@ -305,6 +305,10 @@ app.post('/api/report', rateLimit({
 });
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
+// Clean product photos made by data-pipeline/packshots.py (background removed).
+// A missing photo is a plain 404, so the page falls back to the Open Food Facts photo.
+app.use('/photos', express.static(db.PHOTOS_DIR, { maxAge: '7d', index: false, fallthrough: false }));
 
 // Serve the built React app, so the site and API share one address
 const BUILD_DIR = path.join(__dirname, '..', 'frontend', 'build');

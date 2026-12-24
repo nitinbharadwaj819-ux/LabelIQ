@@ -157,6 +157,12 @@ function HowWeGrade({ onBack }) {
           Food Facts, or use “Report a problem” in any product pop-up.
         </p>
         <p>
+          Product photos are taken by Open Food Facts volunteers and shared under{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>.
+          LabelIQ removes the background and places each packet on white; the edited photos are shared under the
+          same licence.
+        </p>
+        <p>
           LabelIQ is for general information only and is not medical or dietary advice.
         </p>
       </section>

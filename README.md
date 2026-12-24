@@ -21,7 +21,7 @@
 
 ## Features
 
-- **Search and quick shelves:** chips, biscuits, namkeen, honey, chocolates and popular brands, with product photos.
+- **Search and quick shelves:** chips, biscuits, namkeen, honey, chocolates and popular brands, with clean product photos (background removed, on white).
 - **Additive grade (A–F)** for every product with a readable English ingredient list, with an explanation of each flagged ingredient and the Nutri-Score shown beside it.
 - **Claim vs. Reality:** front-of-pack promises ("No added sugar", "Multigrain", "Made with real fruit", "High protein", "Zero cholesterol", "No preservatives") checked against the ingredient list and nutrition table, each marked Misleading, Half-truth or Verified with the contradicting ingredients and their position.
 - **Nutri-Score, NOVA processing level and allergens** from Open Food Facts in each product pop-up.
@@ -78,6 +78,12 @@ The same function grades the catalog (once, when the server starts) and anything
 Product data comes from [Open Food Facts](https://world.openfoodfacts.org), a free, volunteer-built food database, © Open Food Facts contributors, under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
 
 `data-pipeline/off_import.py` streams the Open Food Facts Parquet export (about 4 GB, not in Git), keeps products sold in India, cleans names, brands, categories and ingredient text, keeps front-of-pack labels and per-100 g sugar, protein, saturated fat and energy, and writes `data-pipeline/products.csv` (1,578 products, about 480 KB). That CSV is the only data file the app needs.
+
+### Product photos
+
+Open Food Facts photos are taken by shoppers, so they often show hands, kitchen counters and shelves. `data-pipeline/packshots.py` downloads each full-size front photo, cuts the packet out with Apple Vision's subject lifting (`packshot.swift`, macOS 14+), and centres it on a white 600 x 600 square saved as AVIF (about 18 KB each) in `data-pipeline/photos/`. The server serves them at `/photos/<barcode>.avif`. Products without a clean photo, live barcode lookups, and browsers that can't show AVIF use the Open Food Facts photo instead. `photos/report.csv` records what the cut-out found. Every result was checked by eye: 1,314 of the 1,360 photos have a clean version. `photo-rejects.txt` lists the 35 where the cut-out came out worse than the original (usually because a picture printed on the pack, such as a mascot or a food shot, was cut out instead of the pack). Those keep their original photo, and the script skips them on later runs.
+
+Photos: © Open Food Facts contributors, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The edited versions are shared under the same licence.
 
 Coverage: 870 products have an English ingredient list and are graded, 1,360 have a photo, 578 have a Nutri-Score and 775 have a NOVA group.
 
@@ -176,6 +182,9 @@ frontend/
   src/HowWeGrade.js    "How we grade" page
 data-pipeline/
   off_import.py        Builds products.csv from the Open Food Facts export
+  packshots.py         Makes the clean product photos (with packshot.swift)
+  photo-rejects.txt    Cut-outs rejected in review (keep the original photo)
+  photos/              Clean product photos, served at /photos/
   products.csv         The product data the app uses
 docs/screenshots/      Images used in this README
 render.yaml            Render deployment

@@ -1,0 +1,42 @@
+# Products whose cut-out came out worse than the original photo, found by looking
+# at every result. packshots.py skips these, so they keep the Open Food Facts photo.
+# One barcode per line; text after # is a note.
+
+# A picture printed on the pack was cut out instead of the pack
+8901030456381  # Taaza tea: the woman on the pack
+8901262010016  # Amul butter: the Amul girl
+8901262150989  # Amul Gold milk: the Amul girl
+8901499008169  # Chocos Moons & Stars: the mascot
+8901499009623  # Chocos Fills: the cereal pieces
+8901719115400  # Milano: one cookie
+8901491001168  # Kurkure Masala Munch: the snack pieces
+8901491100533  # Kurkure Chilli Chatka: the snack pieces
+8901786060504  # Everest Chaat Masala: the fruit
+8904063256812  # Haldiram's Medu Vada: the vadas
+8904103040296  # Swastiks Sabji Masala: the vegetables
+8906004560682  # Diamond chips: the actor
+8906005500083  # Bikaneri bhujia: the actor
+8904335600657  # Yoga Bar muesli: the food shot
+8906021120197  # Aachi Bajji Bonda powder: the bondas
+8906090571241  # Too Yumm Multigrain Chips: the person and snacks
+8906090572859  # Too Yumm Rings: the person
+8908012945055  # Pink Harvest noodles: the bowl
+9908463001088  # Nutri Choice 5 Grain: the biscuits
+8901063154025  # Nutri Choice Essentials: the cookies
+8901233033570  # Dairy Milk Silk heart: the heart
+8901233033563  # Dairy Milk Silk minis: the chocolate
+8901058849127  # Nescafe Cappuccino: the cup
+2000000131241  # Vezlay Soya Shami Kabab: the kebab
+3948786131006  # Everest Sabji Masala: the vegetables
+4589426701532  # Box cut down to the round logo
+8901764042270  # Thums Up: an ad, cut-out lost the text
+
+# The cut-out is broken (smears, blobs, missing parts)
+7613035051911  # Toffee Crisp
+8410415585023  # Pata Negra
+8714800036016
+8901063161429
+8902579103408  # Appy
+8906001386001
+8901262260152
+8901440013044

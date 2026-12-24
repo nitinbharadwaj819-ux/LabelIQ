@@ -285,3 +285,18 @@ test('Open Food Facts labels and nutrition feed the claim check', () => {
   assert.deepStrictEqual(product.claims.map((c) => [c.id, c.status]),
     [['protein', 'misleading'], ['no_preservatives', 'verified']]);
 });
+
+test('clean product photos are served, and missing ones are a plain 404', async () => {
+  const { body } = await get('/api/search?q=oats');
+  const withPhoto = body.find((p) => p.photo_url);
+  if (!withPhoto) return; // photos not generated in this checkout
+  assert.match(withPhoto.photo_url, /^\/photos\/\d+\.avif$/);
+  const photo = await fetch(base + withPhoto.photo_url);
+  assert.strictEqual(photo.status, 200);
+  assert.strictEqual(photo.headers.get('content-type'), 'image/avif');
+  assert.match(photo.headers.get('cache-control'), /max-age=604800/);
+
+  const missing = await fetch(base + '/photos/0000000000000.avif');
+  assert.strictEqual(missing.status, 404);
+  assert.ok(!(await missing.text()).includes('<div id="root">'), 'not the app page');
+});

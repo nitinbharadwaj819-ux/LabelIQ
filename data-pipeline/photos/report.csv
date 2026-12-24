@@ -1,0 +1,1361 @@
+product_id,name,status,instances,cover,box,edge,upscale
+00000740,Hershey s milk nuggets,OK,1,0.848,1.00x1.00,yes,0.13
+00024907,Teriyaki Dip Sauce Marinade,OK,1,0.637,0.78x1.00,yes,0.13
+0012345678905,Whole Leaves Cactus,OK,1,0.980,0.99x1.00,yes,0.16
+0015000047757,Yogurt blends snack,OK,1,0.875,1.00x1.00,yes,1.29
+0016000122536,Cinnamon Toast Crunch Cereal,OK,1,0.931,1.00x0.98,yes,0.44
+0027917001883,Gummy Vites,OK,1,0.852,0.94x1.00,yes,0.43
+0028400034227,Cashews,OK,1,0.402,0.87x0.89,yes,0.45
+0034000077557,kitkat,OK,1,0.801,0.98x0.87,yes,0.26
+0038000198915,Froot loops marshmallows,OK,1,0.823,0.97x0.99,yes,0.60
+0039978738158,Organic Coconut flour,OK,1,0.850,0.96x1.00,yes,0.24
+0051111407592,Birthday Cake Protein Oats,OK,1,0.964,1.00x1.00,yes,0.34
+00630399,Organic Spicy Avocado Hummus,OK,1,0.509,0.70x0.93,no,0.63
+0070970474088,Chewy spicy candies,OK,1,0.859,0.95x0.92,no,0.40
+00712392,Bread,OK,1,0.817,1.00x0.95,yes,0.13
+0073935942400,"Manner - Chocolate Cream Filled Wafers, 2.5oz (72g)",OK,1,0.695,0.85x0.95,yes,0.62
+0074305001161,Apple Cider Vinegar,OK,1,0.947,0.98x1.00,yes,0.12
+0075779311145,Organic Raw Cane Sugar,OK,1,0.828,0.97x0.99,yes,0.44
+0080432400395,Chivas Regal Whiskey,OK,1,0.904,0.95x1.00,yes,1.29
+0089686018011,Mi Instant Sarimi Isi 2 baso sapi,OK,1,0.870,1.00x0.97,yes,0.16
+0096619121731,Jelly Belly,OK,1,0.880,0.99x1.00,yes,1.05
+0099071001498,Prostar 100% Whey Protein,OK,1,0.842,0.97x1.00,yes,0.43
+01163917,Royal palace,OK,1,0.830,1.00x1.00,yes,0.43
+0191069161280,Omega 3,OK,1,0.794,0.95x0.98,yes,0.44
+0216305691557,Munch choclate bar,OK,1,0.827,0.99x0.93,yes,0.46
+02867633,refined soya bean oil,OK,1,0.643,0.96x1.00,yes,0.24
+04621831,Green Tea,OK,1,0.761,1.00x0.84,yes,0.13
+0610708495963,rostaa Salted Mix,OK,1,0.854,1.00x0.95,yes,0.15
+0610708496007,Blueberries,OK,1,0.883,1.00x0.99,yes,0.43
+0610825925084,Goodmylk Mylk,OK,1,0.723,0.82x0.97,no,0.17
+06231512,India's magic masala,OK,1,0.880,1.00x0.95,yes,0.13
+0639277143303,Hard Candy,OK,1,0.776,1.00x0.90,yes,0.48
+0641606975516,Pumpkin Seeds,OK,1,0.740,0.90x0.87,yes,0.15
+06494437,Polar Ice Gum,OK,1,0.837,0.94x0.92,no,0.25
+0664648120256,LADDU,OK,1,0.747,0.88x0.91,yes,0.73
+06832717,Strawberry et Cream,OK,1,0.697,0.82x0.96,no,0.45
+0685450116831,Milk Rusk,OK,1,0.976,0.99x1.00,yes,0.43
+0690225101103,India gate super Basmati rice 1.5 kg,OK,1,0.791,0.97x0.96,yes,0.17
+0690225106542,Brown Rice India gate 1 kg,OK,1,0.746,1.00x0.84,yes,0.26
+0701098206885,Rolled Oats,OK,1,0.700,0.89x0.92,yes,0.33
+0701098266216,Nutriplato Roasted 5 Seeds Blend,OK,1,0.939,0.98x1.00,yes,0.13
+0706502234027,Happy bar,OK,1,0.640,0.98x0.89,yes,0.26
+07133300,Aa Unbranded Masoor Dal-200g,OK,1,0.433,0.83x0.62,yes,0.21
+0716270001660,Ginger Crystallized In Dark Chocolate,REJECTED small subject,3,0.062,0.63x0.18,no,3.91
+0717273501782,Apple cider vinegar,OK,1,0.611,0.85x0.91,no,0.15
+0717273505087,Apple Cider Vinegar,OK,1,0.910,0.99x1.00,yes,0.41
+0717273505384,Pancake Syrup,OK,1,0.580,0.85x1.00,yes,0.43
+0717524111128,Banana,OK,1,0.391,0.99x0.96,no,0.18
+07200564,milk,OK,1,0.726,0.78x1.00,yes,0.15
+0733739016614,Ultra Omega-3 Fish Oil,OK,1,0.880,1.00x0.99,yes,0.18
+0737628005000,Peanut Satay Sauce Medium Spicy,OK,1,0.925,1.00x1.00,yes,0.13
+0747356051705,garlic peanut chutney powder,OK,1,0.589,0.70x0.93,yes,0.14
+0748927026245,Gold standard 100% Whey Protein,OK,1,0.680,0.83x0.95,no,0.15
+0748927029864,100% Whey Protein Powder Drink Mix Strawberry Banana,OK,1,0.571,0.80x0.83,yes,0.19
+0748927052756,Pre-workout Watermelon Candy,OK,1,0.712,0.78x0.96,yes,0.68
+0748927056372,ON Gold Standard 100% Whey Protein,OK,1,0.808,0.97x0.99,yes,0.15
+0748927060393,On Micronized Creatine Powder,OK,1,0.702,0.88x1.00,yes,0.12
+0748927065725,Optimum nutrition whey protein,OK,1,0.601,0.73x0.90,no,0.14
+0750958739841,Muesli Cranberry & Blueberry,OK,1,0.759,0.88x1.00,yes,0.43
+0754083603695,The Real Vitamin,OK,1,0.189,0.37x0.58,no,0.22
+0769807241992,Shahi Pradhan Gold Special Mix Tea,OK,1,0.837,1.00x1.00,yes,0.44
+0783942606690,chocolate herbal tea,OK,1,0.578,0.71x0.88,yes,0.29
+0784927150344,Monsoon Harvest Toasted Millet Muesli Cranberry & Almond,OK,1,0.842,1.00x1.00,yes,0.43
+0786162002969,acai blueberry pomegranate nutrient enhanced water beverage,OK,1,0.870,1.00x1.00,yes,0.52
+0787099827861,whole wheat bread,OK,1,0.781,1.00x0.83,yes,0.18
+0794712251835,Pista Chikki,OK,1,0.865,1.00x1.00,yes,0.12
+0801541070435,TULSI GREEN TEA CLASSIC,NOSUBJECT,,,,,
+0801541100507,Tulsi Original,OK,1,0.816,1.00x0.83,yes,0.31
+0801541510047,Organic India Moringa Powder 100GM Free Shipping Usda Organic,OK,1,0.635,0.91x0.90,yes,0.48
+0804883000405,Chat Masala (Mix spices powder),OK,1,0.822,0.99x0.97,yes,0.44
+0811594100102,0811594100102,OK,1,0.797,0.95x1.00,yes,1.36
+0831730007065,Dry Cake,OK,1,0.307,0.69x0.50,no,0.23
+0834266007202,"SYNTHA-6 Ultra Premium Protein Matrix, Chocolate Milkshake",OK,1,0.855,1.00x0.99,yes,0.07
+0840222000149,LG Hing Powder (asafoetida),OK,1,0.698,0.95x0.81,yes,0.16
+0841165115549,Mr Noodles,OK,1,0.514,0.99x0.72,yes,0.17
+0841165116751,potata,OK,1,0.658,0.90x0.84,yes,0.62
+0841541000025,Soy beverage,OK,1,0.930,1.00x0.99,yes,0.43
+0841541001206,almond fresh,OK,1,0.900,1.00x0.99,yes,0.18
+0846203081695,Bakarwadi,OK,1,0.873,1.00x1.00,yes,0.43
+0846597026029,Mixed Pickle,OK,1,0.406,0.60x0.78,no,0.25
+0850006000012,Coke Classic,OK,1,0.714,1.00x0.75,yes,0.57
+0856069005209,"Fine ground sea salt almond flour crackers, sea salt",OK,1,0.959,1.00x1.00,yes,0.43
+08704122,tang,OK,1,0.751,1.00x0.91,yes,0.13
+08774440,Darjeeling Tea,OK,1,0.648,0.78x0.88,no,0.25
+0881314858125,ISO WHEY,OK,1,0.792,0.98x0.91,yes,0.68
+08847263,asitis,OK,1,0.841,1.00x0.89,yes,0.14
+0891597003662,Protein Powder,OK,1,0.719,1.00x1.00,yes,0.47
+09141209,Bourn Vita 500Gram Pauch,OK,1,0.406,0.93x0.49,yes,0.23
+0922421029104,Sandwich bread,OK,1,0.627,1.00x0.99,yes,0.15
+0944029303776,Aachi lime pikle,OK,1,0.441,0.75x0.87,yes,0.18
+09793972,cow ghee,OK,1,0.500,0.67x0.94,yes,0.14
+10000523,Butterfly sweets,OK,1,0.682,1.00x0.81,yes,0.16
+10004073,Aa Royal Ragi Flour-1Kg,OK,1,0.728,0.94x0.87,yes,0.14
+11724111,real litchi,OK,1,0.722,0.92x0.92,yes,0.15
+12345678,Ror,OK,1,0.865,1.00x1.00,yes,0.24
+12622078,PREMIUM Milk Bread,OK,1,0.967,1.00x1.00,yes,0.26
+12803286,Khatta Meetha,OK,1,0.878,1.00x1.00,yes,0.12
+13622114,soya sauce,OK,1,0.647,0.95x0.81,yes,0.12
+14000859,Aa Royal Black Salt-1kg,OK,1,0.531,0.89x0.75,yes,0.17
+14018808,Tata Salt,OK,1,0.492,0.96x0.68,no,0.16
+14210259,Butter cookies,OK,1,0.593,0.99x0.75,yes,0.26
+15842282,poosami,OK,1,0.592,1.00x0.80,yes,0.13
+16121816,honey,OK,1,0.805,0.91x1.00,yes,0.15
+17139168,Roasted Peanut,OK,1,0.912,1.00x0.99,yes,0.17
+17636546,lays,OK,1,0.632,0.80x0.94,no,0.34
+1900679095518,I ball,OK,1,0.824,0.90x0.96,yes,0.16
+19010588,Chicken noodles,OK,1,0.723,0.90x0.95,no,0.59
+19015958,Veg hakka,OK,1,0.930,1.00x0.99,yes,0.43
+19017198,Parle Cream Cracker Original,OK,1,0.886,1.00x1.00,yes,0.17
+19060477,Butter Chakli,OK,1,0.871,0.98x1.00,yes,0.17
+19060668,Wafer Biscuit,OK,1,0.909,1.00x0.99,yes,0.17
+19378426,formula 1,OK,1,0.931,0.98x1.00,yes,0.13
+1947547011702,Glucon-D,OK,1,0.323,0.51x0.73,no,0.22
+19999926,Muesli - Crunchy Fruit and Nut,OK,1,0.898,0.97x1.00,yes,0.13
+2000000020154,Nutty Bite Groundnut Bar,OK,1,0.503,0.64x0.83,no,1.24
+2000000064216,Coorg Bee Honey,OK,1,0.277,0.42x0.79,no,0.51
+2000000131241,Shami Kabab,REJECTED in review,,,,,
+2060012000007,Yop!,OK,1,0.799,1.00x1.00,yes,0.43
+2112345678900,Cassonade Saint Louis,OK,1,0.879,1.00x1.00,yes,0.27
+2200000801494,Idiyappam,OK,1,0.808,1.00x0.91,yes,0.14
+24869706,1to3 Noodles,OK,1,0.665,1.00x0.84,yes,0.15
+26003955,Bière d'Abbaye,OK,1,0.884,1.00x1.00,yes,0.43
+26246246,aloo sev,OK,1,0.900,1.00x0.99,yes,0.13
+3017620425035,Nutella,OK,1,0.532,0.69x0.89,yes,0.50
+3034027802009,Mont dore eau petillante,OK,1,0.649,0.84x1.00,yes,0.43
+3045320524147,Raspberry Preserve,OK,1,0.494,0.91x0.79,yes,0.39
+305000001769039,Garlic sev,OK,1,0.695,0.92x0.94,yes,0.48
+305000002015062,dal moth,OK,1,0.755,0.84x0.95,yes,0.47
+3052911219214,Sirop,OK,1,0.759,0.92x1.00,yes,0.13
+3073781051872,Queso,OK,1,0.810,1.00x1.00,yes,0.43
+3073781103519,The Laughing Cow Creamy Cheese,OK,1,0.493,0.73x0.86,no,0.89
+3087162171448,Ice cream,OK,1,0.456,0.98x0.52,yes,0.17
+3088545004445,Honey,OK,1,0.341,0.74x0.63,yes,0.21
+3168930007432,Chips barbecue,OK,1,0.740,0.92x0.96,no,0.45
+3194063577061,Kitkat sense,OK,1,0.297,0.71x0.55,no,0.16
+3228470052177,Intense Arabica,OK,1,0.291,1.00x0.31,yes,0.85
+3245990255307,Hennessy VS COGNAC,OK,1,0.473,0.79x0.99,yes,0.44
+3258831003982,Dijon Mustard,OK,1,0.728,0.85x0.95,no,0.29
+3266140061852,Raviolis aux tomates confites et romarain,OK,1,0.848,1.00x0.94,yes,0.46
+3297387000137,Achard legumes,OK,1,0.916,0.99x0.98,no,0.28
+3336590080045,Huile D'olive Vierge extra,OK,1,0.548,0.69x1.00,yes,1.29
+3379140002890,Lijjat Papad,OK,1,0.793,1.00x0.99,yes,0.43
+3394610000404,Rillettes de saumon,OK,1,0.900,0.96x1.00,yes,0.43
+3415581117189,Caramel Biscuit & Cream Ice Cream,OK,1,0.774,0.91x1.00,yes,0.58
+3420301704808,India's Magic Masala,OK,1,0.854,0.96x0.99,yes,0.16
+3564706633872,Torti surimi,OK,1,0.725,0.97x0.85,yes,0.33
+3578840003637,Caillé de brebis,OK,1,0.614,1.00x0.74,yes,0.58
+3599741005421,Frites croustillant bistro express,OK,1,0.305,0.52x0.91,yes,0.47
+3607264512156,Cadbury celebrations,OK,1,0.464,0.92x0.61,no,0.14
+3700009272466,Taboulé à l'orientale,OK,1,0.747,1.00x0.78,yes,0.36
+3701367600007,Boulette d'énergie Match-Coco,OK,1,0.831,0.92x0.95,no,0.40
+3701367600014,Boulette d'énergie cacao cacahuete,OK,1,0.771,0.94x0.85,no,0.43
+3701367600021,Les Fabuleuses / Boulette d'énergie Pomme-Cannelle,OK,1,0.737,0.85x0.90,no,0.41
+3760010130667,Biere abbaye St Erwann 7°,OK,1,0.963,1.00x1.00,yes,0.41
+3948063154025,Nutri choise essentials,OK,1,0.230,0.86x0.39,no,0.41
+3948207025716,Chyawanprash,OK,1,0.943,1.00x1.00,yes,0.13
+3948662037910,SUHANA MISAL MASALA,OK,1,0.560,0.80x0.74,no,0.14
+3948719100369,Hide And Seek,OK,1,0.858,1.00x1.00,yes,0.15
+3948786131006,Everest sbji masala,REJECTED in review,,,,,
+4000417224002,DARK WHOLE HAZELNUTS,OK,1,0.875,0.97x0.99,yes,0.44
+4000417451705,Ritter Sport Mini Mix 18er Beutel,OK,1,0.725,0.93x0.96,no,1.98
+4004042630085,Mineral Water,OK,1,0.746,0.78x1.00,yes,0.13
+4008400351926,Hanuta Minis,OK,1,0.894,1.00x0.98,yes,0.44
+40101871,Amandes organiques,OK,1,0.880,1.00x1.00,yes,0.13
+4021912006023,Hemp beer,OK,1,0.685,0.89x1.00,yes,0.16
+4088600023700,Handmade Chocolate Orange Honeycomb,OK,1,0.905,1.00x1.00,yes,0.13
+4099100033595,Coconut oil,OK,1,0.845,0.95x0.99,yes,0.44
+4099200428963,Cashew Mandel Mix - chili,OK,1,0.953,1.00x0.99,yes,0.44
+4101530003397,Milder Rahmjoghurt Haselnuss,OK,1,0.604,0.82x0.93,no,0.65
+42116011,Fanta cocktail de fruits,OK,1,0.870,0.98x1.00,yes,0.43
+4260121341215,Mammut,OK,1,0.888,1.00x0.92,yes,0.21
+4260302890082,Fellows Blend Espresso,OK,1,0.847,0.91x0.99,yes,0.11
+4260467598526,Tavuk Salam,OK,1,0.845,1.00x0.90,yes,0.25
+4290464120574,Arabiata paste sauce,OK,1,0.412,0.61x0.77,no,0.15
+4549741159241,Bestprice Udon,OK,1,0.766,1.00x0.92,yes,0.21
+4589426701532,White peach mochi,REJECTED in review,,,,,
+4605810000088,Отруби хрустящие,OK,1,0.974,1.00x1.00,yes,0.12
+4710154018146,Alphoncine,OK,1,0.840,1.00x1.00,yes,0.43
+4792024000079,Coconut milk powder sm,OK,1,0.645,1.00x0.75,yes,0.17
+4792082700010,Amberella chutney,OK,1,0.828,1.00x1.00,yes,0.20
+4796001651513,Happydent white,OK,1,0.298,1.00x0.46,yes,0.28
+4796008920049,Real Mixed fruit juice,OK,1,0.823,0.94x0.97,yes,0.44
+48016955,full bloom,OK,1,0.760,0.78x1.00,yes,0.13
+48019704,Schezwan Sauce,OK,1,0.819,1.00x1.00,yes,0.43
+4897036691427,Monster Energy Drink 350ml,OK,1,0.344,0.50x0.75,no,0.17
+4943542044445,Pizza peanuts,OK,1,0.862,0.91x1.00,yes,0.17
+5000108478119,Quaker White Oats,OK,1,0.855,0.99x0.97,yes,0.79
+5000171010025,Wild Pacific Red Salmon,OK,1,0.254,0.77x0.56,yes,0.23
+5000232192202,FOOD,OK,1,0.679,0.76x0.96,yes,0.16
+5000329002179,London dry gin,OK,1,0.546,0.72x0.99,yes,0.17
+5000354908248,Original Custard powder,OK,1,0.910,0.96x0.99,yes,0.15
+5010775191617,Chocolate almond,OK,1,0.519,1.00x0.80,yes,0.13
+5013531997416,Tamarind & Date Sauce,OK,1,0.795,0.97x1.00,yes,0.13
+5017174349366,Vitamin D3,OK,1,0.338,0.49x0.79,no,0.16
+5020411121182,Nutella & Go!,OK,1,0.218,0.70x0.39,no,0.32
+5026489484761,Quinoa chips,OK,1,0.733,0.95x0.96,yes,0.45
+5060250610058,Kabuto Noodles Chicken Ramen,OK,1,0.789,0.95x0.98,yes,0.21
+5060579990008,Curry Paste,OK,1,0.701,0.93x0.92,yes,0.33
+5400119019149,Creme fraiche,OK,1,0.926,1.00x1.00,yes,0.43
+5400141138863,Mélange de bonbons,OK,1,0.909,1.00x0.99,yes,0.32
+5400141297171,Noix de cajou nature,OK,1,0.682,0.96x0.74,yes,0.35
+5410056186699,Royco Minutesoep X3 Groenten Supreme,OK,1,0.870,1.00x0.96,yes,1.34
+5410942104158,Passendale classic,OK,1,0.951,1.00x0.99,yes,0.14
+5411788046442,Tamari soya sauce,OK,1,0.833,0.98x1.00,yes,1.00
+5425024150107,Caulier Tripel 33 CL Fles,OK,1,0.764,0.99x1.00,yes,0.85
+5449000000996,Coca-Cola,OK,1,0.913,0.96x0.98,no,0.68
+5449000043382,Cocacola original taste,OK,1,0.763,0.81x1.00,yes,0.26
+54491496,Diet Coke,OK,1,0.414,0.79x0.77,yes,0.18
+5907256003067,Special Potato Chiwda,OK,1,0.827,0.97x0.96,yes,0.13
+5999884034469,Hell energy drink Cl 25 cl,OK,1,0.878,1.01x0.96,yes,1.14
+60000028,Aa Royal Suger Dimond-100g,OK,1,0.334,0.87x0.48,yes,0.20
+6001065601083,DAIRY MILK BISCUIT,OK,1,0.434,0.51x0.99,yes,1.30
+6001068587209,Maggi 2 Minute Noodles Beef 1 x 73G (Single),OK,1,0.929,1.00x1.00,yes,0.43
+6001069206581,Potato Chips Salt & Vinegar Flavour,OK,1,0.691,0.87x0.93,yes,0.46
+6001240390047,Fruitree orange,OK,1,0.909,1.00x1.00,yes,0.43
+6009510804782,Potato Chips Salted,OK,1,0.917,1.00x0.99,yes,0.41
+6009510806151,classic salted chips,OK,1,0.842,0.99x0.97,yes,1.33
+6009606260270,Weetabix,OK,1,0.936,1.00x1.00,yes,0.43
+6111242100992,Perly,OK,1,0.941,1.00x0.97,yes,1.32
+6194013816025,Yaourt nature,OK,1,0.764,0.95x1.00,yes,0.90
+6221007004066,Chocapic,OK,1,0.716,0.92x0.84,no,0.81
+6281014110013,Peanut Butter Creamy,OK,1,0.523,0.94x0.83,yes,0.49
+6291100213146,UAE by,OK,1,0.581,0.82x0.97,no,0.55
+6291100213160,Khenaizi Dates,OK,1,0.654,0.97x0.88,no,0.14
+6291100213467,椰枣,OK,1,0.850,0.92x1.00,yes,0.86
+6291108090992,Apple juice,OK,1,0.676,0.79x1.00,yes,0.47
+6294001821458,Bounty minis,OK,1,0.651,1.00x0.87,yes,0.18
+6294003548711,Kitkat chunkie mini break 26+6,OK,1,0.430,0.72x0.76,no,0.16
+6294003557621,Kitkat golden 5+1,OK,1,0.374,0.71x0.62,no,0.16
+6294003571672,Kitkat hazelnuts crunch,OK,1,0.714,0.97x0.93,yes,0.17
+6294003596620,MAGGI SAFRON STOCK 1+1,OK,1,0.495,1.00x0.67,yes,0.17
+6858824033612,Ranch,OK,1,0.682,0.94x0.97,yes,0.16
+6907992400754,milk tablet,OK,1,0.641,1.00x0.94,yes,0.22
+6942836715182,Hersheys syrup indulgent caramel flavor,OK,1,0.551,0.85x0.92,no,0.15
+6982494701059,Jeera,OK,1,0.936,1.00x1.00,yes,1.24
+7357914793294,Spiced Okra Chips,OK,1,0.727,0.84x0.99,yes,0.43
+7610407152580,Café n*7,OK,1,0.870,1.00x1.00,yes,0.43
+7610827760259,Cantucci Toscani - Fine food,OK,1,0.867,1.00x1.00,yes,0.65
+7613035051911,Nestle toffee crisp,REJECTED in review,,,,,
+7613035477834,Perrier Citron,OK,1,0.637,0.87x0.99,yes,0.44
+7613035833272,Perrier,OK,1,0.652,0.93x0.98,no,0.99
+7622201138394,Cadbury Temptations Rum & Raisin Chocolate Bar,OK,1,0.887,0.94x0.97,no,0.15
+7622201139681,Loading…,OK,1,0.852,1.00x0.98,yes,0.16
+7622201149406,Cadbury Dairy Milk Chocolate,OK,1,0.890,1.00x1.00,yes,0.14
+7622201149437,Dairy milk milk chocolate,OK,1,0.701,1.00x0.81,yes,0.48
+7622201423155,Bourn vita,OK,1,0.689,0.81x0.96,no,0.45
+7622201431594,Oreo Cream Biscuit,OK,1,0.340,0.83x0.55,no,0.29
+7622201442071,Chocobakes Choc layered Cakes,OK,1,0.629,1.00x0.85,yes,0.15
+7622201798260,Cadbury gems,OK,1,0.803,0.99x1.00,yes,0.22
+7622210624918,Cheese Spread,OK,1,0.801,1.00x0.98,yes,0.17
+7640153867940,Dana Whole Milk,OK,1,0.656,0.85x0.97,yes,0.44
+77881212,Maggie Rich Tomato sauce,OK,1,0.677,0.95x1.00,yes,0.16
+7800122000420,Misso,OK,1,0.770,1.00x0.80,yes,0.54
+7804320068565,Emiliana,OK,1,0.836,1.00x1.00,yes,0.16
+7901789120657,Parle peri peri chips,OK,1,0.765,1.00x0.85,yes,0.51
+7906018730478,Dalia,OK,1,0.865,0.96x1.00,yes,0.27
+7906023270013,Dugra ghee,OK,1,0.733,1.00x0.82,yes,0.19
+8000500225615,Nutella Ferrero,OK,1,0.935,1.00x0.99,yes,0.16
+8000500347508,Kinder Cards 3шт,OK,1,0.806,0.99x1.00,yes,0.14
+8000500360606,Moments,OK,1,0.789,1.00x0.91,yes,0.49
+8004323130378,pasta,OK,1,0.696,0.77x1.00,yes,0.26
+8008660163648,Frutti di Bosco Confettura extra 50%,OK,1,0.923,1.00x1.00,yes,0.49
+80135890,Kinder joy boy,REJECTED small subject,2,0.049,0.31x0.22,no,0.57
+80177173,Nutella,OK,1,0.475,0.85x0.62,no,0.21
+80768258,Kinderjoy For Girl,OK,1,0.748,0.98x0.98,yes,0.27
+80824107,Kinder Creamy Milky & Crunchy,OK,1,0.623,1.00x0.75,yes,0.25
+8410076601445,Nature valley crunchy,OK,1,0.944,1.00x0.97,yes,0.40
+8410125245170,Figaro Olive Oil,OK,1,0.725,1.00x0.97,yes,0.15
+8410125600467,Figaro,OK,1,0.448,0.67x0.77,yes,0.19
+8410179007496,Spaghetti,OK,1,0.739,0.99x1.00,yes,0.41
+8410415585023,Pata negra,REJECTED in review,,,,,
+8410783122813,Chorizo Barbecue,OK,1,0.966,1.00x1.00,yes,0.43
+8480024754288,Barritas de platano y chocolate,OK,1,0.875,0.97x0.98,yes,0.50
+8696740100029,Dried Apricots,OK,1,0.938,1.00x1.00,yes,0.26
+8711406031766,La Trappe Isidor,OK,1,0.655,0.91x0.96,yes,0.45
+8714800036016,Bavaria mango passion,REJECTED in review,,,,,
+8801037006391,Maxim Mocha gold,OK,1,0.917,0.96x0.99,yes,0.15
+8801043053181,"Nouilles instantanées, Super Piquant et épicé",OK,1,0.744,0.82x0.98,yes,0.60
+8801043054768,Shin Kimchi,OK,1,0.868,0.99x0.95,yes,0.27
+8801073142978,3x spicy noddles,OK,1,0.847,0.96x1.00,yes,0.64
+8801133003102,Honey Buttee Almond,OK,1,0.915,0.99x0.99,yes,0.44
+8809111630258,Peace Juice Drink With Real Fruit Pulp,OK,1,0.874,0.98x1.00,yes,0.33
+8850291100499,Party Snack,OK,1,0.710,0.94x0.89,no,0.49
+8850291110825,Roasted pumpkin kernels,OK,1,0.917,0.98x1.00,yes,0.14
+8850389100684,Mogu lychee,OK,1,0.827,0.98x1.00,yes,0.45
+8850389100691,Mogu Mogu Strawberry Juice,OK,1,0.409,0.63x0.84,no,0.36
+8850389100769,MANGO FLAVORED DRINK WITH NATA DE COCO,OK,1,0.591,0.76x1.00,yes,0.30
+8852117380146,Milk Candy Coffee Flavour,OK,1,0.917,1.00x0.98,yes,0.14
+8854761800537,Mixed Berry Fruit Jam,OK,1,0.249,0.60x0.50,no,0.29
+8854761951413,Almond Milk Unsweetened,OK,1,0.923,0.95x1.00,yes,0.35
+89000717,Maggi rich tomato sauce,OK,1,0.407,0.46x1.00,yes,0.13
+89000724,Kinley,OK,1,0.756,0.97x1.00,yes,0.18
+89002940,Coconut oil,OK,1,0.629,0.84x1.00,yes,0.13
+89003138,Dabur hingoli,OK,1,0.944,0.99x1.00,yes,0.58
+89005590,dabur gulabari,OK,1,0.797,1.00x0.84,yes,0.19
+89006610,Orbit Chewing Gum,OK,1,0.516,0.92x0.61,no,0.15
+89006733,Nescafe Classic Pure Coffee,OK,1,0.734,0.89x0.89,yes,0.48
+89006740,NESCAFE,OK,1,0.794,0.89x1.00,yes,0.52
+89007365,Bar One,OK,1,0.230,0.92x0.32,no,0.35
+89008294,Munch,OK,1,0.490,0.96x0.64,no,0.52
+8901012350010,Apple drink,OK,1,0.695,0.80x0.96,no,0.59
+8901014002023,Top Ramen Masala,OK,1,0.699,0.95x0.84,yes,0.15
+8901014002054,Top Ramen Masala Noodles,OK,1,0.781,0.98x0.97,no,0.06
+8901014002061,Masala Noodles,OK,1,0.682,0.99x0.96,yes,0.45
+8901014002566,Top Ramen,OK,1,0.576,0.78x0.91,yes,0.14
+8901014004836,cup noodles,OK,1,0.579,0.87x0.97,yes,0.15
+8901030373916,Bru Gold,OK,1,0.806,1.00x0.84,yes,0.17
+8901030406249,Red Lable Tea,OK,1,0.911,0.99x0.99,yes,0.23
+8901030421501,Cassatta,OK,1,0.865,1.00x0.93,yes,0.13
+8901030456381,Taaza tea,REJECTED in review,,,,,
+8901030478673,Bru Instant,OK,1,0.747,0.85x0.95,yes,0.26
+8901030515293,Green Tea- Honey Lemon,OK,1,0.370,0.64x0.66,no,0.25
+8901030518232,Cup-a-Soup Sweet Corn Veg,OK,1,0.817,0.93x0.93,no,0.21
+8901030518591,BROWN POLSON CORN STARCH,OK,1,0.463,0.97x0.58,yes,0.84
+8901030519017,Bru Instant Coffee,OK,1,0.699,0.98x0.81,yes,0.15
+8901030530333,Manchow veg,OK,1,0.811,0.99x0.96,yes,0.69
+8901030532832,Fresh Tomato Ketchup,OK,1,0.608,1.00x0.98,yes,0.44
+8901030534898,Kissan Fresh Tomato Ketchup,OK,1,0.618,0.96x0.77,yes,0.33
+8901030535048,Kissan Mix Fruit Jam,OK,1,0.798,0.95x0.98,yes,0.08
+8901030553134,Lipton Green tea,OK,2,0.137,0.40x0.43,no,0.43
+8901030577697,Lipton green tea honey lemon,OK,1,0.902,0.98x0.96,yes,0.10
+8901030609275,knorr hong kong machow noodle soup,OK,1,0.835,0.98x0.93,yes,0.17
+8901030625381,bru coffee,OK,1,0.737,1.00x0.79,yes,0.20
+8901030634475,Kissan Orange Squash,OK,1,0.661,0.79x1.00,yes,0.20
+8901030646201,Bru Green Label,OK,1,0.859,0.94x1.00,yes,0.17
+8901030653407,Kissan Fresh Tomato Ketchup,OK,1,0.447,0.87x0.71,no,0.16
+8901030658761,Taj Mahal tea leaves 500 g,NOSUBJECT,,,,,
+8901030667756,Fresh Tomato Ketchup,OK,1,0.750,0.81x1.00,yes,0.43
+8901030674570,Brooke Bond Red Label Natural Care Flavoured Tea,OK,1,0.808,0.95x0.91,no,0.28
+8901030681530,Tea bags,OK,1,0.836,0.93x0.96,no,0.15
+8901030684777,Green Tea (honey lemon flavour),OK,1,0.892,1.00x1.00,yes,0.24
+8901030691508,Sandwich Chocolate and Vanilla,OK,1,0.827,0.96x1.00,yes,0.12
+8901030699085,Tomato Ketchup Kissan,OK,1,0.289,0.38x0.98,no,0.06
+8901030733994,Bru Instant,OK,1,0.631,0.78x0.91,no,0.47
+8901030735363,Oreo and cream,OK,1,0.830,1.00x0.97,yes,0.44
+8901030743146,sweet corn veg soup,OK,1,0.905,0.99x0.97,yes,0.48
+8901030757501,Knorr,OK,1,0.918,0.99x0.99,yes,0.41
+8901030765353,Kissan,OK,1,0.501,0.65x0.83,no,0.15
+8901030778445,Clinic plus,NOSUBJECT,,,,,
+8901030779282,Green tea honey lemon 25 Tea Bags,OK,1,0.500,0.78x0.91,yes,0.14
+8901030807138,Horlicks Classic Malt,OK,1,0.704,0.98x0.93,yes,0.46
+8901030807176,Classic Malt,OK,1,0.626,0.80x0.99,yes,0.43
+8901030818660,Boost,OK,1,0.767,0.88x0.98,no,0.44
+8901030825699,Horlicks,OK,1,0.899,0.92x1.00,yes,0.81
+8901030831706,Mixed Fruit Jam,OK,1,0.407,1.00x0.66,yes,0.24
+8901030857973,Kissan peanut butter,OK,1,0.640,0.82x0.82,yes,0.81
+8901035056876,Thé,OK,1,0.797,0.92x1.00,yes,0.47
+8901037033448,Girnar Instant Coffee Premix,OK,1,0.851,0.89x0.99,yes,0.07
+8901042954516,Rava idli,OK,1,0.710,1.00x0.76,yes,0.21
+8901042954639,Dhokla,OK,1,0.960,1.00x1.00,yes,0.26
+8901042954677,Badam drink mix,OK,1,0.577,0.78x0.89,no,0.48
+8901042956763,Lemon Rice,OK,1,0.812,0.93x0.89,no,0.49
+8901042958361,Idli/Dosa/Chilly Chutney Powder,OK,1,0.758,1.00x0.90,yes,0.18
+8901042969725,Gulab Jamun Mix,OK,1,0.909,0.98x1.00,yes,0.11
+8901042970578,ots,OK,1,0.750,0.96x0.98,yes,0.13
+8901044200284,mapro mixed fruit jam,OK,1,0.585,0.82x0.95,yes,0.14
+8901047001055,Riz basmati,OK,1,0.747,1.00x0.80,yes,0.54
+8901052087426,Green tea,OK,1,0.870,1.00x0.87,yes,0.30
+8901052087617,Tetley green tea ginger mint,OK,1,0.415,0.98x0.53,yes,0.25
+8901058101577,Tomato Ketchup,OK,1,0.801,0.99x0.96,yes,0.45
+8901058823844,Maggie 8pk,OK,1,0.720,1.00x0.90,yes,0.48
+8901058839456,sunrise,OK,1,0.498,1.00x0.60,yes,0.26
+8901058842142,a+ slim,OK,1,0.911,1.00x1.00,yes,0.18
+8901058842906,Tarmarind Sauce,OK,1,0.899,0.97x1.00,yes,0.09
+8901058844757,Maggi Masala Cuppa Noodles,OK,1,0.760,0.85x0.98,yes,0.46
+8901058844894,maggi rich tomato ketchup pichkoo,OK,1,0.684,0.91x0.98,yes,0.11
+8901058845617,Chilly Chow Cuppa Noodles,OK,1,0.612,0.85x0.91,no,0.79
+8901058847482,Maggie Pazzta Chese Macaroni,OK,1,0.822,0.98x0.93,yes,0.46
+8901058847505,Maggi Pazzta Masala 65Grm Pc,OK,1,0.472,0.93x0.53,yes,0.82
+8901058849127,nescafé cappuccino,REJECTED in review,,,,,
+8901058850680,MAGGI MASALA NOODLES,OK,1,0.609,0.96x0.85,yes,0.20
+8901058851298,Maggi Noodles Masala 70Grm Pc,OK,1,0.834,0.98x0.98,yes,0.15
+8901058851304,Maggi Noodles Masala 140Grm Pc,OK,1,0.689,0.93x0.98,yes,1.32
+8901058851311,Maggi Noodles Masala 280Grm Pc,OK,1,0.722,1.00x0.86,yes,0.32
+8901058851328,Maggi 2 Minutes Noodles Masala,OK,1,0.663,1.00x0.77,yes,0.43
+8901058851335,maggi,OK,1,0.938,0.99x1.00,yes,0.29
+8901058855845,Lactogen 2,OK,1,0.718,1.00x0.86,yes,0.47
+8901058856293,Masala Magic,OK,1,0.846,0.98x0.94,yes,0.34
+8901058857245,Kitkat,OK,1,0.761,0.88x1.00,yes,0.13
+8901058858860,Maggi Atta noodle - Masala,OK,1,0.921,0.99x0.99,yes,0.17
+8901058859331,milkybar ( choo - mix fruit ),OK,1,0.936,0.98x1.00,yes,0.28
+8901058859737,Nestle Nan,OK,1,0.929,1.00x1.00,yes,0.43
+8901058860726,Maggi Special Masala,OK,1,0.841,1.00x0.96,yes,0.12
+8901058869002,Munch,OK,1,0.839,1.00x0.92,yes,0.13
+8901058869088,Nouille masala,OK,1,0.672,0.84x0.97,yes,0.44
+8901058875324,Maggi - Desi Cheesy,OK,1,0.635,0.96x0.89,no,0.14
+8901063004092,Good day (chocochip),OK,1,0.696,0.79x1.00,yes,0.16
+8901063004122,GoodDay Choco Chip,OK,1,0.676,0.92x0.90,yes,0.22
+8901063016606,50-50 sweet and salt,OK,1,0.871,0.98x0.98,yes,0.57
+8901063016613,Britannia 50 50 SWEET & SALTY,OK,1,0.882,0.99x1.00,yes,0.60
+8901063017221,Brittania Maska chaska,OK,1,0.863,1.00x0.98,yes,0.16
+8901063017252,50-50,OK,2,0.231,0.50x0.78,no,0.33
+8901063019089,Little hearts,OK,1,0.384,0.69x0.73,no,0.59
+8901063023949,Marie GOLD,OK,1,0.773,1.00x0.86,yes,0.15
+8901063026018,Cracker,OK,1,0.622,0.86x0.92,yes,0.30
+8901063026162,"BRITANNIA nutri SUGAR, FREE",OK,1,0.831,0.92x0.99,yes,0.23
+8901063029163,Brianna treat jimjam,OK,1,0.543,0.96x0.85,no,0.17
+8901063031807,Britannia Treat,OK,1,0.911,1.00x0.99,yes,0.32
+8901063035027,Milk Bikis,OK,1,0.900,1.00x1.00,yes,0.17
+8901063092334,BRITANNIA,OK,1,0.208,0.98x0.28,no,0.23
+8901063092433,Good day cookies,OK,1,0.345,0.84x0.55,no,1.43
+8901063093287,Good Day Cashew Cookies,OK,1,0.951,0.99x1.00,yes,0.18
+8901063093355,Good Day Cashew Cookies Medium Pack 600g,OK,1,0.779,1.00x0.89,yes,0.11
+8901063093409,good day cashew cookies,OK,1,0.647,0.98x0.98,yes,0.28
+8901063136434,Milk Bikis,OK,1,0.932,1.00x0.96,yes,0.64
+8901063136441,The Original Bourbon Creme Biscuit with Chocolate,REJECTED small subject,1,0.101,0.34x0.50,no,1.03
+8901063138186,Nutri Choice,OK,1,0.580,1.00x0.69,yes,0.26
+8901063139190,Bourbon,OK,1,0.883,0.99x1.00,yes,0.52
+8901063139206,Bourbon,OK,1,0.826,0.99x0.98,yes,0.44
+8901063139213,Brit bourbon 150g (sys),OK,1,0.908,1.00x0.99,yes,0.43
+8901063139329,bourbon,OK,1,0.634,0.90x0.94,yes,0.32
+8901063142015,Nutri Choice,OK,1,0.608,0.97x0.84,no,1.07
+8901063142022,Britannia Nutrichoice Digestive,OK,1,0.913,0.94x1.00,yes,0.13
+8901063142336,nutri choice,OK,1,0.733,1.00x1.00,yes,0.19
+8901063154025,Ragi cookies,REJECTED in review,,,,,
+8901063154049,Britannia Nutrichoice Oatmeal Cookies,OK,1,0.719,0.95x0.78,no,0.34
+8901063161429,BRITANNIA CHOCOLUSH Pure,REJECTED in review,,,,,
+8901063162143,marie Gold,OK,1,0.857,0.99x0.97,yes,0.26
+8901063162242,Britannia Marie Gold,OK,1,0.842,0.99x1.00,yes,0.19
+8901063162303,Marie gold,OK,1,0.870,1.00x0.98,yes,0.17
+8901063325357,Toastea Rusk,OK,1,0.527,1.00x0.55,yes,0.22
+8901063325364,Toastea Rusk,OK,1,0.780,1.00x0.91,yes,0.13
+8901063338623,Multi Grain Bread,OK,1,0.903,1.00x1.00,yes,0.12
+8901063342910,Brown bread,OK,1,0.724,0.85x1.00,yes,0.43
+8901063362086,Britannia Golddes,OK,1,0.376,1.00x0.51,yes,0.17
+8901063362857,Britannia cake,OK,1,0.850,1.00x0.94,yes,0.18
+8901063362871,cake nut & raisin,OK,1,0.875,0.95x0.99,yes,0.16
+8901063401457,Britannia Cheese,OK,1,0.878,1.00x0.93,yes,0.14
+8901063405011,Britannia Cow's ghee,OK,1,0.975,1.00x1.00,yes,0.47
+8901071211161,COCOA POWDER MEDIUM FAT COCOA POWDER,OK,1,0.921,1.00x0.96,yes,0.57
+8901071211307,Hershey's syrup,OK,1,0.760,0.99x0.97,yes,0.44
+8901071301022,Sofit Soya Milk,OK,1,0.773,0.79x1.00,yes,0.80
+8901071701372,Hershey's spreads,OK,1,0.422,0.72x0.71,yes,0.18
+8901071706834,HERSHEY'S SYRUP 623g,OK,1,0.765,0.97x0.99,yes,0.43
+8901088000345,Coconut oil,OK,1,0.903,0.97x1.00,yes,0.13
+8901088000451,100% Pure Coconut Oil,OK,1,0.734,0.83x1.00,yes,0.43
+8901088047142,Parachute Coconut oil 100% Pure,OK,1,0.875,1.00x1.00,yes,0.16
+8901088055772,Oats,OK,1,0.932,1.00x1.00,yes,0.16
+8901088055802,100% pure coconut oil,OK,1,0.901,1.00x0.92,yes,0.47
+8901088068734,Saffola Masala Oats - Classic Masala,OK,1,0.767,0.96x0.88,no,0.15
+8901088068741,Masala Oats - Peppy Tomato,OK,1,0.923,1.00x0.98,yes,0.38
+8901088068758,Saffola Masala Veggie Twist Oats,OK,1,0.599,1.00x0.70,yes,0.58
+8901088118330,saffola masala oats,OK,1,0.854,0.87x1.00,yes,0.27
+8901088129800,Masala Oats,OK,1,0.872,1.00x0.96,yes,0.45
+8901088129824,Classic masala,OK,1,0.869,1.00x0.95,yes,0.45
+8901095000482,society Sweet spicy mango pickle,OK,1,0.820,1.00x0.96,yes,0.13
+8901117257023,Maxirich,OK,1,0.581,0.76x0.87,yes,0.15
+8901123003720,LOTTE PIE,OK,1,0.759,1.00x0.80,yes,0.19
+8901123005397,Lotte Choco Pie,OK,1,0.808,0.99x0.90,yes,0.52
+8901131870079,Corn Flakes Mix Malted & Toasted,OK,2,0.440,0.91x0.57,yes,0.27
+8901153012938,wafer cream rolls,OK,1,0.882,1.00x0.91,yes,0.12
+8901155101111,Gulab Jamun mix,OK,1,0.667,0.96x0.75,yes,0.21
+8901155101210,Gulab Jamun,OK,1,0.964,1.00x0.99,yes,0.21
+8901155102217,Rice Idli,OK,1,0.886,1.00x1.00,yes,0.32
+8901155425316,Allo Matar,OK,1,0.750,0.89x0.90,no,0.48
+8901157021028,Good Knight Power Active,OK,1,0.849,1.00x0.90,yes,0.29
+8901192000101,catch sprinklers Table Salt,OK,1,0.649,0.86x1.00,yes,0.15
+8901192001207,Catch Sprinkler Black Salt,OK,1,0.846,0.93x0.96,no,0.17
+8901192205100,catch chat masala,OK,1,0.920,0.98x1.00,yes,0.16
+8901192226051,Hing,OK,1,0.751,0.99x0.99,yes,0.44
+8901192226150,Hing (Asafoetida),OK,1,0.780,0.87x0.97,no,0.18
+8901200100045,parachute coco oil,OK,1,0.318,0.61x0.64,yes,0.39
+8901207001123,coconut oil,OK,1,0.252,0.41x0.74,yes,0.17
+8901207001635,Chyawanprakash Sugar free,OK,1,0.455,0.93x0.56,yes,0.14
+8901207001888,Dabur Honitus,OK,1,0.781,1.00x1.00,yes,0.13
+8901207004407,Real guava juice,OK,1,0.414,0.71x0.74,yes,0.17
+8901207004421,Real fruits juss anar,OK,1,0.590,0.78x0.93,yes,0.17
+8901207005527,Honey Squeezy,OK,1,0.814,1.00x0.95,yes,0.17
+8901207005671,Dabur Chyawanprash,OK,1,0.856,0.97x0.99,yes,0.44
+8901207014147,Coconut Milk,OK,1,0.641,1.00x0.92,yes,0.17
+8901207014321,Coconut water,OK,1,0.645,1.00x0.85,yes,0.50
+8901207014642,Tomato Puree,OK,1,0.887,1.00x1.00,yes,0.12
+8901207019036,Coconut oil,OK,1,0.934,1.00x0.95,yes,0.45
+8901207025365,Honey,OK,1,0.926,1.00x1.00,yes,0.43
+8901207025372,Dabur Honey,OK,1,0.713,0.81x0.95,yes,0.15
+8901207027321,dabur red paste,OK,1,0.298,0.33x0.95,yes,0.12
+8901207032127,Real fruit pomegranate 180ml tpk,OK,1,0.397,0.63x0.69,no,0.19
+8901207035364,Honey,OK,1,0.782,0.90x0.96,no,0.15
+8901207036989,Chyawanprash,OK,1,0.681,0.77x0.99,no,0.44
+8901207040337,Chyawanprash Awaleha,OK,1,0.510,0.83x0.81,yes,0.15
+8901207045370,Honey,OK,1,0.531,0.66x0.95,no,0.13
+8901207062865,Hajmola,OK,1,0.767,0.92x0.94,no,0.43
+8901207900631,Chyawanprash,OK,1,0.918,1.00x1.00,yes,0.16
+8901233011202,Cadbury Original Oreo,OK,1,0.931,0.97x1.00,yes,0.13
+8901233013091,Cadbury Oreo Small Pack,OK,1,0.431,1.00x0.67,yes,0.15
+8901233018362,Bournvita,OK,1,0.892,0.99x1.00,yes,0.22
+8901233020341,BournVita,OK,1,0.440,0.52x0.98,no,0.20
+8901233021492,Nutties,OK,1,0.983,1.00x1.00,yes,0.41
+8901233021645,Cadbury bournville premium chocolate,OK,1,0.839,1.00x0.97,yes,0.44
+8901233022086,dairy milk silk bubbly,OK,1,0.717,0.97x0.98,yes,1.94
+8901233022536,Bournvita biscuit,OK,1,0.696,1.00x0.93,yes,0.48
+8901233024042,perk,OK,1,0.197,0.86x1.00,yes,0.15
+8901233025612,Dairy Milk Chocolate,OK,1,0.814,1.00x0.95,yes,0.17
+8901233027555,Cadbury Choco Creme Oreo,OK,1,0.843,1.00x1.00,yes,0.14
+8901233028361,Dairy Milk,OK,1,0.355,0.56x0.83,no,0.23
+8901233028392,Dairy milk,OK,1,0.743,1.00x0.78,yes,0.18
+8901233028507,Hot Chocolate,OK,1,0.677,0.99x0.98,yes,0.13
+8901233028651,Nutties,OK,1,0.815,0.99x0.95,yes,0.43
+8901233028958,5 star,OK,1,0.308,0.85x0.51,yes,0.15
+8901233030272,Perk,OK,1,0.364,0.92x0.59,no,0.14
+8901233030395,Spready,OK,1,0.851,1.00x1.00,yes,0.24
+8901233030517,Diary Milk Chocolate,OK,1,0.751,1.00x1.00,yes,0.46
+8901233030548,Cadbury Dairy Milk,OK,1,0.848,1.00x0.99,yes,0.14
+8901233031309,Coated Wafer Layers,OK,1,0.870,1.00x1.00,yes,0.12
+8901233033563,Dairy Milk Silk minis,REJECTED in review,,,,,
+8901233033570,Silk,REJECTED in review,,,,,
+8901233034188,Silk chocolate,OK,1,0.510,0.53x1.00,yes,0.43
+8901233034560,Tang orange,OK,1,0.772,0.87x0.99,yes,0.13
+8901233035178,Bourn vita,OK,1,0.659,0.85x1.00,yes,0.13
+8901233036625,5star,OK,1,0.494,0.78x0.92,yes,0.76
+8901233036731,dairy milk silk,OK,1,0.678,1.00x0.78,yes,0.20
+8901246002075,Del Monte Tomato Ketchup,OK,1,0.775,0.88x0.99,yes,0.22
+8901246003058,Brewed vinegar,OK,1,0.763,0.95x0.97,no,0.15
+8901246003508,Eggless Mayonnaise,OK,1,0.582,0.81x0.90,no,0.07
+8901247576957,Streax Coffee Collection Ultralights Highlighting Kit,OK,1,0.488,1.00x0.52,yes,0.11
+8901248701105,AQua Gulf,OK,1,0.301,0.62x0.72,yes,0.18
+8901262010016,Amul Pasteurized Butter,REJECTED in review,,,,,
+8901262010023,Amul pasteurised butter,OK,1,0.543,0.89x0.65,no,0.66
+8901262010344,Garlic & Herbs Buttery Spread,OK,1,0.745,0.91x0.84,no,0.20
+8901262020015,Cheese slices,OK,1,0.914,1.00x1.00,yes,0.17
+8901262020039,Amul cheese,OK,1,0.932,0.99x1.00,yes,0.16
+8901262020046,Pure Milk Cheese Slices,OK,1,0.848,0.97x0.99,yes,0.33
+8901262030151,Amul Ghee 1ltr,OK,1,0.571,0.63x0.94,yes,2.87
+8901262030663,amul cow ghee,OK,1,0.410,0.46x0.99,yes,0.15
+8901262040013,Shrikhand,OK,1,0.663,0.85x1.00,yes,0.15
+8901262040037,Amul Shrikand,OK,1,0.788,1.00x1.00,yes,0.43
+8901262040051,Shrikhand Elaichi,OK,1,0.883,1.00x0.91,yes,0.17
+8901262060011,Cheese Spread,OK,1,0.555,1.00x0.79,yes,0.16
+8901262070010,amul milk chocolate,OK,1,0.670,0.87x0.94,no,0.18
+8901262070454,Amul Dark Chocolate,OK,1,0.884,1.00x0.94,yes,0.11
+8901262070539,FRUIT N' NUT Dark Chocolate,OK,1,0.900,1.00x1.00,yes,0.43
+8901262070546,Chocominis,OK,1,0.898,0.98x0.97,yes,0.22
+8901262070676,Dark Chocolate,NOSUBJECT,,,,,
+8901262070973,Venezuela Ebony Twist,OK,1,0.798,0.92x0.97,yes,0.18
+8901262071017,Amul Belgian chocolate,OK,1,0.518,0.64x0.94,no,0.18
+8901262071048,Amul Sugar free chocolate,OK,1,0.894,1.00x0.97,yes,0.31
+8901262072052,Twilight Tryst Milk Chocolate,OK,1,0.726,0.87x0.93,yes,0.12
+8901262090414,amulya dairy whitener,OK,1,0.395,0.63x0.70,no,0.35
+8901262090469,T-Special Premium Dairy Whitener,OK,1,0.716,0.86x0.99,yes,0.13
+8901262140065,Lite Bread Spread,OK,1,0.498,0.93x0.68,no,0.20
+8901262150064,Amul Taaza 1ltr,OK,1,0.587,0.67x0.95,yes,0.32
+8901262150088,Milk,OK,1,0.700,0.76x0.93,no,0.28
+8901262150989,Amul Gold 1ltr,REJECTED in review,,,,,
+8901262151269,Amul Moti125ml,OK,1,0.711,0.84x0.97,no,0.13
+8901262151375,Cool Kesar,OK,1,0.482,0.99x0.61,yes,0.26
+8901262151429,Amul kool Cofe,OK,1,0.907,1.00x1.00,yes,0.43
+8901262151696,Amul Lassi 250 ml,OK,1,0.318,0.50x0.74,no,0.17
+8901262151863,Amul Fresh Cream,OK,1,0.869,0.93x1.00,yes,0.15
+8901262152242,Amul Kool Badam Flv 180ml,OK,1,0.801,0.96x1.00,yes,0.12
+8901262152952,Protein Buttermilk,OK,1,0.532,0.67x0.89,no,1.46
+8901262176446,Pista malai kulfi,OK,2,0.381,0.46x0.99,yes,0.24
+8901262178068,Choco Almond N' Kesar Badam Double Sundae,OK,1,0.626,0.99x0.70,yes,0.17
+8901262180016,Malai Paneer,OK,1,0.880,0.99x0.99,yes,0.20
+8901262200028,Dahi,OK,1,0.927,1.00x0.95,yes,0.17
+8901262200189,Amul Lassi 200ml,OK,1,0.471,0.79x0.75,yes,0.17
+8901262200196,Amul Masti Spiced Buttermilk 200ml,OK,1,0.507,0.66x0.99,yes,0.27
+8901262200233,Amul Masti Spiced Buttermilk,OK,1,0.700,0.83x0.99,yes,0.43
+8901262201124,Amul Masti Dahi,OK,1,0.708,0.96x0.93,no,0.20
+8901262201780,Masala butter milk,OK,1,0.325,0.50x0.78,no,0.21
+8901262220552,Chocolate Cookies,OK,1,0.896,1.00x0.94,yes,0.13
+8901262260107,Amul Gold Milky Milk,OK,1,0.745,0.92x0.98,yes,0.20
+8901262260121,Amul Taaza Milky Milk,OK,1,0.684,0.93x0.91,no,0.16
+8901262260152,Slim 'n' Trim,REJECTED in review,,,,,
+8901393012156,Just jelly-strawberry flavour,OK,1,0.878,1.00x0.98,yes,0.17
+8901393015836,Alpenliebe gold cream strawberry flavor candy 152g,OK,1,0.452,1.00x0.78,yes,0.55
+8901393016147,Centre Fruit,OK,1,0.750,0.86x1.00,yes,0.26
+8901393016369,Chupa chups lollipop,OK,1,0.462,0.51x1.00,yes,0.13
+8901393017106,Chupa chups butes,OK,1,0.691,0.84x0.98,yes,0.60
+8901393017373,Alpenliebe POp,OK,1,0.386,0.53x1.00,yes,0.13
+8901393019964,Centerfresh Soft Chews,OK,1,0.880,0.98x1.00,yes,0.43
+8901396611400,Strepsils Ginger & Lemon,OK,1,0.699,0.96x0.92,yes,0.20
+8901414000117,bhujia,OK,1,0.546,1.00x0.79,yes,0.18
+8901414000438,Navratan mixture 1 kg,OK,1,0.646,0.82x0.90,yes,0.18
+8901414001480,Bikano Rasgolla,OK,1,0.700,1.00x0.73,yes,0.70
+8901414001619,Kesar Rasbari Barfi,OK,1,0.912,1.00x1.00,yes,0.45
+8901414004467,Bikaneri Bhujia,OK,1,0.654,0.88x0.88,yes,0.22
+8901440013044,Sambar powder,REJECTED in review,,,,,
+8901453000024,Rooh Afza,OK,1,0.627,0.82x0.99,yes,0.44
+8901483002395,Jalapeno Slices,OK,1,0.669,0.88x0.86,yes,0.15
+8901491000192,Doritod cheese flavor,OK,1,0.917,1.00x1.00,yes,0.43
+8901491000659,cheetos,OK,1,0.802,0.97x1.00,yes,0.14
+8901491000789,Lays India's magic masala,OK,1,0.825,0.99x0.98,yes,0.15
+8901491000871,Doritos Masala Mayhem Flavour,OK,1,0.860,1.00x0.90,yes,0.17
+8901491001052,Lays salted Chips 30,OK,1,0.851,1.00x1.00,yes,0.43
+8901491001069,India’s Magic Masala 30,OK,1,0.846,1.00x0.98,yes,0.44
+8901491001113,Doritos Nacho Cheese 142g,OK,1,0.565,0.96x0.83,yes,0.19
+8901491001168,Masala munch,REJECTED in review,,,,,
+8901491100519,Kurkure,OK,1,0.741,0.90x1.00,yes,0.13
+8901491100533,Chilli Chatka,REJECTED in review,,,,,
+8901491101813,Lays american cream onion,OK,1,0.732,0.96x0.94,no,0.19
+8901491101820,lays,OK,1,0.688,0.94x0.92,yes,0.33
+8901491101837,Lays Classics Salted 20rs,OK,1,0.798,1.00x0.96,yes,0.34
+8901491101844,Lay's Potato Chips,OK,1,0.843,0.95x0.99,yes,1.30
+8901491102902,Flirty Tomato Tango,OK,1,0.856,0.94x1.00,yes,0.43
+8901491103060,Kurkure Hyderabadi Hungama,OK,1,0.942,1.00x1.00,yes,0.20
+8901491103084,Kurkure,OK,1,0.935,1.00x1.00,yes,0.43
+8901491103282,Cheetos,OK,1,0.652,0.83x0.89,yes,0.22
+8901491103442,Kurkure Naughty Tomato,OK,1,0.948,1.00x1.00,yes,0.43
+8901491103787,Flocon d'avoine pour poridg,OK,1,0.964,1.00x1.00,yes,0.43
+8901491103794,Quaker Oats,OK,1,0.850,0.96x0.99,yes,0.18
+8901491103800,Oats,OK,1,0.719,0.80x0.99,yes,0.33
+8901491208291,Bikaneri Bhujia,OK,1,0.847,1.00x1.00,yes,0.13
+8901491361026,Kurkure Masala Munch,OK,1,0.812,0.97x0.97,no,0.54
+8901491365666,Kurkure Puffcorn,OK,1,0.946,1.00x0.99,yes,0.24
+8901491365703,Puffcorn,OK,1,0.960,1.00x1.00,yes,0.29
+8901491366052,Puffcorn,OK,1,0.938,1.00x1.00,yes,0.29
+8901491366229,Kurkure Solid Masti Masala Twisteez Crisps,OK,1,0.763,0.92x0.95,no,0.41
+8901491367219,kurkure,OK,1,0.943,1.00x1.00,yes,0.12
+8901491380010,Solid Masti Masala,OK,1,0.612,0.95x0.72,yes,0.17
+8901491435000,Potato Chips (Plain Salted flavour) 20rs,OK,1,0.878,0.97x0.97,no,0.13
+8901491435109,Potato chips (Spicy Treat flavour)20rs,OK,1,0.800,0.98x1.00,yes,0.14
+8901491502030,Lay's American Style Cream & Onion Flavour,OK,1,0.666,0.93x0.79,yes,0.16
+8901491502047,Spanish tomato tango,OK,1,0.912,1.00x1.00,yes,0.12
+8901491503020,Lays India's Magic Masala,OK,1,0.879,0.99x1.00,yes,0.24
+8901491503037,American Style Cream & Onion 10rs,OK,1,0.738,0.91x0.93,no,1.64
+8901491503051,West Indies' Hot 'n' Sweet Chilli flavor,OK,1,0.727,0.97x0.91,yes,0.26
+8901491504324,Lay's American Cream,OK,1,0.905,1.00x1.00,yes,0.17
+8901491702188,Oats,OK,1,0.694,0.81x1.00,yes,0.16
+8901491702409,Quaker Oats,OK,1,0.723,0.93x0.91,yes,0.28
+8901491981552,Lay’s Chile Limon 20rs,OK,1,0.710,1.00x0.95,yes,0.41
+8901491981682,Lays Cream and Onion Patato Chips,OK,1,0.917,0.95x1.00,yes,0.14
+8901491982870,SHAREZ CrisP HERB & ONION FLAVOUR,OK,1,0.752,1.00x0.79,yes,0.10
+8901491983143,lays potato chips,OK,1,0.742,0.96x0.96,yes,0.12
+8901491990028,Doritos Sweet Chilli Flavour,OK,1,0.756,1.00x0.97,yes,0.12
+8901491990080,Doritos Nacho Cheese Flavours,OK,1,0.744,0.98x0.97,yes,0.27
+8901499006936,Kellogg's Chocos,OK,1,0.821,1.00x0.96,yes,0.13
+8901499007704,Oats,OK,1,0.449,0.68x1.00,yes,0.59
+8901499007728,Oats,OK,1,0.912,1.00x1.00,yes,0.43
+8901499008015,Chocos,OK,1,0.662,0.85x0.86,no,0.07
+8901499008169,Chocos,REJECTED in review,,,,,
+8901499008183,Corn Flakes Original,OK,1,0.863,1.00x1.00,yes,0.47
+8901499008190,Corn flakes,OK,1,0.800,1.00x0.83,yes,0.52
+8901499008213,Kelloyy's Wheat Flakes,OK,1,0.784,1.00x0.92,yes,0.12
+8901499008244,Chocos Moons & Stars,OK,1,0.741,0.99x0.92,yes,0.17
+8901499008275,CHOCOS,OK,1,0.681,1.00x0.77,yes,0.21
+8901499008299,Corn Flakes Original,OK,1,0.748,0.96x0.92,yes,0.47
+8901499008701,Kellogg's Special K Original,OK,1,0.974,1.00x1.00,yes,0.43
+8901499009470,Kellogg's Oats,OK,1,0.896,1.00x1.00,yes,0.13
+8901499009623,Chocos Fills,REJECTED in review,,,,,
+8901499009814,KELLOGG'S CORN FLAKES REAL ALMOND HONEY,OK,1,0.818,1.00x0.97,yes,0.18
+8901499010216,Corn Flakes1.20 kg,OK,1,0.879,1.00x0.92,yes,0.20
+8901499010483,Kelloggs Muesli,OK,1,0.960,1.00x1.00,yes,0.40
+8901499010506,Muesli With 20% Nuts Delight,OK,1,0.882,0.95x0.99,yes,0.79
+8901512141804,peanut butter,OK,1,0.609,0.81x0.95,yes,0.13
+8901512144805,Peanut butter,OK,1,0.597,0.82x0.87,yes,0.16
+8901512508706,nachoz,OK,1,0.864,1.00x0.95,yes,0.14
+8901512540805,Popcorn,OK,1,0.937,1.00x0.98,yes,0.44
+8901512542106,act-2 popcorn tomato chilli 59g,OK,1,0.878,1.00x0.94,yes,0.46
+8901512881106,Peanut Butter Regular,OK,1,0.832,0.97x0.96,yes,0.45
+8901522001648,Blenders Pride,OK,1,0.523,0.60x0.99,yes,0.13
+8901537074354,brown rice,OK,1,0.563,0.95x0.82,yes,0.19
+8901542000959,Complan royale chocolate flavour,OK,1,0.839,0.94x1.00,yes,0.24
+8901542001642,Glucon-D orange 450g,OK,1,0.693,0.99x0.82,yes,0.13
+8901542001673,Glucon - D,OK,1,0.841,0.99x0.96,yes,0.15
+8901542001765,Glucon-D,OK,1,0.884,0.97x0.99,yes,0.48
+8901542001857,Glucon-d,OK,1,0.479,0.83x0.69,yes,0.21
+8901542001932,Complan,OK,1,0.653,0.79x0.97,no,0.44
+8901542013157,Heinz Tomato Ketchup 900GM,OK,1,0.909,1.00x1.00,yes,0.26
+8901542016226,Glucon-D Regular,OK,1,0.694,0.75x1.00,yes,0.43
+8901542017667,Glucose orange flavour,OK,1,0.753,0.99x0.95,yes,0.13
+8901548145425,Sugarlite,OK,1,0.883,1.00x0.99,yes,0.16
+8901552005036,Dal Makhani,OK,1,0.815,0.97x0.88,yes,0.15
+8901552023450,Chana Pulao,OK,1,0.604,0.90x0.97,no,0.36
+8901560090284,pasta,OK,1,0.374,0.77x0.63,no,0.21
+8901560100273,Fusilli Pasta,OK,1,0.641,0.94x0.81,yes,0.32
+8901560230314,NiLoNs,OK,1,0.955,1.00x0.98,yes,0.46
+8901560600223,Soya chunks,OK,1,0.545,0.81x0.78,yes,0.16
+8901565001728,Piknik Classic Tomato Chilli (fried Indian snack),OK,1,0.876,0.98x0.99,yes,0.15
+8901571000043,Boost Plain,OK,1,0.504,0.60x0.92,no,0.75
+8901571003129,Boost,OK,1,0.741,1.00x1.00,yes,0.43
+8901571005994,horlicks,OK,1,0.800,0.93x0.97,no,0.60
+8901571006380,Horlicks,OK,1,0.922,1.00x1.00,yes,0.27
+8901595853403,Veg Hakka Noodles,OK,1,0.812,1.00x0.88,yes,0.15
+8901595862733,Green chilli sauce,OK,1,0.511,0.71x0.97,yes,0.44
+8901595862740,Red Chilli Sauce,OK,1,0.681,0.89x0.98,yes,0.44
+8901595862818,Dark Soy sauce,OK,1,0.700,1.00x1.00,yes,0.17
+8901595862962,Schezwan Chutney,OK,1,0.327,0.72x0.73,yes,0.18
+8901595863280,Schezwan Chutney,OK,1,0.777,0.96x0.97,yes,0.44
+8901595873241,Schezwan stir fry sauce,OK,1,0.901,1.00x1.00,yes,0.43
+8901595873258,Smith & Jones Ginger Garlic Paste,OK,1,0.304,0.50x0.73,no,0.95
+8901595961412,Hot and sour soup,OK,1,0.768,0.99x0.87,yes,0.49
+8901595963317,Manchurian,OK,1,0.449,0.73x0.88,yes,0.17
+8901595963331,hot garlic,OK,1,0.925,1.00x1.00,yes,0.43
+8901595963348,Instant noodles,OK,1,0.615,0.92x0.93,yes,0.14
+8901595963461,Manchow Instant Noodles,OK,1,0.820,1.00x0.96,yes,0.26
+8901595971220,Manchow instant soup,OK,1,0.934,1.00x0.98,yes,0.57
+8901595971251,ching-s mix veg,OK,1,0.695,1.00x0.91,yes,0.33
+8901595972142,Veg Manchurian masala,OK,1,0.745,0.82x0.96,no,0.48
+8901595972159,Chowmein hakka noodles masala,OK,1,0.874,0.93x1.00,yes,0.58
+8901648097983,Mother Dairy Ultimate Dahi,OK,1,0.805,0.89x1.00,yes,0.13
+8901652140071,Butter Bite,OK,1,0.864,0.99x0.99,yes,0.36
+8901652140583,Puff choco vanilla flavoured sandwich biscuits,OK,1,0.886,1.00x0.99,yes,0.25
+8901712341028,Wild rose green tea,OK,1,0.832,0.99x0.97,yes,0.51
+8901719100369,Parle Bis Hide &seek,OK,1,0.792,0.99x0.93,yes,0.10
+8901719100956,Parle G,OK,1,0.572,0.76x0.97,yes,0.57
+8901719101038,Parle - G,OK,1,0.926,1.00x0.98,yes,0.91
+8901719101311,Magix,OK,1,0.412,0.71x0.72,no,0.18
+8901719103520,Cheeselings - Classic,OK,1,0.362,0.54x0.79,no,0.18
+8901719104640,Parle-G,OK,1,0.434,0.92x0.74,yes,0.35
+8901719105913,parle hide & seek 120g,OK,1,0.890,1.00x0.93,yes,0.14
+8901719106538,Hide & Seek Cashew Butter,OK,1,0.594,0.96x0.87,yes,0.12
+8901719107092,Cheeslings Classic,OK,1,0.709,0.91x1.00,yes,0.26
+8901719107474,Fab Bourbon Biscuit,OK,1,0.419,0.49x1.00,yes,0.13
+8901719107870,Choco rolls,OK,1,0.830,0.99x0.98,yes,0.22
+8901719108532,Parle cream n onion chips,OK,1,0.693,1.00x0.87,yes,0.50
+8901719110740,bhujiya,OK,1,0.582,0.84x0.84,no,0.15
+8901719112393,Parle G,OK,1,0.656,1.00x0.82,yes,0.21
+8901719112492,Hide & Seek Black Bourbon,OK,1,0.808,0.99x0.89,yes,0.13
+8901719115400,Milano,REJECTED in review,,,,,
+8901719116063,Monaco,OK,1,0.861,0.96x1.00,yes,0.13
+8901719116971,Milano,OK,1,0.580,1.00x0.67,yes,0.17
+8901719117251,Rusk Real Premium Elaichi,OK,1,0.427,0.69x0.75,no,0.18
+8901719210419,Mango Bite,OK,1,0.845,1.00x1.00,yes,0.46
+8901719255144,Parle-G,OK,1,0.496,0.94x0.64,yes,0.27
+8901719255151,Parle-G Original Gluco Biscuits,OK,1,0.703,0.85x0.98,yes,0.24
+8901719258633,Hide and seek -bourbon,OK,1,0.798,0.99x0.96,yes,0.46
+8901719702051,Parle Monaco Classic Biscuit,OK,1,0.897,0.92x1.00,yes,0.46
+8901719703034,Krack Jack Original,OK,1,0.315,1.00x0.34,yes,0.26
+8901719703058,Krack Jack Medium Pack,OK,1,0.438,0.84x0.82,yes,1.37
+8901719902482,Rusk,OK,1,0.800,0.93x0.88,yes,0.51
+8901719903724,O'Choco,OK,1,0.209,0.94x0.31,no,0.91
+8901724500024,Juice,OK,1,0.264,0.54x0.61,yes,0.26
+8901725100025,B Natural Mixed fruit 1ltr tpk,OK,1,0.532,0.86x0.72,yes,0.18
+8901725100117,B Natural Guava Juice 1ltr,OK,1,0.725,0.88x0.92,yes,0.47
+8901725100216,B Natural Orange,OK,1,0.900,1.00x0.95,yes,0.14
+8901725102760,B Natural Pomegranate Juice,OK,1,0.636,0.68x1.00,yes,0.13
+8901725109868,Bingo Mad Angles PIZZA..AAAAH,OK,1,0.902,1.00x1.00,yes,0.13
+8901725113490,sunfe,OK,1,0.266,0.87x0.37,no,0.19
+8901725113520,Glucose Biscuits,OK,1,0.631,0.91x0.81,no,0.14
+8901725113735,Sunfeast Caker Layered with Butterscotch Crème,OK,1,0.512,1.00x0.58,yes,0.15
+8901725114916,Marie light,OK,1,0.365,0.85x0.52,no,0.15
+8901725118341,Kitchens Of India Strawberry & Mint Fruit & Spice Conserve,OK,1,0.719,0.99x0.78,yes,0.55
+8901725119959,bingo,OK,1,0.910,1.00x1.00,yes,0.15
+8901725121129,Shudh Chakki Atta,OK,1,0.785,1.00x0.94,yes,0.46
+8901725121242,8901725121242,OK,1,0.725,0.89x0.93,yes,0.13
+8901725121747,Superior MP Atta,OK,1,0.890,1.00x0.92,yes,0.14
+8901725123123,iodized salt,OK,1,0.892,1.00x1.00,yes,0.21
+8901725132859,Dark Fantasy,OK,1,0.802,1.00x1.00,yes,0.48
+8901725132873,dark fantasy Choc Fills,OK,1,0.497,0.88x0.73,yes,0.17
+8901725133511,Bounce,OK,1,0.673,0.72x1.00,yes,0.13
+8901725133573,Biscute,OK,1,0.503,1.00x0.72,yes,0.17
+8901725134310,"Sunfeast Nice, 75 g",OK,1,0.739,1.00x0.82,yes,0.25
+8901725134723,Bounce Choco Twist,OK,1,0.512,0.85x0.70,no,0.15
+8901725135485,Mom's Magic,OK,1,0.543,0.57x1.00,yes,0.16
+8901725136031,Delishus gourmet cookies nuts & raisins,OK,1,0.656,0.91x0.80,yes,0.28
+8901725136215,Dark Fantasy BIG Choco Fills,OK,1,0.952,1.00x0.99,yes,0.25
+8901725181529,Yippe noodles,OK,1,0.890,0.95x1.00,yes,0.27
+8901725181802,yippee,OK,1,0.802,0.91x0.99,yes,0.15
+8901725192341,bingo potato chips chilli,OK,1,0.854,0.98x1.00,yes,0.13
+8901725192426,Bingo! Potato Chips Original style - Salt sprinkled,OK,1,0.753,1.00x0.93,yes,0.22
+8901725196226,Bingo! Tedhe Medhe Masala Tadka,OK,1,0.781,0.87x0.98,no,0.13
+8901725198237,Mad Angles Tomato Madness,OK,1,0.801,1.00x0.97,yes,0.23
+8901725198336,MAD ANGLES,OK,1,0.843,1.00x0.97,yes,0.51
+8901725198442,Mad Angles Chaat Masti,OK,1,0.780,0.99x0.97,yes,0.24
+8901725198558,Mad Angles - Achaari masti,OK,1,0.820,0.97x1.00,yes,0.26
+8901741000927,Wai Wai instant noodles,OK,1,0.440,0.91x0.67,yes,0.24
+8901741003027,Quick Chicken Pizza Instant Noodles,OK,1,0.822,1.00x0.96,yes,0.19
+8901741080080,Rio Mango Alfonso flavour,OK,1,0.776,0.90x0.98,yes,0.44
+8901747000440,Premium Assam Tea,OK,1,0.726,0.77x0.97,yes,0.17
+8901751801804,Om Shanti,OK,1,0.634,0.75x0.97,yes,0.44
+8901764011252,Coca cola Original Taste 300ml can,OK,1,0.263,0.41x0.74,no,0.21
+8901764012273,Coca Cola Coke Brand 750ml,OK,1,0.538,0.77x1.00,yes,0.13
+8901764012914,Coca-Cola,OK,1,0.670,1.00x0.69,yes,0.63
+8901764022272,Fanta Orange Flv 750ml,OK,1,0.808,1.00x0.99,yes,0.12
+8901764022807,Fanta,OK,1,0.613,0.72x1.00,yes,0.13
+8901764031106,Sprite,OK,1,0.592,0.73x0.93,no,0.46
+8901764032271,Sprite 750ml,OK,1,0.485,0.74x0.88,yes,0.14
+8901764032707,Sprite,OK,1,0.630,0.92x0.93,yes,0.46
+8901764032905,Sprite,OK,1,0.718,0.80x1.00,yes,0.13
+8901764032912,Sprite,OK,1,0.736,0.95x1.00,yes,0.14
+8901764041259,Thums Up 300ml can,OK,1,0.600,0.88x0.79,yes,0.43
+8901764042270,Thumbs Up 750ml,REJECTED in review,,,,,
+8901764042508,Coke Brand Thumbs up 2ltr,OK,1,0.262,0.48x0.73,no,0.18
+8901764042706,Thumsup,OK,1,0.713,0.92x0.98,no,1.30
+8901764042911,Thums up,OK,1,0.223,0.30x0.94,no,1.30
+8901764052279,Limca lime lemon drink 750ml,OK,1,0.589,0.75x0.99,yes,0.43
+8901764052408,Limca 2ltr pet,OK,1,0.741,1.00x1.00,yes,0.43
+8901764061189,Coca Cola,OK,1,0.439,0.93x0.50,yes,0.18
+8901764061257,Diet Coke Can 250ml,OK,1,0.928,0.98x1.00,yes,1.30
+8901764072277,Kinley Strong Soda Orignal,OK,1,0.481,0.84x0.88,no,0.08
+8901764082405,Kinley Mineral Water 1ltr,OK,1,0.710,0.92x0.99,yes,0.06
+8901764092206,Maaza,OK,1,0.526,0.73x0.86,no,1.51
+8901764092305,Maaza Origina,OK,1,0.564,0.92x0.90,yes,0.14
+8901764112706,Coca Cola Zero,OK,1,0.861,0.94x1.00,yes,0.15
+8901764175022,Maaza Refresh Mango Drink,OK,1,0.778,0.96x0.98,yes,0.22
+8901764239809,PROTEIN TOTAL FAT pany,OK,1,0.499,0.74x0.97,yes,0.14
+8901764362606,Minute maid,OK,1,0.500,0.73x0.86,yes,0.14
+8901764935206,Minute Maid Orange Juice,OK,1,0.918,1.00x1.00,yes,0.43
+8901777759127,Vadilal Gourmet Nutty Belgian Dark chocolate Super Premium Ice Cream,OK,1,0.725,1.00x0.93,yes,0.13
+8901786030507,Everest Pani Puri Masala,OK,1,0.507,0.59x0.87,no,0.19
+8901786060504,Chaat Masala,REJECTED in review,,,,,
+8901786070503,Pav bhaji masala,OK,1,0.833,0.98x0.98,yes,0.13
+8901786080502,Everest Sambhar Masala,OK,1,0.870,0.95x0.97,yes,0.25
+8901786120505,Kitchen King Masala,OK,1,0.661,0.95x0.81,yes,0.15
+8901786140503,Shahi Biryani Masala mixed powder,OK,1,0.771,1.00x0.80,yes,0.20
+8901786160501,EVEREST Chicken Masala,OK,1,0.550,0.67x0.85,yes,0.23
+8901786161003,Chicken masala Spice Mix,OK,1,0.609,0.95x0.72,yes,0.17
+8901786171002,Tandoori chicken Masala,OK,1,0.797,1.00x0.86,yes,0.18
+8901786260508,Black pepper powder,OK,1,0.737,0.93x0.86,yes,0.48
+8901786411009,Kashmiri Red Chilli Powder Everest,OK,1,0.718,0.81x0.94,no,0.32
+8901786425006,Everest Turmeric,OK,1,0.858,1.00x1.00,yes,0.22
+8901808000013,Weikfield baking powder Double Action,OK,1,0.398,0.59x0.85,yes,0.23
+8901808000334,WeiKFiELD Freeze ICE Chocolate Flavour,OK,1,0.487,0.85x0.88,yes,0.15
+8901808000341,Ice cream mix,OK,1,0.872,0.97x1.00,yes,0.43
+8901808000396,WeiKFiELD Freeze ICE Butterscotch Flavour,OK,1,0.350,0.78x0.83,yes,0.17
+8901808004783,WeiKFiELD Falooda Mix Strawberry Flavour,OK,1,0.406,0.88x0.76,yes,0.15
+8901826301512,Verka Cow Milk Fat Ghee,OK,1,0.534,0.93x0.63,no,0.69
+8901826301574,Verka toned homogenized milk,OK,1,0.668,0.74x0.96,no,0.13
+8901826332226,Verka Toned Milk Dahi,OK,1,0.786,0.86x0.96,no,0.37
+8901832202506,Annapurna ghee 250ml,OK,1,0.792,0.95x0.96,no,0.36
+8901888000347,Cranberry Juice By Real,OK,1,0.509,0.94x0.89,yes,0.14
+8901888006370,Real Orange Fruit juice,OK,1,0.957,0.99x1.00,yes,0.33
+8901888040350,Real fruit power mixed fruit 1ktr tpk,OK,1,0.778,1.00x0.87,yes,0.15
+8901928014006,Marie biscuits,OK,1,0.752,1.00x1.00,yes,0.24
+8901928202755,Bisk farm suger free,OK,1,0.590,1.00x0.91,yes,0.14
+8901958001069,Brown Eggs,OK,1,0.828,1.00x0.88,yes,0.25
+8901972058612,Waffy Chocolate,OK,1,0.932,1.00x0.94,yes,0.19
+8901972060165,Dukes Cream 4 Fun Pineapple,OK,1,0.262,0.83x0.45,no,0.16
+8901972062947,Creme 4 Fun,OK,1,0.787,0.99x0.96,yes,0.17
+8902050000028,LaxmiNarayan Patal Poha Chiwda (Indian snack),OK,1,0.826,0.93x0.99,yes,0.13
+8902050002039,Cornflakes Chiwda (fried Indian snack),OK,1,0.774,0.96x0.98,yes,0.13
+8902080000845,Guava delight,OK,1,0.838,0.97x1.00,yes,0.43
+8902080011254,Mango delight,OK,1,0.609,0.79x0.91,no,0.47
+8902080011438,Orange Delight,OK,1,0.854,1.00x1.00,yes,0.15
+8902080011513,Mixed Fruit Delight,OK,1,0.699,0.73x1.00,yes,0.43
+8902080011612,Pomegranate Delight,OK,1,0.801,1.00x0.99,yes,0.15
+8902080013036,Tropicana Apple Juice 100%,OK,1,0.887,0.99x1.00,yes,0.43
+8902080013272,Tropicana Litchi Delight Juice 1Ltr (Pckt),OK,1,0.949,1.00x0.99,yes,0.43
+8902080013500,Tropicana Mixed Fruit Juice,OK,1,0.971,1.00x1.00,yes,0.43
+8902080013869,Pomegranate juice,OK,1,0.913,1.00x1.00,yes,0.43
+8902080104048,Pepsi,OK,1,0.366,0.68x0.91,yes,0.14
+8902080104055,Pepsi Drink 750ml,OK,1,0.334,0.62x0.78,yes,0.16
+8902080104345,Pepsi Brand Drink 2.25 l,OK,1,0.383,0.71x0.71,yes,0.19
+8902080285020,Pepsi Cola Zero Sugar 250ml Can,OK,1,0.811,0.93x0.97,yes,0.10
+8902080364596,Mountain Dew,OK,1,0.289,0.92x0.39,no,0.28
+8902080365029,Mountain dew 250ml,OK,1,0.591,0.81x0.96,yes,0.12
+8902080504046,Aquafina,OK,1,0.543,0.70x0.98,yes,0.19
+8902080504060,Packaged Drinking Water,OK,1,0.734,0.93x0.99,no,0.06
+8902080614059,Duke's Club Soda,OK,1,0.442,0.60x0.96,yes,0.45
+8902153000031,Apple,OK,1,0.610,0.94x1.00,yes,0.16
+8902188801092,chilli powder,OK,1,0.818,0.97x1.00,yes,0.09
+8902188802099,turmeric powder,OK,1,0.875,0.99x1.00,yes,0.09
+8902188812050,Hing,OK,1,0.616,0.89x0.90,yes,0.14
+8902246004984,P,OK,1,0.441,1.00x0.46,yes,0.23
+8902246014273,Budweiser Beats,OK,1,0.345,0.43x0.89,no,0.14
+8902268002326,Dream LITE,OK,1,0.612,0.98x1.00,yes,0.83
+8902268002753,Yummy Orange Flavoured Sandwich,OK,1,0.654,0.94x0.86,no,0.12
+8902268003972,Yummy Elaichi Flavoured Sandwich,OK,1,0.666,0.96x0.86,no,0.13
+8902269502399,Protichem (CHOCOLATE),OK,1,0.705,0.95x0.98,yes,0.26
+8902335011190,butter crunch cookies,OK,1,0.738,0.88x1.00,yes,0.27
+8902346050379,Enerzal,OK,1,0.942,0.96x1.00,yes,0.23
+8902433000416,Snickers Almond,OK,1,0.550,0.86x0.93,yes,0.19
+8902579000196,Parachute Coconut Hair Oil,OK,1,0.345,0.49x0.95,yes,0.14
+8902579000370,Frooti mango drink,OK,1,0.726,0.79x0.98,yes,0.47
+8902579103170,Frooti,OK,1,0.260,0.37x0.84,yes,0.66
+8902579103408,Appy,REJECTED in review,,,,,
+8902579103415,Frooti Mango Drink,OK,1,0.574,0.65x0.95,no,0.13
+8902579103880,Parlè Agro,OK,1,0.765,0.92x0.96,yes,0.46
+8902579131029,fizz,OK,1,0.581,0.82x0.99,yes,0.43
+8902579203016,Packaged Drinking Water,OK,1,0.871,0.95x1.00,yes,0.13
+8902710100150,White Oats,OK,1,0.635,0.95x0.78,yes,0.20
+8902979052382,Vanilla milkshake,OK,1,0.589,0.82x0.88,yes,0.16
+8902979052405,Cavins butterscotch milkshake,OK,1,0.913,1.00x1.00,yes,0.13
+8903000364073,Besan,OK,1,0.765,1.00x0.99,yes,0.45
+8903553601613,Mango Pickle,OK,1,0.550,0.90x0.91,yes,0.14
+8904001800237,Idhayam Sesame Oil,OK,1,0.789,0.98x0.99,yes,0.13
+8904001800268,Idhayam Sesame Oil,OK,1,0.324,0.76x0.73,yes,0.18
+8904003900928,Soya rich,OK,1,0.523,0.64x0.92,yes,0.13
+8904004400069,Halirams Bhujiya sev 1kg,OK,1,0.755,0.91x0.99,yes,0.09
+8904004400076,Bhujia Sev,OK,1,0.829,0.97x0.99,yes,0.43
+8904004400083,Haldiram's Bhujia sev,OK,1,0.839,1.00x1.00,yes,0.14
+8904004400090,Soya chips,OK,1,0.633,1.00x0.73,yes,0.22
+8904004400212,Soya Chips,OK,1,0.790,1.00x0.97,yes,0.17
+8904004400250,Haldiram's Soya Sticks,OK,1,0.880,1.00x0.99,yes,0.44
+8904004400564,Lite Chiwda Lite Bite,OK,1,0.634,0.87x0.97,yes,0.22
+8904004400588,Haldiram's Lite Chiwda,OK,1,0.384,0.93x0.52,yes,0.23
+8904004400601,Haldiram Lite Chiwda,OK,1,0.648,0.99x0.79,yes,0.15
+8904004400731,Aloo Bhujia Sev,OK,1,0.799,0.99x0.98,yes,0.20
+8904004400762,Haldirams Alu Bhujia,OK,1,0.911,1.00x0.98,yes,0.44
+8904004400779,Haldiram's Aloo Bhujia,OK,1,0.874,1.00x0.97,yes,0.10
+8904004401134,Haldiram's Khatta Sweet and Salty mix,OK,1,0.933,0.98x1.00,yes,0.14
+8904004401172,Khatta Meetha,OK,1,0.869,1.00x1.00,yes,0.20
+8904004401189,Khatta Meetha,OK,1,0.767,1.00x0.80,yes,0.54
+8904004402056,All in one,OK,1,0.727,0.86x0.97,yes,0.44
+8904004402216,Haldiram Phulhari,OK,1,0.534,0.76x0.80,yes,0.20
+8904004402599,Halke fulke,OK,1,0.817,0.93x1.00,yes,0.13
+8904004403718,Moong Dal,OK,1,0.822,1.00x0.88,yes,0.28
+8904004403725,Moong Dal,OK,1,0.495,1.00x0.56,yes,0.59
+8904004403732,Haldiram moong dal,OK,1,0.822,0.95x1.00,yes,0.45
+8904004403800,Moong dal,OK,1,0.891,1.00x0.92,yes,0.47
+8904004404425,Boondi,OK,1,0.796,1.00x1.00,yes,0.11
+8904004404630,salted peanuts,OK,1,0.854,1.00x0.99,yes,0.16
+8904004405415,Haldiram's Soan Papdi (indian Sweets),OK,1,0.534,0.79x0.76,no,0.45
+8904004405934,Haldiram's Gulab Jamun,OK,1,0.777,0.89x1.00,yes,0.15
+8904004407617,Taka-tak,OK,1,0.731,0.92x1.00,yes,0.53
+8904004408164,Haldiram's Pasta,OK,1,0.710,0.93x0.90,yes,0.50
+8904004411003,Rusky,OK,1,0.690,0.98x0.82,no,0.41
+8904004411348,Chikki Bar,OK,1,0.754,0.85x1.00,yes,0.55
+8904004412543,lite cornflakes,OK,1,0.810,1.00x0.99,yes,0.17
+8904004417319,rusky aata toast,OK,1,0.615,0.71x0.97,yes,0.13
+8904022900084,Brown Bread,OK,1,0.937,1.00x1.00,yes,0.43
+8904037203873,Noni juice,OK,1,0.269,0.46x0.77,no,0.33
+8904037212356,Coconut Oil,OK,1,0.318,0.38x1.00,yes,0.12
+8904037212721,Cow Ghee,OK,1,0.587,0.77x0.85,yes,0.15
+8904037219904,kachi ghani Cold pressed mustard oil,OK,1,0.884,1.00x1.00,yes,0.12
+8904037620120,Spaghetti N.12,OK,1,0.736,1.00x0.97,yes,0.32
+8904043500065,Brown Bread,OK,1,0.544,0.74x0.92,yes,0.21
+8904043551586,Brown Bread,OK,1,0.852,0.91x1.00,yes,0.18
+8904043552088,Modern Cake Fruit Fusion,OK,1,0.544,0.92x0.80,no,0.20
+8904043552347,Modern Sandwich Supreme,OK,1,0.756,0.98x1.00,yes,0.13
+8904043901015,Tata Salt,OK,1,0.827,0.99x0.98,yes,0.23
+8904043901077,Salt LITE,OK,1,0.731,1.00x0.81,yes,0.52
+8904043926025,Tata Sampann Urad Whole-500g,OK,1,0.869,1.00x0.92,yes,0.22
+8904043926681,Tata Sampann Rajma(Chitra)-500g,OK,1,0.450,1.00x0.51,yes,0.30
+8904043927220,Tata Sampanna Chilli Powder -200g,OK,1,0.639,1.00x1.00,yes,0.13
+8904057300040,Chocobar,REJECTED small subject,3,0.085,0.33x0.49,no,0.28
+8904057396739,Flaovoured Milk - Chocolate,OK,1,0.686,0.84x0.97,no,0.18
+8904057397101,Hatsun Curd,OK,1,0.494,0.83x0.84,yes,0.15
+8904063200051,BHUJIA,OK,1,0.722,0.93x0.96,no,0.57
+8904063200136,Moong Dal,OK,1,0.896,1.00x1.00,yes,0.18
+8904063200532,spicy banana chips,OK,1,0.904,1.00x1.00,yes,0.43
+8904063200945,Haldirams Bhujia,OK,1,0.826,0.91x1.00,yes,0.19
+8904063204325,Haldiram's Bhujia,OK,1,0.965,1.00x1.00,yes,0.13
+8904063206336,Banana Chips,OK,1,0.737,0.90x0.90,no,0.19
+8904063209849,Takatak Baked Chilli Cheese,OK,1,0.868,1.00x1.00,yes,0.43
+8904063210678,Roasted Crushed Peanuts,OK,1,0.752,0.99x0.90,yes,0.48
+8904063214324,Haldiram navratan 440g,OK,1,0.861,1.00x1.00,yes,0.13
+8904063214454,classic nut cracker,OK,1,0.881,0.98x0.97,yes,0.13
+8904063220431,Taka tak,OK,1,0.822,1.00x0.98,yes,0.18
+8904063230010,Haldiram Bhujia400g,OK,1,0.916,1.00x0.99,yes,0.43
+8904063240019,Haldiram Nut Cracker,OK,1,0.738,0.97x0.98,yes,0.13
+8904063240057,Aloo Bhujia,OK,1,0.632,0.79x0.99,yes,0.70
+8904063240088,boondi from haldirams haldirams boondi,OK,1,0.897,1.00x0.93,yes,0.17
+8904063240217,Haldiram's,OK,1,0.855,1.00x0.90,yes,0.48
+8904063240224,Namkeen,OK,1,0.524,0.78x0.77,no,0.17
+8904063240248,Haldiram Bhujia 1kg,OK,1,0.869,1.00x0.95,yes,0.62
+8904063252388,Moong Dal Burfi,OK,1,0.838,1.00x0.84,yes,0.86
+8904063253682,Phulka Roti,OK,1,0.773,0.98x0.90,yes,0.44
+8904063253804,Punjabi tadka,OK,1,0.904,0.97x1.00,yes,0.43
+8904063253842,Salted peanuts,OK,1,0.863,1.00x0.94,yes,0.46
+8904063254696,aloo bhujia,OK,1,0.310,1.00x0.33,yes,0.57
+8904063255518,Whoopies,OK,1,0.704,0.93x0.96,no,0.12
+8904063256812,Medu avada,REJECTED in review,,,,,
+8904063257468,Paneer onion paratha,OK,1,0.736,0.81x0.99,yes,0.64
+8904063257581,Lite Mixture,OK,1,0.631,0.78x0.95,no,2.41
+8904063258762,Takatak Chatpata Masala,OK,1,0.738,0.97x0.91,no,0.12
+8904063281159,Gobhi Paratha,OK,1,0.687,0.85x0.98,no,0.57
+8904064622517,Sona Masuri Rice,OK,1,0.744,0.92x0.98,no,0.29
+8904065212540,Orange Cake,OK,1,0.813,1.00x0.96,yes,0.13
+8904067700762,Khakhra,OK,1,0.850,0.96x0.96,no,0.45
+8904067702520,Peanuts,OK,1,0.772,1.00x0.90,yes,0.46
+8904067709857,Roasted peanuts,OK,1,0.766,1.00x0.95,yes,0.45
+8904067710990,Tandoori Roasted Chana (Chick Peas),OK,1,0.956,1.00x1.00,yes,0.43
+8904071700024,Salt-n-Pepper Banana Chips,OK,1,0.869,0.99x0.99,yes,0.19
+8904071700031,Masala Banana Chips,OK,1,0.516,0.81x0.78,no,0.39
+8904071702349,Mix Farsan,OK,1,0.887,0.98x1.00,yes,0.13
+8904072000048,Mota's Potato Chips,OK,1,0.869,1.00x0.92,yes,0.17
+8904076000037,Ghee,OK,1,0.172,0.57x0.36,no,0.36
+8904077201419,Pizza Khakhara,OK,1,0.897,0.97x1.00,yes,0.13
+8904083300120,milky mist fresh cream,OK,1,0.937,1.00x1.00,yes,0.14
+8904083300625,Milky Mist Cooking Butter - Unsalted,OK,1,0.688,1.00x0.74,yes,0.24
+8904083301219,Milkymist gulab jamun,OK,1,0.932,1.00x1.00,yes,0.16
+8904083503941,Organic Urad Black Split,OK,1,0.755,0.98x0.91,yes,0.14
+8904083505914,Organic Urad Dal White Split-500g,OK,1,0.289,0.60x0.57,no,0.28
+8904083505938,Organic Urad White Whole-500g,OK,1,0.433,0.83x0.77,yes,0.17
+8904083506232,Organic Sattu-500g,OK,1,0.657,0.80x0.94,no,0.32
+8904083506393,Organic Rice Flour-500g,OK,1,0.674,0.86x0.98,yes,0.18
+8904083514091,Organic Masoor Malka-500g,OK,1,0.866,0.96x1.00,yes,0.23
+8904089400558,wheat khari,OK,1,0.890,1.00x0.96,yes,0.13
+8904103030785,Red Chilli Pickle,OK,1,0.857,1.00x1.00,yes,0.14
+8904103040296,sabji masala,REJECTED in review,,,,,
+8904109410093,Patanjali cream feast ( milk vanilla ),OK,1,0.815,0.99x0.94,yes,0.14
+8904109443107,Patanjali Moong Dal,OK,1,0.898,1.00x0.98,yes,0.55
+8904109445309,Patanjali Pineapple Jam,OK,1,0.926,0.99x1.00,yes,0.64
+8904109449222,Honey,OK,1,0.612,0.86x0.92,yes,0.14
+8904109449239,Patanjali Honey,OK,1,0.624,0.88x0.90,yes,0.14
+8904109449727,Honey,OK,1,0.794,0.98x0.96,yes,0.45
+8904109465826,Chyawanprash with Saffron,OK,1,0.704,0.84x1.00,yes,0.12
+8904109469152,Doodh Biscuits,OK,1,0.916,1.00x0.96,yes,0.35
+8904109470264,Patanjali Mango Drink,OK,1,0.451,0.73x0.96,yes,0.15
+8904109471490,Chyawanprash,OK,1,0.623,0.80x0.98,yes,0.47
+8904109474088,Unpolished Pulses (Mix Pulses),OK,1,0.761,1.00x0.88,yes,0.38
+8904109490545,Patanjali COW'S GHEE,REJECTED small subject,1,0.117,0.58x0.38,no,0.36
+8904110301243,Chips banane épicées,OK,1,0.668,0.96x0.90,yes,0.90
+8904113900177,Egless chocochip Cake,OK,1,0.450,0.85x0.89,yes,0.15
+8904124108098,Paneer,OK,1,0.928,1.00x0.99,yes,0.13
+8904132907829,HEALTHY LIFE PURE GRADE HONEY,OK,1,0.955,1.00x1.00,yes,0.31
+8904132916975,Living,OK,1,0.433,0.56x0.98,yes,0.19
+8904145912025,PediaSure 7+ Vanilla flavour 400g Cbd,OK,1,0.687,0.98x0.78,yes,0.16
+8904150200155,Almonds,OK,1,0.915,1.00x1.00,yes,0.13
+8904150502242,Mini Cookie Cake,OK,1,0.847,0.98x0.93,yes,0.13
+8904150502396,Pillsbury cookie cake - choco nut butter,OK,1,0.891,1.00x0.95,yes,0.20
+8904156707320,Maiyas Moong Dal,OK,1,0.856,1.00x1.00,yes,0.16
+8904156710191,Rice Kodubale,OK,1,0.914,1.00x1.00,yes,0.13
+8904180001623,ELMAC Lemon Juice,OK,1,0.909,1.00x1.00,yes,0.27
+8904188607643,Chickpeas Tyson,OK,1,0.966,1.00x0.99,yes,0.86
+8904192211553,Thoughtful Kabuki Channa,OK,1,0.587,0.80x0.93,yes,0.12
+8904209302137,aachi,OK,1,0.901,1.00x1.00,yes,0.40
+8904221697860,As It Is Whey Protein,OK,1,0.942,0.99x0.99,yes,0.35
+8904221699383,asitis,OK,1,0.880,0.97x1.00,yes,0.21
+8904226500523,Dried Cranberries,OK,1,0.839,0.96x0.98,no,0.14
+8904226700077,N2H GULKAND,OK,1,0.853,1.00x0.95,yes,0.18
+8904246910173,Priya ginger pickle,OK,1,0.643,0.79x0.97,yes,0.13
+8904246910371,Lays Spanish Tomato,OK,1,0.790,1.00x0.91,yes,0.28
+8904250701521,Palak Paneer,OK,1,0.937,1.00x1.00,yes,0.46
+8904256700320,Bb royal Honey,OK,1,0.274,0.85x0.53,no,0.30
+8904256700863,Whole Wheat Bread,OK,1,0.961,1.00x1.00,yes,0.11
+8904256715478,GoodDiet Protein Bar Coconut,OK,1,0.832,0.98x0.95,yes,0.14
+8904258700465,Raw Pressery Valencia Orange,OK,1,0.435,0.66x0.84,yes,0.15
+8904258700533,Guava Fruit Juice,OK,1,0.358,0.40x1.00,yes,0.19
+8904258702100,RAW-P MIXED FRUIT 200ML,OK,1,0.772,1.00x0.89,yes,0.18
+8904304353102,Bodypower Nutrition Whey Protein,OK,1,0.707,0.87x0.99,yes,0.16
+8904304365877,Coolberg Non Alcoholic Beer,OK,1,0.675,0.88x1.00,yes,0.43
+8904304500759,Swad Tomato Ketchup,OK,1,0.799,0.89x1.00,yes,0.13
+8904335600336,Muesli+,OK,1,0.894,1.00x0.95,yes,0.12
+8904335600343,chocolate cranberry museli,OK,1,0.917,1.00x0.96,yes,0.13
+8904335600657,super muesli no added sugar,REJECTED in review,,,,,
+8904335600886,Yoga Bar Steel Cut Oats,OK,1,0.910,1.00x1.00,yes,0.43
+8904340700328,Pulse Kachcha aam,OK,1,0.727,0.83x0.98,no,0.50
+8904340730004,Royal Khajoor Plus,OK,1,0.369,0.65x0.65,no,0.20
+8904341100639,Kitchen dip,OK,1,0.279,0.36x0.97,no,0.16
+8904355402828,Apollo Apple Cider Vinegar 500ml,OK,1,0.518,0.75x0.95,yes,0.17
+8904379600002,Amla Juice,OK,1,0.966,1.00x1.00,yes,0.33
+8904405902452,Karimnagar Dairy Curd,OK,1,0.700,1.00x0.89,yes,0.16
+8904406116735,Garlic 100% Veggie Chips,OK,1,0.938,1.00x1.00,yes,0.18
+8904534657841,Malabar parota,OK,1,0.674,1.00x0.79,yes,0.16
+8904787201723,Spicy (Masala) Noddles Khakhara,OK,1,0.870,0.93x0.99,yes,0.15
+8905002026015,Kingfisher ultra,OK,1,0.723,0.91x1.00,yes,0.43
+8906000210772,Pancake Mix,OK,1,0.759,0.97x0.81,yes,0.20
+8906000212813,Betty Crocker Complete Pancake Mix,OK,1,0.899,1.00x0.99,yes,0.44
+8906000421970,calciquick-k2,NOSUBJECT,,,,,
+8906000610701,Smiles,OK,1,0.765,0.85x0.98,yes,0.23
+8906000610909,Potato Cheese Shotz,OK,1,0.863,1.00x0.98,yes,0.31
+8906001023036,Pure Cow Ghee,OK,1,0.590,1.00x0.77,yes,0.21
+8906001054580,Mixed Pickle,OK,1,0.886,1.00x1.00,yes,0.26
+8906001141006,Mysore Royal,OK,1,0.912,1.00x0.99,yes,0.44
+8906001211891,Amla Candy,OK,1,0.741,0.96x0.92,yes,0.14
+8906001385127,Bourbon,OK,1,0.269,0.97x0.34,yes,0.45
+8906001385783,Glucose,OK,1,0.468,1.00x0.49,yes,0.21
+8906001386001,CREMICA MALT AND MILK,REJECTED in review,,,,,
+8906002000074,Dr. Oetket,OK,1,0.922,1.00x0.98,yes,0.34
+8906002000104,Sandwiche Spread,OK,1,0.565,0.93x0.70,yes,0.28
+8906002000494,Dr Oetker Funfoods Veg Mayonnaise,OK,1,0.633,0.83x0.88,yes,0.14
+8906002001156,Peanut butter creamy,OK,1,0.890,0.95x1.00,yes,1.03
+8906002001163,Peanut Butter (beurre de cacahouète),OK,1,0.719,0.89x1.00,yes,0.16
+8906002004133,Fun Foods Chocolate Spread Fudge,OK,1,0.746,0.85x0.96,yes,0.16
+8906002004430,Veg mayonnaise,OK,1,0.613,0.83x0.92,yes,0.28
+8906002004447,FUNFOODS PEANUT BUTTER,OK,1,0.771,0.95x0.95,no,0.45
+8906002004553,Salsa,OK,1,0.729,0.89x0.89,yes,0.56
+8906002005284,Pizza topping sauce,OK,1,0.540,0.63x0.99,yes,0.17
+8906002006236,Dr. Oetker Peanut Butter,OK,1,0.464,0.98x0.61,yes,0.26
+8906002006243,Peanut Butter Crunchy,OK,1,0.917,1.00x1.00,yes,0.14
+8906002082506,Sakthi ragi flour,OK,1,0.642,0.69x1.00,yes,0.23
+8906002348169,Poha Mota,OK,1,0.853,0.97x0.95,yes,0.17
+8906002482481,Snickers,OK,1,0.947,1.00x1.00,yes,0.16
+8906002525430,ZKhusboo,OK,1,0.536,0.84x0.77,yes,0.14
+8906002982004,ankursalt,OK,1,0.646,1.00x0.76,yes,0.17
+8906003653019,Coriander powder,OK,1,0.918,1.00x1.00,yes,0.33
+8906004560682,Plain salted potato chips,REJECTED in review,,,,,
+8906004561818,RINGS,OK,1,0.782,0.93x0.98,yes,0.20
+8906004563133,Diamond 7 Wonders Lentil Crackers,OK,1,0.891,0.96x1.00,yes,0.13
+8906005500083,Bikaneri Bhujia,REJECTED in review,,,,,
+8906005505040,Soya sticks,OK,1,0.817,1.00x0.98,yes,0.44
+8906005508072,Moong dal,OK,1,0.659,1.00x0.74,yes,0.67
+8906005670441,Yellow Chana,OK,1,0.785,1.00x0.93,yes,0.20
+8906006171503,Oyes,OK,1,0.919,1.00x1.00,yes,0.43
+8906006330726,Natural fresh Acti-lite refined soybean oil,OK,1,0.949,1.00x1.00,yes,0.33
+8906006720039,Seedless Dates,OK,1,0.902,0.97x0.99,yes,0.16
+8906006720107,Qyno Dates,OK,1,0.701,0.95x1.00,yes,0.18
+8906006720114,Qyno Dates,OK,1,0.941,1.00x1.00,yes,0.13
+8906006720343,Lion honey,OK,1,0.647,0.78x0.98,yes,0.15
+8906006721821,lion kimjo Dates,OK,1,0.921,1.00x0.98,yes,0.21
+8906006722187,Dates,OK,1,0.882,0.99x1.00,yes,0.16
+8906007280969,Fortune Premium Kachi Ghani Pure Mustard Oil,OK,1,0.476,0.65x0.80,no,1.25
+8906007283144,Fortune Soya Chunks-225g,OK,1,0.567,0.84x0.72,yes,0.22
+8906008350050,Manna Health Mix,REJECTED small subject,1,0.057,0.33x0.24,no,0.91
+8906009070902,unibic honey otmeal,OK,1,0.605,0.93x0.88,yes,0.18
+8906009071602,unibic choco nut,OK,1,0.645,1.00x0.69,yes,0.38
+8906009181172,Star Walnut Kernels,OK,1,0.774,1.00x0.89,yes,0.14
+8906009504131,Ghee,OK,1,0.443,0.76x0.73,no,0.41
+8906009532998,Nutrition Bar,OK,1,0.954,1.00x1.00,yes,0.14
+8906009803777,Waffy - choco flavoured wafer roll,OK,1,0.826,1.00x0.93,yes,0.16
+8906009993041,Elite pineapple cake,OK,1,0.483,0.60x0.87,no,0.22
+8906010070243,Ganesh Maida-500g,OK,1,0.933,1.00x1.00,yes,0.30
+8906010070267,Maida,OK,1,0.873,0.98x0.99,yes,0.16
+8906010070465,Ganesh Besan-500g,OK,1,0.751,0.84x1.00,yes,0.15
+8906010070861,Ganesh Chana Sattu-500g,OK,1,0.421,0.88x0.62,no,0.25
+8906010071042,Ganesh Wheat Dalia-500g,OK,1,0.941,1.00x1.00,yes,0.30
+8906010090593,Natural Cheddar slices,OK,1,0.828,1.00x0.93,yes,0.16
+8906010360115,grb pure ghee,OK,1,0.658,0.80x0.99,yes,0.43
+8906010500016,Simply Salted,OK,1,0.702,0.88x1.00,yes,0.16
+8906010500030,Malasa Masti,OK,1,0.720,0.95x0.95,yes,0.22
+8906010500085,Farali chevdo,OK,1,0.744,1.00x0.90,yes,0.48
+8906010500139,Balaji Wafers Crunchem Masala Masti,OK,1,0.783,0.97x0.92,no,0.28
+8906010500245,Balaji Wafers Masala Sev Murmura,OK,1,0.865,0.96x0.99,yes,0.43
+8906010500368,Tikha Mitha Mix,OK,1,0.307,0.67x0.63,no,0.31
+8906010500498,balaji wafers tomato twist,OK,1,0.638,0.91x0.87,yes,0.15
+8906010500535,Balaji Wafers Chaat Chaska,OK,1,0.814,1.00x0.99,yes,1.30
+8906010500559,Mung Dal,OK,1,0.692,0.82x0.95,no,2.26
+8906010501242,wheelos masala flavour,OK,1,0.415,0.78x0.77,no,0.39
+8906010501419,poprings,OK,1,0.760,1.00x0.93,yes,0.18
+8906010501570,Balaji Wafers Crunchex,OK,1,0.473,0.67x0.89,no,0.19
+8906010501822,GIPPI,OK,1,0.811,1.00x0.84,yes,0.24
+8906010501952,Balaji Wafers Rumbles Potato Chips Pudina Twist flavour,OK,1,0.885,0.98x0.97,yes,0.14
+8906010502041,Bhel Mix,OK,1,0.891,0.97x1.00,yes,0.19
+8906010502300,balaji wafers flamin hot,OK,1,0.761,1.00x0.81,yes,0.19
+8906010505431,Pop Rings,OK,1,0.614,0.94x1.00,yes,0.43
+8906011145049,B protein,OK,1,0.710,1.00x0.83,yes,0.24
+8906011410079,Jeera udad papad,OK,1,0.819,1.00x0.91,yes,0.47
+8906012240088,Heeng ki tikiya,OK,1,0.807,1.00x1.00,yes,0.13
+8906012890177,Rose milk shake mix powder,OK,1,0.702,1.00x0.76,yes,0.13
+8906012890221,BAKERS Cocoa Powder,OK,1,0.673,1.00x0.83,yes,0.17
+8906012906021,protein diskettes,OK,1,0.808,0.95x0.93,yes,0.13
+8906013030022,Wai wai,OK,1,0.837,1.00x0.98,yes,0.44
+8906013030947,X-press Instant Noodles Vegetable Flavour 70g,OK,1,0.886,0.97x1.00,yes,0.22
+8906013420786,Clear drinking water,OK,1,0.386,0.57x1.00,yes,0.25
+8906015270020,Durga ghee,OK,1,0.447,0.60x0.85,yes,0.25
+8906015540116,Green chilli sauce,OK,1,0.560,0.89x0.84,yes,0.19
+8906015612370,Hangyo Belgian Choclate Icecream,OK,1,0.835,1.00x1.00,yes,0.27
+8906016010120,almonds,OK,1,0.804,0.92x0.99,yes,0.45
+8906016011813,Indian kishmish,OK,1,0.696,0.91x0.87,yes,0.30
+8906016410753,Godrej Jersey Ghee,OK,1,0.811,0.97x0.90,yes,0.14
+8906016420257,Roasted Peanuts plain,OK,1,0.802,0.97x1.00,yes,0.43
+8906016790015,rajini,OK,1,0.708,0.87x0.85,no,0.29
+8906017290026,Bisleri Water 250ml,OK,1,0.501,0.84x0.93,yes,0.14
+8906017290033,Bisleri,OK,1,0.817,0.94x0.99,no,0.16
+8906017290040,Bisleri 1ltr MADE IN INDIA,OK,1,0.634,0.82x0.98,yes,0.13
+8906017290125,Vedica,OK,1,0.836,1.00x1.00,yes,0.43
+8906017861486,Bisk Farm Burst,OK,1,0.588,0.84x0.92,no,0.14
+8906019630059,Noodles,OK,1,0.905,1.00x1.00,yes,0.43
+8906019775118,Dried Cranberries,OK,1,0.627,0.79x0.87,yes,0.23
+8906020580015,Idly & Dosa Batter,OK,1,0.841,0.93x0.98,yes,0.13
+8906020580121,Malabar Parota,OK,1,0.628,1.00x0.63,yes,0.15
+8906020580145,Wheat Lachha Parantha,OK,1,0.780,1.00x0.86,yes,0.15
+8906020730472,Dalia,OK,1,0.732,0.94x0.93,yes,0.21
+8906021120197,Aachi bajji band powder 200 gm,REJECTED in review,,,,,
+8906021120272,Aachi Biryani Masala,OK,1,0.853,1.00x1.00,yes,0.13
+8906021120470,Aachi chicken masala,OK,1,0.622,1.00x0.75,yes,0.11
+8906021127981,Aachi Badam Drink,OK,1,0.862,1.00x1.00,yes,0.16
+8906021511124,dalia,OK,1,0.691,1.00x0.97,yes,0.16
+8906021883191,पतंजली च्य्वन्प्राश,OK,1,0.535,0.68x0.97,no,0.20
+8906021922067,Himalaya honey,OK,1,0.924,1.00x0.97,yes,0.44
+8906021924344,Fruitilicious Fruit Blast Mixed Fruit Jam,OK,1,0.526,0.65x0.97,no,0.16
+8906021924894,apis Royal Zahidi dates,OK,1,0.720,0.96x0.97,yes,0.21
+8906022340112,Sabudana,OK,1,0.867,1.00x0.98,yes,0.46
+8906022370843,Cashews,OK,1,0.537,0.76x0.90,no,0.48
+8906023412030,Cream Bell Pista Kulfi,OK,1,0.595,0.87x0.97,yes,0.16
+8906023413501,Fantasia Ice Cream Sandwich,OK,1,0.711,0.83x1.00,yes,0.48
+8906023415017,Choco Vanilla,OK,1,0.463,0.65x0.95,yes,0.12
+8906023417745,Tadka chaach,OK,1,0.774,0.94x0.94,no,0.46
+8906024482056,Dodla Ghee,OK,1,0.827,0.96x0.97,yes,0.11
+8906025201786,Roasted Dalia,OK,1,0.754,0.95x0.97,no,0.30
+8906026900022,sugar,OK,1,0.849,0.98x0.99,no,0.35
+8906026900053,Sugar,OK,1,0.771,0.86x1.00,yes,0.14
+8906028799198,Krazy snacks sauce,OK,1,0.311,0.62x0.67,yes,0.19
+8906028801020,Corn flour,OK,1,0.860,0.91x1.00,yes,0.19
+8906029790033,Snakker,OK,1,0.409,0.93x0.55,no,0.13
+8906030460239,Brown Bread,OK,1,0.710,0.87x0.89,yes,0.14
+8906030680422,Fryrums Masala,OK,1,0.892,0.94x0.99,yes,0.27
+8906031310014,Vestige Noni Capsules,OK,1,0.878,0.98x1.00,yes,0.33
+8906031882016,Rajam Badam drink mix,OK,1,0.730,1.00x0.85,yes,0.20
+8906032010999,Nutrela Soya Granules 220gm,OK,1,0.936,1.00x0.99,yes,0.43
+8906032011019,Nutrela Soya chunks 220gm,OK,1,0.883,1.00x0.94,yes,0.52
+8906032014843,mahahkosh,OK,1,0.746,0.98x1.00,yes,0.16
+8906032016571,Nutrela Soya Chunks,OK,1,0.830,0.87x1.00,yes,0.13
+8906033530014,snap in basil,OK,1,0.381,0.59x0.72,no,0.18
+8906033740758,McVitie's Digestive,OK,1,0.876,1.00x1.00,yes,0.32
+8906033745050,Mcvities Butter Cookie 68 GR.,OK,1,0.897,0.96x1.00,yes,0.42
+8906034900168,CRUST & CRUMB WHIPPING CREAM POWDER,OK,1,0.295,0.41x0.86,yes,0.18
+8906035030239,Refined Sunflower oil,OK,1,0.923,0.96x1.00,yes,0.13
+8906035030758,freedom kachi ghani mustard oil,OK,1,0.438,0.50x1.00,yes,0.13
+8906036670090,Shubham,OK,1,0.814,0.92x1.00,yes,0.29
+8906036670205,Nandini Curd,OK,1,0.829,1.00x1.00,yes,0.22
+8906038500074,Wheat flour,OK,1,0.844,0.92x1.00,yes,0.22
+8906040400027,oregano,OK,1,0.301,0.53x0.80,no,0.16
+8906042150029,Roasted Short Vermicelli,OK,1,0.764,0.92x0.99,yes,0.12
+8906043521255,Sainda namak,OK,1,0.622,0.92x0.81,yes,0.20
+8906043901620,Vanilla Muffin Small,OK,1,0.638,0.94x0.79,yes,0.16
+8906044441231,Fennel fusion,OK,1,0.840,0.97x0.89,no,0.16
+8906044992337,Mango,OK,1,0.740,0.90x1.00,yes,0.43
+8906047521558,Disano Olive Oil,OK,1,0.950,0.96x1.00,yes,1.02
+8906047700427,Organic Brown Sugar (Desi Khand),OK,1,0.955,1.00x1.00,yes,0.43
+8906048500651,Protinex Chocolate Flavour,OK,1,0.930,1.00x0.97,yes,0.18
+8906048500699,FAREX,OK,1,0.527,0.74x0.73,no,0.18
+8906048500835,Protinex Original,OK,1,0.786,0.96x1.00,yes,0.13
+8906048500903,protinex mama,OK,1,0.910,1.00x1.00,yes,0.20
+8906048501436,protinex,OK,1,0.389,0.82x0.53,yes,0.68
+8906049492634,Thoughtful Organic Whole Wheat,OK,1,0.721,0.89x0.96,no,0.12
+8906049972433,Sudha Shakti Milk,OK,1,0.589,0.92x0.69,no,0.18
+8906052051095,Roasted Peanuts,OK,1,0.847,0.94x1.00,yes,0.12
+8906055440261,Organic Suji,OK,1,0.872,1.00x1.00,yes,0.12
+8906056940074,Gold Smith Rum,OK,1,0.658,0.91x0.94,yes,0.16
+8906057022151,Periperi nachos &salsa dip,OK,1,0.521,0.55x1.00,yes,0.86
+8906059371875,Brown Bread,OK,1,0.655,1.00x0.67,yes,0.26
+8906059635007,GREEK YOGURT natural,OK,1,0.757,0.95x0.97,yes,0.35
+8906059635021,Epigamia Greek Yogurt Strawberry,OK,1,0.442,0.95x0.59,yes,0.25
+8906059635069,Greek Yogurt Wild Raspberry,OK,1,0.781,1.00x0.88,yes,0.78
+8906059635106,Epigamia Greek Yogurt Vanilla Bean,OK,1,0.677,0.92x0.91,yes,0.94
+8906059636288,Greek yogurt,OK,1,0.895,1.00x1.00,yes,0.51
+8906059638503,Greek yogurt smoothie,OK,1,0.405,0.69x0.98,yes,0.44
+8906059639494,epigamia spreads,OK,1,0.749,1.00x0.90,yes,0.16
+8906059936081,Origo Fresh Indian Raisins,OK,1,0.869,1.00x1.00,yes,0.43
+8906061390352,Farali mixture,OK,1,0.893,1.00x0.98,yes,0.13
+8906062600375,e-Millet cookies,OK,1,0.514,0.90x0.68,no,0.23
+8906064651078,Dill tzatziki,OK,1,0.884,1.00x0.98,yes,0.44
+8906065790004,Potato cracker,OK,1,0.877,1.00x0.95,yes,0.13
+8906066200564,Keya Mixed Herbs,OK,1,0.683,0.83x0.95,no,0.14
+8906066202476,Keya Piri Piri,OK,1,0.690,0.79x0.96,no,0.39
+8906066993879,Masala Roasted Chana,OK,1,0.673,1.00x0.84,yes,0.13
+8906067022738,Raw Whey Protein 80%,OK,1,0.843,0.97x0.99,yes,0.17
+8906067028846,Healthkart Nouriza Dark chocolate peanut butter,OK,1,0.847,1.00x1.00,yes,0.45
+8906069401210,Peanut butter,OK,1,0.761,0.94x0.90,yes,0.48
+8906069402644,Veeba eggless mayonnaise 250 g,OK,1,0.870,1.00x0.98,yes,0.14
+8906069402668,Veeba,OK,1,0.960,0.99x1.00,yes,0.50
+8906069402989,veeba ketchup,OK,1,0.573,0.89x0.84,no,0.15
+8906069651349,Brunos,OK,1,0.584,0.92x0.89,yes,0.56
+8906069930710,Asbah Dalia,OK,1,0.888,1.00x0.96,yes,0.15
+8906070596509,Fresca Lime,OK,1,0.984,1.00x1.00,yes,0.43
+8906071510016,glucose D,OK,1,0.777,0.96x0.91,yes,0.17
+8906071886029,Dark love,OK,1,0.641,0.89x0.87,yes,0.23
+8906074821461,Butterly Osmania Biscuits,OK,2,0.327,0.69x0.69,no,0.28
+8906080600067,Chikki,OK,1,0.729,0.92x0.96,no,0.17
+8906080600258,Paper Boat,OK,1,0.929,1.00x0.99,yes,0.43
+8906080600586,Paper Boat Lychee Drink,OK,1,0.594,0.77x1.00,yes,0.47
+8906080600647,Santra,OK,1,0.638,0.93x0.85,yes,0.17
+8906080600982,Jus de mangue,OK,1,0.909,0.98x1.00,yes,0.13
+8906081810083,manchurian rings,OK,1,0.911,1.00x1.00,yes,0.19
+8906082650138,Athavale's Patal Poha Chivada (Indian Snack),OK,1,0.741,0.96x0.96,yes,0.19
+8906084410617,mom chinese fried rice,OK,1,0.786,0.99x0.94,yes,0.10
+8906088280025,wagga wagga,OK,1,0.714,0.94x0.98,yes,0.14
+8906088860258,Current hot ´n’ spicy chilli+ pepper noodles,OK,1,0.767,0.96x0.99,yes,0.15
+8906089380304,Soklet,OK,1,0.878,0.97x0.92,yes,0.16
+8906090370189,dairy fresh shah anjeer ice cream,OK,1,0.764,1.00x0.80,yes,0.44
+8906090570961,Veggie stix,OK,1,0.933,1.00x0.99,yes,0.43
+8906090571241,Multigrain Chips,REJECTED in review,,,,,
+8906090572842,Potato Stix,OK,1,0.939,1.00x1.00,yes,0.43
+8906090572859,Too Yumm! Rings - Tomato Twist,REJECTED in review,,,,,
+8906091311167,asparagus,OK,1,0.695,0.99x0.80,yes,0.15
+8906102540098,Assam tea,OK,1,0.687,0.98x0.82,yes,0.19
+8906103580178,Grizzly pro gold edition,OK,1,0.881,1.00x1.00,yes,0.43
+8906104470072,sattviko,OK,1,0.941,1.00x1.00,yes,0.16
+8906112660519,Rolled Oats,OK,1,0.808,0.97x1.00,yes,0.13
+8906112662087,Whole Instant Oats,OK,1,0.681,0.84x0.92,no,0.19
+8906112662414,Rolled Oats,OK,1,0.809,1.00x0.95,yes,0.32
+8906113261692,immunity booster capsule,OK,1,0.450,0.69x0.94,yes,0.14
+8906116950814,MuscleBlaze Protein Peanut Butter Creamy Dark Chocolate,OK,1,0.716,0.77x1.00,yes,0.11
+8906116953297,Muscleblaze bgreen Peanut butter,OK,1,0.925,1.00x1.00,yes,0.08
+8906117001775,classic basmati rice,OK,1,0.771,0.90x0.95,no,0.16
+8906117403623,Peanut Butter Creamy Unsweetened,OK,1,0.913,0.99x1.00,yes,0.47
+8907003505032,Pepper Thattai,OK,1,0.892,1.00x1.00,yes,0.43
+8907316003942,Garlic Paste,OK,1,0.875,1.00x1.00,yes,0.14
+8907316003966,Ginger garlic paste,OK,1,0.768,0.94x0.99,yes,0.11
+8907486301138,SIN EW Instantised Whey Protein Concentrate,OK,1,0.846,0.94x1.00,yes,0.26
+8907592000598,Organic Arhar Dal,OK,1,0.873,0.98x0.97,yes,0.50
+8908000097933,Crunchy Muesli,OK,1,0.849,0.93x1.00,yes,0.11
+8908000106048,ragi huri hittu,OK,1,0.815,0.93x1.00,yes,0.43
+8908000106055,Indiras ragi huri hittu,OK,1,0.710,0.99x0.84,yes,0.51
+8908000295186,Mukharochak chira bhaja,OK,1,0.735,1.00x0.88,yes,0.49
+8908000339361,Karak tea Instant Premix,OK,1,0.535,0.63x0.98,yes,0.88
+8908000339392,كرك,OK,1,0.209,0.34x0.85,no,1.02
+8908000440098,Sunflower oil,OK,1,0.794,1.00x0.88,yes,0.22
+8908000713628,Soya chunks,OK,1,0.755,0.84x0.95,no,0.17
+8908000861107,GOPAL,OK,1,0.868,0.93x1.00,yes,0.14
+8908000998827,Danone Sweet Lassi,OK,1,0.560,0.80x0.89,yes,0.22
+8908001017053,Sizzlin Jalapeno Nacho Crisps,OK,1,0.843,1.00x1.00,yes,0.12
+8908001017237,Nacho Crisps Sizzling Jalapeno,OK,1,0.921,1.00x0.97,yes,0.15
+8908001017558,Nacho chips sweet chilli,OK,1,0.473,0.97x0.63,yes,0.20
+8908001137102,DevBhumi Honey,OK,1,0.496,0.60x0.94,no,0.14
+8908001246873,Curls Crax,OK,1,0.881,1.00x0.91,yes,0.47
+8908001528474,FUNTEN BIG CHOMP,OK,1,0.354,0.91x0.61,no,0.16
+8908001658218,Quā,OK,1,0.582,0.76x0.96,no,0.45
+8908001700184,Namaste India,OK,1,0.861,1.00x0.99,yes,0.16
+8908001705752,Aamras Juice,OK,1,0.486,0.53x1.00,yes,0.19
+8908001753722,sagar,OK,1,0.760,0.96x0.98,no,0.16
+8908002026467,Jeera Special,OK,1,0.736,0.91x0.95,no,0.19
+8908002026535,Pani puri,OK,1,0.748,1.00x0.78,yes,0.15
+8908002192032,enduta mass,OK,1,0.845,1.00x0.95,yes,0.13
+8908002206364,Mineral water,OK,1,0.606,1.00x0.80,yes,0.26
+8908002288339,P Sooji,OK,1,0.448,0.95x0.63,yes,0.22
+8908002373370,Aajhree,OK,1,0.894,0.97x1.00,yes,0.12
+8908002515046,kalimark vibro paneer,OK,1,0.762,0.99x0.98,yes,0.14
+8908002777239,Health mix drink powder,OK,1,0.877,1.00x0.96,yes,0.21
+8908002846034,Goodrich,OK,1,0.860,0.97x1.00,yes,0.22
+8908002979442,Brown rice,OK,1,0.881,1.00x1.00,yes,1.12
+8908002984200,Soulfull Ragi Bites,OK,1,0.971,1.00x1.00,yes,0.43
+8908002984262,Soulfull Ragi Bites,OK,1,0.922,0.99x1.00,yes,0.15
+8908003032139,Kitchen treasures Turmeric Powder,OK,1,0.745,1.00x1.00,yes,0.13
+8908003115818,Osmania biscuits,OK,1,0.748,0.78x1.00,yes,0.66
+8908003115979,karachi's cashew biscuits,OK,1,0.881,1.00x0.95,yes,0.24
+8908003439044,Kuthu vilakku,OK,1,0.722,0.98x0.89,yes,0.18
+8908003744261,suji,OK,1,0.828,1.00x0.91,yes,0.49
+8908004280003,Egg Noodles,OK,1,0.470,1.00x0.71,yes,0.26
+8908004415054,Crunchy Nutty Peanut Butter,OK,1,0.918,0.97x1.00,yes,0.36
+8908004415177,MARCO CRUNCHY PEANUT BUTTER,OK,1,0.960,0.99x1.00,yes,0.43
+8908005126324,Boom,OK,1,0.450,0.76x0.97,yes,0.13
+8908005144366,Breakfast Protein Bar Apricot Fig,OK,1,0.885,0.98x1.00,yes,0.23
+8908005459163,Flaxseeds,OK,1,0.708,1.00x1.00,yes,0.19
+8908005583189,cheese balls,OK,1,0.760,0.96x0.95,yes,0.29
+8908005658078,osam misti dahi,OK,1,0.470,0.88x0.68,no,0.19
+8908006135516,Moraz Strawberry Crush,OK,1,0.404,0.56x0.94,yes,0.14
+8908006487028,elaichi rusk,OK,1,0.583,0.85x0.82,no,0.15
+8908006634095,Green Snack Super Stix,OK,1,0.666,0.88x0.98,yes,0.13
+8908007487096,Saudi Dates,OK,1,0.844,1.00x0.91,yes,0.21
+8908007811068,Moong Dal,OK,1,0.567,0.70x0.87,no,0.16
+8908008669712,Raw Whey Protein,OK,1,0.789,1.00x0.97,yes,0.18
+8908009186713,olena womans protein & superfoods,OK,1,0.768,0.94x1.00,yes,0.13
+8908009670014,OMG! Oh My Ganna Ginger Groove,OK,1,0.655,0.86x0.98,no,0.20
+8908009670021,OMG! Oh My Ganna Cumin Crush,OK,1,0.614,0.78x1.00,yes,0.11
+8908010196053,Gangotri Khakra Plain,OK,1,0.863,1.00x0.93,yes,0.17
+8908010213095,8908010213095,OK,1,0.520,0.92x0.91,yes,0.14
+8908010270005,Golden corn,OK,1,0.921,1.00x0.97,yes,0.44
+8908010864013,mini soya chunks(BARI),OK,1,0.751,0.96x0.98,yes,0.13
+8908010900049,Peanut Butter,OK,1,0.869,0.99x0.99,yes,0.22
+8908010900087,Pintola organic peanut butter,OK,1,0.659,0.89x0.93,yes,0.46
+8908011154007,Eggs,OK,1,0.622,0.91x0.74,no,0.12
+8908011491119,Walnuts,OK,1,0.770,1.00x0.89,yes,0.45
+8908012203216,Fittr,OK,1,0.830,0.88x1.00,yes,0.47
+8908012289128,Naturamore French Vanilla flavour,OK,1,0.634,0.76x0.93,no,0.13
+8908012605003,tomato ketchup,OK,1,0.662,0.79x1.00,yes,0.43
+8908012945055,100% Moong and Edmame spaghetti,REJECTED in review,,,,,
+8908013252046,mixed fruit granola,OK,1,0.824,1.00x0.93,yes,0.21
+8908013398010,VegPro Soya Chunks,OK,1,0.557,0.95x1.00,yes,0.26
+8908013746040,Organic Mojito,OK,1,0.460,0.70x1.00,yes,0.16
+8908014167004,Naagin indian hot sauce,OK,1,0.701,0.82x1.00,yes,0.43
+8908014426330,Laccha paratha,OK,1,0.681,0.86x0.91,no,0.57
+8908014531065,desiccated coconut powder,OK,1,0.928,0.99x1.00,yes,0.13
+8908015172014,Indiraa Foods Ulava Charu,OK,1,0.961,1.00x1.00,yes,0.20
+8908015543050,Black currant flavoured pea protein,OK,1,0.650,0.83x0.93,yes,0.49
+8908015737008,Banana Chips,OK,1,0.739,0.80x1.00,yes,0.14
+8909876543746,Special Mukhwas,OK,1,0.727,1.00x0.96,yes,0.30
+8924405911216,Kaju pask,OK,1,0.911,1.00x1.00,yes,0.22
+8936121110392,Mango juice drink,OK,1,0.447,0.63x0.78,no,0.21
+8938505705972,Filet de panga surgelé,OK,1,0.635,1.00x0.69,yes,0.53
+8939997630766,CORIANDER POWDER KitchenFeast,OK,1,0.799,0.96x0.94,no,0.14
+8939997630902,KitchenFeast GARAM MASALA,OK,1,0.578,0.69x0.92,no,0.22
+8939998813984,KitchenFeast MEAT MASALA,OK,1,0.648,0.79x0.90,no,0.23
+8964000685761,Nan Khatai,OK,1,0.829,0.96x0.99,yes,0.45
+8991001502773,Jakarta,OK,1,0.395,0.97x0.44,yes,0.18
+8991001780539,Twister,OK,1,0.935,0.99x1.00,yes,0.28
+8992760221028,17000725 Oreo Original (Vanilla),OK,1,0.419,0.74x0.80,yes,0.17
+8992775343883,Sugar cheese crackers,OK,1,0.864,0.98x1.00,yes,0.26
+90162602,Red Bull Energy Drink,OK,1,0.273,0.33x0.86,no,0.20
+90415470,Red bull energy drink 350ml,OK,1,0.457,0.63x0.83,yes,0.19
+9300633929169,Chunk Light Tuna,OK,1,0.557,1.00x0.60,yes,0.21
+9403110042242,Berry Cashew & Cacao Smooshed Wholefood Balls,OK,1,0.520,0.88x0.64,no,0.63
+9421007140468,Ghiotti Fusilli,OK,1,0.896,0.98x0.99,yes,0.13
+9421025405822,Butter cookies,OK,1,0.559,0.97x0.73,no,0.26
+94447750,double horse lime pickle,OK,1,0.415,0.97x0.48,yes,1.43
+9501101530003,Sugar cookie,OK,1,0.750,0.90x0.94,yes,2.74
+9555540021394,Checkers,OK,1,0.709,1.00x0.77,yes,0.17
+9556001280046,MAGGI VEGETABLES NOODLES,OK,1,0.575,0.89x0.73,no,0.13
+9556023331597,SUPER RING cheese rings 60G,OK,1,0.866,0.97x0.99,no,0.08
+9556296321554,Chocopie,OK,1,0.788,0.93x0.95,yes,0.18
+9556345008573,مياو مياو مقرمشات بالروبيان 60 جرام,OK,1,0.895,0.98x1.00,yes,0.08
+9556439880344,Munchini,OK,1,0.632,0.86x0.86,yes,0.55
+9556439887138,1700185 Munchy crackers butter flavour,OK,1,0.718,0.99x0.79,yes,0.23
+9556995120946,Butter Cookies,OK,1,0.931,1.00x0.97,yes,1.32
+9557062361217,Mister Potato The Macho Barbecue Flavour Potato Crisps,OK,1,0.753,0.95x1.00,no,0.06
+96188460,Rich tomato ketchup,OK,1,0.598,0.72x0.96,yes,0.53
+9901391982061,lays maxx macho chilli flavour,OK,1,0.728,0.94x0.94,yes,0.18
+9908463001088,Nutri Choice,REJECTED in review,,,,,

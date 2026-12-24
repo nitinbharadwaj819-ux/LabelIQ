@@ -160,7 +160,7 @@ function Alternatives({ product, cleanName, onOpenProduct }) {
           const ns = nutriGrade(alt.nutriscore_grade);
           return (
             <button key={alt.product_id} type="button" className="lq-alt-card" onClick={() => onOpenProduct(alt.product_id)}>
-              <ProductImage src={alt.image_url} alt="" size={200} className="lq-alt-photo"
+              <ProductImage photo={alt.photo_url} src={alt.image_url} alt="" size={200} className="lq-alt-photo"
                 fallback={<span className="lq-alt-photo lq-alt-photo-empty" aria-hidden="true" />} />
               <span className="lq-alt-text">
                 <span className="lq-alt-name">{cleanName(alt.product_name)}</span>
@@ -295,6 +295,7 @@ function ProductModal({
         {!loading && !error && product && (
           <>
             <ProductImage
+              photo={product.photo_url}
               src={product.image_url}
               alt={`Packet of ${cleanName(product.product_name)}`}
               className="lq-modal-photo"

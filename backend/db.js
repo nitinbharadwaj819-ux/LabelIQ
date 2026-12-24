@@ -75,7 +75,12 @@ function cleanAllergens(raw) {
 
 const COLUMNS = ['product_id', 'product_name', 'brand', 'category', 'quantity', 'ingredients_text',
     'additives', 'image_url', 'nutriscore_grade', 'nova_group', 'allergens', 'labels',
-    'sugars_100g', 'proteins_100g', 'saturated_fat_100g', 'energy_kcal_100g', 'ingredients_unreadable'];
+    'sugars_100g', 'proteins_100g', 'saturated_fat_100g', 'energy_kcal_100g', 'ingredients_unreadable', 'photo_url'];
+
+// Clean product photos (background removed) made by data-pipeline/packshots.py, served at /photos/.
+// Products without one use their Open Food Facts photo.
+const PHOTOS_DIR = path.join(DATA_DIR, 'photos');
+const cleanPhotos = new Set(fs.existsSync(PHOTOS_DIR) ? fs.readdirSync(PHOTOS_DIR).filter((f) => f.endsWith('.avif')) : []);
 
 const database = new DatabaseSync(':memory:');
 database.exec(`
@@ -95,6 +100,7 @@ for (const product of products) {
     // treat it as missing so the product is "Not graded" rather than a false grade A.
     product.ingredients_unreadable = product.ingredients_text && !looksLikeIngredients(product.ingredients_text) ? '1' : '';
     if (product.ingredients_unreadable) product.ingredients_text = '';
+    product.photo_url = cleanPhotos.has(`${product.product_id}.avif`) ? `/photos/${product.product_id}.avif` : '';
     addProduct.run(...COLUMNS.map((c) => product[c]));
     if (!product.ingredients_text) continue; // no ingredient list: shown as "not graded"
     for (const flag of auditIngredientText(gradingText(product)).flagged_additives) {
@@ -110,4 +116,4 @@ function query(sql, params = []) {
     return database.prepare(sql).all(...params);
 }
 
-module.exports = { query, gradingText, cleanAllergens };
+module.exports = { query, gradingText, cleanAllergens, PHOTOS_DIR };

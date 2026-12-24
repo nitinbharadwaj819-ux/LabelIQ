@@ -17,3 +17,7 @@ data-pipeline/*.csv
 .frontend-git-backup/
 .DS_Store
 *.log
+
+# full-size photo downloads for packshots.py, and its compiled tool
+data-pipeline/photo-originals/
+data-pipeline/packshot

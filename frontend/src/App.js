@@ -551,6 +551,7 @@ function App() {
                             {gradeMeta.grade ? `Additive grade ${gradeMeta.grade}` : 'Not graded'}
                           </span>
                           <ProductImage
+                            photo={product.photo_url}
                             src={product.image_url}
                             alt={cleanName(product.product_name)}
                             className="lq-card-photo"
@@ -688,6 +689,7 @@ function App() {
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
                           <ProductImage
+                            photo={item.photo_url}
                             src={item.image_url}
                             alt=""
                             className="lq-expose-thumb"
@@ -774,6 +776,9 @@ function App() {
         <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>{' '}
         contributors, available under the{' '}
         <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">Open Database License</a>.
+        Product photos by Open Food Facts contributors under{' '}
+        <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>,
+        with backgrounds removed by LabelIQ.
       </footer>
 
       <ProductModal
