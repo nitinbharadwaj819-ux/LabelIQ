@@ -5,7 +5,12 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
 const db = require('./db'); 
-const { auditIngredientText, getSafetyGrade, ADDITIVE_RULES, PALM_OIL } = require('./labelAuditor');
+const { auditIngredientText, getSafetyGrade, additiveScore, ADDITIVE_RULES, PALM_OIL, SUGAR_GROUP } = require('./labelAuditor');
+const { looksLikeIngredients } = require('./ingredientCheck');
+
+// The grade's score in SQL, matching additiveScore(): distinct flagged ingredients,
+// with all added sugars counted once.
+const SCORE_SQL = `COUNT(DISTINCT CASE WHEN pi.risk_category = '${SUGAR_GROUP}' THEN '${SUGAR_GROUP}' ELSE pi.exact_ingredient END)`;
 const { lookupBarcode, cachedLookup, isBarcode } = require('./liveLookup');
 
 const app = express();
@@ -73,13 +78,14 @@ app.get('/api/search', (req, res) => {
             `SELECT p.product_id, p.product_name, p.brand, p.category, p.image_url,
                     p.nutriscore_grade, p.nova_group,
                     p.ingredients_text != '' AS has_ingredients,
-                    COUNT(DISTINCT pi.exact_ingredient) AS risk_count
+                    COUNT(DISTINCT pi.exact_ingredient) AS flag_count,
+                    ${SCORE_SQL} AS risk_count
              FROM products p
              LEFT JOIN product_ingredients pi ON p.product_id = pi.product_id
              WHERE ${conditions.join(' AND ')}
              GROUP BY p.product_id
              ${having}
-             ORDER BY risk_count DESC, has_ingredients DESC, p.product_name ASC
+             ORDER BY risk_count DESC, flag_count DESC, has_ingredients DESC, p.product_name ASC
              LIMIT 20`,
             params
         );
@@ -101,6 +107,7 @@ function catalogProduct(productId) {
         'SELECT risk_category, exact_ingredient, note FROM product_ingredients WHERE product_id = ?',
         [productId]
     );
+    product.additive_score = additiveScore(product.hidden_ingredients);
     product.source = 'catalog';
     return product;
 }
@@ -134,32 +141,34 @@ app.get('/api/products/:id', liveLookupLimit, async (req, res) => {
 });
 
 // ==========================================
-// 2b. HEALTHIER ALTERNATIVES (same category, fewer flagged additives)
+// 2b. ALTERNATIVES WITH FEWER ADDITIVES (same category, lower additive score)
 // ==========================================
 app.get('/api/products/:id/alternatives', (req, res) => {
     const product = catalogProduct(req.params.id) || cachedLookup(req.params.id);
     if (!product || !product.category) return res.json([]);
 
     const graded = Boolean(product.ingredients_text);
-    const flags = new Set(product.hidden_ingredients.map((f) => f.exact_ingredient)).size;
-    if (graded && flags === 0) return res.json([]); // already grade A
-    const maxFlags = graded ? flags - 1 : 1;
+    const score = additiveScore(product.hidden_ingredients);
+    if (graded && score === 0) return res.json([]); // already grade A
+    const maxScore = graded ? score - 1 : 1;
 
     const rows = db.query(
         `SELECT p.product_id, p.product_name, p.brand, p.category, p.image_url,
                 p.nutriscore_grade, p.nova_group,
                 1 AS has_ingredients,
-                COUNT(DISTINCT pi.exact_ingredient) AS risk_count
+                COUNT(DISTINCT pi.exact_ingredient) AS flag_count,
+                ${SCORE_SQL} AS risk_count
          FROM products p
          LEFT JOIN product_ingredients pi ON p.product_id = pi.product_id
          WHERE p.category = ? AND p.ingredients_text != '' AND p.product_id != ?
          GROUP BY p.product_id
          HAVING risk_count <= ?
          ORDER BY risk_count ASC,
+                  flag_count ASC,
                   CASE WHEN p.nutriscore_grade = '' THEN 'z' ELSE p.nutriscore_grade END ASC,
                   p.product_name ASC
          LIMIT 4`,
-        [product.category, product.product_id, maxFlags]
+        [product.category, product.product_id, maxScore]
     );
     res.json(rows);
 });
@@ -228,6 +237,12 @@ app.post('/api/audit-label', (req, res) => {
 
     if (typeof ingredientsText !== 'string' || !ingredientsText.trim()) {
         return res.status(400).json({ error: 'Please paste an ingredient list or scan a label image first.' });
+    }
+
+    if (!looksLikeIngredients(ingredientsText)) {
+        return res.status(422).json({
+            error: 'This doesn’t look like an ingredient list, so it wasn’t graded. Try a sharper, closer photo of just the ingredients, or type them in.'
+        });
     }
 
     const report = auditIngredientText(ingredientsText);
@@ -303,8 +318,8 @@ function pageMeta(req) {
     const name = product.brand && !product.product_name.toLowerCase().includes(product.brand.toLowerCase())
         ? `${product.brand} ${product.product_name}` : product.product_name;
     if (product.ingredients_text) {
-        const { grade, label } = getSafetyGrade(flags.length);
-        meta.title = `${name}: Grade ${grade} | LabelIQ`;
+        const { grade, label } = getSafetyGrade(additiveScore(product.hidden_ingredients), flags.length);
+        meta.title = `${name}: Additive grade ${grade} | LabelIQ`;
         meta.description = flags.length
             ? `${label}: ${flags.slice(0, 4).join(', ')}${flags.length > 4 ? ` and ${flags.length - 4} more` : ''}. Check what’s inside on LabelIQ.`
             : 'No tracked additives found in its ingredient list. Check what’s inside on LabelIQ.';

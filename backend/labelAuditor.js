@@ -106,12 +106,22 @@ function expandCodeLists(text) {
   );
 }
 
-function getSafetyGrade(count) {
-  if (count === 0) return { grade: 'A', label: 'No tracked additives found' };
-  const label = `${count} additive${count === 1 ? '' : 's'} found`;
-  if (count === 1) return { grade: 'B', label };
-  if (count === 2) return { grade: 'C', label };
-  if (count <= 4) return { grade: 'D', label };
+// All added sugars together count once towards the grade: "sugar, glucose syrup, dextrose"
+// is one thing to know (it has added sugar), not three additives. Each is still listed.
+const SUGAR_GROUP = 'Hidden Sugar';
+function additiveScore(flags) {
+  return new Set(flags.map((f) => (f.risk_category === SUGAR_GROUP ? SUGAR_GROUP : f.exact_ingredient))).size;
+}
+
+// score: from additiveScore. flagCount: how many flagged ingredients to mention in the label.
+function getSafetyGrade(score, flagCount = score) {
+  const label = flagCount === 0
+    ? 'No tracked additives found'
+    : `${flagCount} flagged ingredient${flagCount === 1 ? '' : 's'}`;
+  if (score === 0) return { grade: 'A', label };
+  if (score === 1) return { grade: 'B', label };
+  if (score === 2) return { grade: 'C', label };
+  if (score <= 4) return { grade: 'D', label };
   return { grade: 'F', label };
 }
 
@@ -139,10 +149,12 @@ function auditIngredientText(rawText) {
     }
   }
 
-  const gradeInfo = getSafetyGrade(flagged.length);
+  const score = additiveScore(flagged);
+  const gradeInfo = getSafetyGrade(score, flagged.length);
   return {
     grade: gradeInfo.grade,
     label: gradeInfo.label,
+    additive_score: score,
     total_flagged: flagged.length,
     risk_categories_count: new Set(flagged.map((item) => item.risk_category)).size,
     flagged_additives: flagged,
@@ -150,4 +162,4 @@ function auditIngredientText(rawText) {
   };
 }
 
-module.exports = { auditIngredientText, getSafetyGrade, ADDITIVE_RULES, PALM_OIL };
+module.exports = { auditIngredientText, getSafetyGrade, additiveScore, ADDITIVE_RULES, PALM_OIL, SUGAR_GROUP };

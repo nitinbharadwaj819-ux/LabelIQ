@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
 const { auditIngredientText } = require('./labelAuditor');
+const { looksLikeIngredients } = require('./ingredientCheck');
 
 const DATA_DIR = path.join(__dirname, '..', 'data-pipeline');
 
@@ -73,7 +74,7 @@ function cleanAllergens(raw) {
 }
 
 const COLUMNS = ['product_id', 'product_name', 'brand', 'category', 'quantity', 'ingredients_text',
-    'additives', 'image_url', 'nutriscore_grade', 'nova_group', 'allergens'];
+    'additives', 'image_url', 'nutriscore_grade', 'nova_group', 'allergens', 'ingredients_unreadable'];
 
 const database = new DatabaseSync(':memory:');
 database.exec(`
@@ -89,6 +90,10 @@ const products = readCsv('products.csv');
 let flagCount = 0;
 for (const product of products) {
     product.allergens = cleanAllergens(product.allergens);
+    // Garbled OCR, licence numbers or a nutrition table entered as the ingredient list:
+    // treat it as missing so the product is "Not graded" rather than a false grade A.
+    product.ingredients_unreadable = product.ingredients_text && !looksLikeIngredients(product.ingredients_text) ? '1' : '';
+    if (product.ingredients_unreadable) product.ingredients_text = '';
     addProduct.run(...COLUMNS.map((c) => product[c]));
     if (!product.ingredients_text) continue; // no ingredient list: shown as "not graded"
     for (const flag of auditIngredientText(gradingText(product)).flagged_additives) {
@@ -97,7 +102,8 @@ for (const product of products) {
     }
 }
 database.exec('COMMIT');
-console.log(`Loaded ${products.length} products and graded them (${flagCount} additives flagged).`);
+const unreadable = products.filter((p) => p.ingredients_unreadable).length;
+console.log(`Loaded ${products.length} products and graded them (${flagCount} additives flagged, ${unreadable} unreadable ingredient lists skipped).`);
 
 function query(sql, params = []) {
     return database.prepare(sql).all(...params);

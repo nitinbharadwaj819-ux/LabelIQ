@@ -1791,3 +1791,19 @@ a.lq-btn-primary,
     padding-left: 14px;
   }
 }
+
+/* "Additive grade" under the big grade letter (product pop-up, label scanner) */
+.lq-grade-box-label {
+  font-size: 9px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  text-align: center;
+  margin-top: 3px;
+  letter-spacing: 0.2px;
+}
+
+/* Nutri-Score shown next to the additive grade in the product pop-up */
+.lq-modal-nutri {
+  margin-left: 6px;
+  vertical-align: middle;
+}

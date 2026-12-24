@@ -123,6 +123,9 @@ test('label audit', async () => {
   assert.strictEqual(ok.body.flagged_additives.length, 3);
   const bad = await post('/api/audit-label', { ingredientsText: 42 });
   assert.strictEqual(bad.status, 400);
+  const junk = await post('/api/audit-label', { ingredientsText: 'REDMI NOTE 8 PRO AI QUAD CAMERA. MRP Rs 10 incl. of all taxes' });
+  assert.strictEqual(junk.status, 422);
+  assert.match(junk.body.error, /doesn’t look like an ingredient list/);
 });
 
 test('report validation', async () => {
@@ -156,6 +159,30 @@ test('alternatives: none for grade A or unknown products', async () => {
   const gradeA = honey.find((p) => p.risk_count === 0);
   assert.deepStrictEqual((await get(`/api/products/${gradeA.product_id}/alternatives`)).body, []);
   assert.deepStrictEqual((await get('/api/products/0000000000000/alternatives')).body, []);
+});
+
+test('unreadable ingredient text is not graded', async () => {
+  // Garbled OCR (Nutella), a licence number (Milk Bikis), phone-camera text (Tata Salt)
+  for (const id of ['3017620425035', '8901063136434', '14018808']) {
+    const { body } = await get(`/api/products/${id}`);
+    assert.strictEqual(body.ingredients_text, '', id);
+    assert.strictEqual(body.ingredients_unreadable, '1', id);
+    assert.deepStrictEqual(body.hidden_ingredients, [], id);
+  }
+  // The readable Tata Salt list is still graded
+  const { body: salt } = await get('/api/products/8904043901015');
+  assert.ok(salt.ingredients_text);
+  assert.strictEqual(salt.ingredients_unreadable, '');
+});
+
+test('added sugars count once towards the grade', async () => {
+  const { body: results } = await get('/api/search?q=biscuit&graded=1');
+  for (const p of results) {
+    const { body } = await get(`/api/products/${p.product_id}`);
+    const sugars = body.hidden_ingredients.filter((f) => f.risk_category === 'Hidden Sugar').length;
+    assert.strictEqual(body.additive_score, body.hidden_ingredients.length - Math.max(0, sugars - 1));
+    assert.strictEqual(p.risk_count, body.additive_score);
+  }
 });
 
 test('barcodes not in the catalog are 404 when offline; non-numeric ids are 404', async () => {
@@ -208,7 +235,7 @@ test('product pages carry a link preview for that product', { skip: !fs.existsSy
   const res = await fetch(`${base}/product/${top.product_id}`);
   const html = await res.text();
   assert.strictEqual(res.status, 200);
-  assert.match(html, /<title>[^<]*Grade [A-F] \| LabelIQ<\/title>/);
+  assert.match(html, /<title>[^<]*Additive grade [A-F] \| LabelIQ<\/title>/);
   assert.match(html, /<meta property="og:image" content="https:\/\/images\.openfoodfacts\.org\//);
   assert.match(html, new RegExp(`<meta property="og:url" content="http://127\\.0\\.0\\.1:\\d+/product/${top.product_id}"`));
   // other pages still get absolute preview images

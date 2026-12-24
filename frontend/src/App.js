@@ -25,7 +25,7 @@ const QUICK_SHELVES = [
 
 const FILTERS = [
   { key: 'graded', label: 'Graded only' },
-  { key: 'cleanish', label: 'Grade A–B' },
+  { key: 'cleanish', label: 'Additive grade A–B' },
   { key: 'noPalm', label: 'No palm oil' },
   { key: 'notUltra', label: 'Not ultra-processed' }
 ];
@@ -535,7 +535,8 @@ function App() {
             ) : (
               <div className="lq-product-grid">
                 {results.map((product) => {
-                  const riskCount = Number(product.risk_count) || 0;
+                  const riskCount = Number(product.risk_count) || 0; // additive score: sugars count once
+                  const flagCount = Number(product.flag_count ?? product.risk_count) || 0;
                   const gradeMeta = getGradeMeta(riskCount, Number(product.has_ingredients) === 1);
 
                   return (
@@ -547,7 +548,7 @@ function App() {
                       <div>
                         <div className="lq-card-visual">
                           <span className={`lq-grade-ribbon ${gradeMeta.className}`}>
-                            {gradeMeta.grade ? `Grade ${gradeMeta.grade}` : 'No grade'}
+                            {gradeMeta.grade ? `Additive grade ${gradeMeta.grade}` : 'Not graded'}
                           </span>
                           <ProductImage
                             src={product.image_url}
@@ -578,7 +579,7 @@ function App() {
                       <div className="lq-card-footer">
                         <div className="lq-risk-metric">
                           <span className="lq-risk-count" style={{ color: gradeMeta.color }}>
-                            {!gradeMeta.grade ? 'Not graded' : riskCount > 0 ? `${riskCount} Flagged` : 'Clean (0)'}
+                            {!gradeMeta.grade ? 'Not graded' : flagCount > 0 ? `${flagCount} Flagged` : 'Clean (0)'}
                           </span>
                           <span className="lq-risk-sub">{gradeMeta.text}</span>
                         </div>

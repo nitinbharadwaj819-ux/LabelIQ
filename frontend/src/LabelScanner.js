@@ -83,8 +83,12 @@ function LabelScanner() {
       });
       setReport(res.data);
     } catch (err) {
-      console.error('Audit error:', err);
-      setError('Could not run the audit right now. Please try again.');
+      if (err.response?.status !== 422) console.error('Audit error:', err);
+      setReport(null);
+      // 422: the text doesn't look like an ingredient list (blurry photo, wrong part of the packet)
+      setError(err.response?.status === 422 && err.response.data?.error
+        ? err.response.data.error
+        : 'Could not run the audit right now. Please try again.');
     }
     setAuditLoading(false);
   };
@@ -266,7 +270,7 @@ function LabelScanner() {
             <p className="lq-panel-sub">Real-time additive & INS code verdict</p>
           </div>
           {report && (
-            <span className={`lq-tag grade-${report.grade}`}>Grade {report.grade}</span>
+            <span className={`lq-tag grade-${report.grade}`}>Additive grade {report.grade}</span>
           )}
         </div>
 
@@ -297,7 +301,7 @@ function LabelScanner() {
                 }}
               >
                 <span style={{ fontSize: '28px', lineHeight: 1 }}>{report.grade}</span>
-                <span style={{ fontSize: '10px', textTransform: 'uppercase', marginTop: '3px' }}>Grade</span>
+                <span className="lq-grade-box-label">Additive<br />grade</span>
               </div>
 
               <div>
@@ -305,7 +309,7 @@ function LabelScanner() {
                   {report.label}
                 </h3>
                 <div style={{ fontSize: '13px', color: '#555961', fontWeight: 500 }}>
-                  <strong>{report.total_flagged}</strong> flagged additives across{' '}
+                  <strong>{report.total_flagged}</strong> flagged ingredients across{' '}
                   <strong>{report.risk_categories_count}</strong> categories
                 </div>
               </div>

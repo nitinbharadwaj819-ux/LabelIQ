@@ -71,3 +71,17 @@ for (const [text, expected] of cases) {
     expected.forEach((e) => assert.ok(names.some((n) => n.startsWith(e)), `missing ${e}, got: ${names.join(' | ')}`));
   });
 }
+
+test('added sugars count once towards the grade', () => {
+  const report = auditIngredientText('Sugar, liquid glucose, invert sugar syrup, dextrose, maltodextrin, wheat flour');
+  assert.strictEqual(report.total_flagged, 5);
+  assert.strictEqual(report.additive_score, 1);
+  assert.strictEqual(report.grade, 'B');
+  assert.strictEqual(report.label, '5 flagged ingredients');
+});
+
+test('sugar plus other additives', () => {
+  const report = auditIngredientText('Sugar, glucose syrup, palm oil, INS 621, INS 102');
+  assert.strictEqual(report.additive_score, 4);
+  assert.strictEqual(report.grade, 'D');
+});

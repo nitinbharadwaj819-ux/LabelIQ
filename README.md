@@ -9,7 +9,7 @@
 
 ![Catalog](docs/screenshots/catalog.png)
 
-| Product details and healthier alternatives | Compare products |
+| Product details and alternatives with fewer additives | Compare products |
 | --- | --- |
 | ![Product pop-up with flagged additives and alternatives with fewer additives](docs/screenshots/product.png) | ![Two products compared side by side](docs/screenshots/compare.png) |
 
@@ -22,11 +22,11 @@
 ## Features
 
 - **Search and quick shelves:** chips, biscuits, namkeen, honey, chocolates and popular brands, with product photos.
-- **Additive grade (A–F)** for every product with an English ingredient list, with an explanation of each flagged ingredient.
+- **Additive grade (A–F)** for every product with a readable English ingredient list, with an explanation of each flagged ingredient and the Nutri-Score shown beside it.
 - **Nutri-Score, NOVA processing level and allergens** from Open Food Facts in each product pop-up.
-- **Filters:** graded only, grade A–B, no palm oil, not ultra-processed.
+- **Filters:** graded only, additive grade A–B, no palm oil, not ultra-processed.
 - **Barcode scanning:** scan with the phone camera, upload a photo of the barcode, or type the number. Barcodes that are not in the catalog are looked up live on Open Food Facts and graded on the spot.
-- **Healthier alternatives:** each product suggests up to 4 products in the same category with fewer flagged additives.
+- **Fewer additives:** each product suggests up to 4 products in the same category with a better additive grade.
 - **Compare** up to 3 products side by side; the one with the fewest additives is highlighted.
 - **Shareable links:** every product has its own address (`/product/<barcode>`) with a link preview showing its name, grade and photo, plus a Share button.
 - **Label scanner:** upload a photo of an ingredient list (read in the browser with Tesseract OCR, so the photo never leaves the device) or paste the text.
@@ -38,14 +38,14 @@
 
 `backend/labelAuditor.js` holds a list of 32 tracked ingredients in 7 groups (hidden sugars, refined oils and fats, preservatives, synthetic colours, flavour enhancers, artificial sweeteners, emulsifiers). Each has a regular expression that matches its common names and INS/E numbers.
 
-| Grade | Tracked additives found |
+| Additive grade | Tracked additives found |
 | --- | --- |
 | A | 0 |
 | B | 1 |
 | C | 2 |
 | D | 3–4 |
 | F | 5 or more |
-| Not graded | no English ingredient list |
+| Not graded | no readable English ingredient list |
 
 The parser handles how Indian labels are written:
 
@@ -54,6 +54,10 @@ The parser handles how Indian labels are written:
 - Quantities in brackets are not read as additive codes, e.g. `Milk (211 kcal per serve)` is not INS 211.
 - Common label spellings are matched, e.g. `vegetable fat (palm)`, `palm kernel oil`, `mono & di-glycerides` and `partially hydrogenated oils`, but not `non-hydrogenated` or vitamin `palmitate`.
 - Each ingredient counts once, even when it matches more than one pattern.
+
+All added sugars together count as one towards the grade, so a biscuit with sugar, liquid glucose and invert syrup counts 1 for sugar, not 3 (each is still listed). An A means no tracked additives, not "healthy": a product can still be high in sugar, salt or fat, so the Nutri-Score is shown next to the grade.
+
+Text that doesn't read like an ingredient list is not graded (`backend/ingredientCheck.js`). This catches garbled photo text, licence numbers, marketing copy and nutrition tables that were entered as the ingredient list, which would otherwise get a clean A because no additives were found in them.
 
 The same function grades the catalog (once, when the server starts) and anything typed or scanned in the label scanner, so the two always agree. The grade counts additives; it is not a safety rating, since every tracked additive is permitted by FSSAI and quantities are not considered.
 
@@ -126,7 +130,7 @@ Problem reports sent from the site are written to the server log as single `[REP
 | --- | --- | --- |
 | GET | `/api/search?q=chips` | Up to 20 matching products, most flagged first. Optional filters: `graded=1`, `cleanish=1` (grade A–B), `noPalm=1`, `notUltra=1` |
 | GET | `/api/products/:id` | One product with its flagged ingredients, Nutri-Score, NOVA group and allergens. Barcodes not in the catalog are looked up live on Open Food Facts (`source: "openfoodfacts"`) |
-| GET | `/api/products/:id/alternatives` | Up to 4 products in the same category with fewer flagged additives |
+| GET | `/api/products/:id/alternatives` | Up to 4 products in the same category with a lower additive score |
 | GET | `/api/analytics/brands` | Brands ranked by average flagged additives per product (3+ graded products) |
 | GET | `/api/analytics/top-flagged` | The 10 products with the most flagged additives |
 | GET | `/api/rules` | Every tracked ingredient with its group and explanation |
@@ -146,6 +150,7 @@ backend/
   db.js                Loads products.csv into in-memory SQLite and grades each product
   liveLookup.js        Live Open Food Facts lookup for barcodes not in the catalog
   labelAuditor.js      Grading rules and ingredient-list parser
+  ingredientCheck.js   Decides whether text reads like an ingredient list
   *.test.js            Rule and API tests
 frontend/
   public/sw.js         Service worker (offline copy of the app)

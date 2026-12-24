@@ -49,13 +49,14 @@ export function NovaBadge({ group }) {
   );
 }
 
-// Same thresholds as the backend (labelAuditor.js getSafetyGrade)
-export function additiveGrade(flagCount, hasIngredients) {
+// Same thresholds as the backend (labelAuditor.js getSafetyGrade). score counts all added
+// sugars once; flagCount (every flagged ingredient) is only used for the label.
+export function additiveGrade(score, hasIngredients, flagCount = score) {
   if (!hasIngredients) return { grade: '?', label: 'Not graded', className: 'grade-unknown' };
-  if (flagCount === 0) return { grade: 'A', label: 'No tracked additives found', className: 'grade-A' };
-  const label = `${flagCount} additive${flagCount === 1 ? '' : 's'} found`;
-  if (flagCount === 1) return { grade: 'B', label, className: 'grade-B' };
-  if (flagCount === 2) return { grade: 'C', label, className: 'grade-C' };
-  if (flagCount <= 4) return { grade: 'D', label, className: 'grade-D' };
+  if (score === 0) return { grade: 'A', label: 'No tracked additives found', className: 'grade-A' };
+  const label = `${flagCount} flagged ingredient${flagCount === 1 ? '' : 's'}`;
+  if (score === 1) return { grade: 'B', label, className: 'grade-B' };
+  if (score === 2) return { grade: 'C', label, className: 'grade-C' };
+  if (score <= 4) return { grade: 'D', label, className: 'grade-D' };
   return { grade: 'F', label, className: 'grade-F' };
 }

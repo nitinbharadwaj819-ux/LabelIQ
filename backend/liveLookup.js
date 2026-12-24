@@ -1,6 +1,7 @@
 // Looks up barcodes that are not in the catalog on the live Open Food Facts API and
 // grades them with the same rules as the catalog. Results are cached in memory.
-const { auditIngredientText } = require('./labelAuditor');
+const { auditIngredientText, additiveScore } = require('./labelAuditor');
+const { looksLikeIngredients } = require('./ingredientCheck');
 const { gradingText, cleanAllergens } = require('./db');
 
 const API = 'https://world.openfoodfacts.org/api/v2/product/';
@@ -37,7 +38,10 @@ function englishCategory(tags) {
 }
 
 function toProduct(code, raw) {
-    const ingredients = cleanText(raw.ingredients_text_en || (raw.lang === 'en' ? raw.ingredients_text : ''));
+    const text = cleanText(raw.ingredients_text_en || (raw.lang === 'en' ? raw.ingredients_text : ''));
+    // Unreadable text (garbled OCR, a nutrition table) is treated as no ingredient list
+    const unreadable = Boolean(text) && !looksLikeIngredients(text);
+    const ingredients = unreadable ? '' : text;
     const image = typeof raw.image_front_url === 'string' && raw.image_front_url.startsWith('https://images.openfoodfacts.org/')
         ? raw.image_front_url : '';
     const nutri = String(raw.nutriscore_grade || '').toLowerCase();
@@ -53,12 +57,14 @@ function toProduct(code, raw) {
         nutriscore_grade: 'abcde'.includes(nutri) && nutri.length === 1 ? nutri : '',
         nova_group: ['1', '2', '3', '4'].includes(String(raw.nova_group)) ? String(raw.nova_group) : '',
         allergens: cleanAllergens((raw.allergens_tags || []).filter((t) => t.startsWith('en:')).map((t) => t.slice(3)).join(',')),
+        ingredients_unreadable: unreadable ? '1' : '',
         source: 'openfoodfacts'
     };
     product.hidden_ingredients = product.ingredients_text
         ? auditIngredientText(gradingText(product)).flagged_additives.map(({ risk_category, exact_ingredient, note }) =>
             ({ risk_category, exact_ingredient, note }))
         : [];
+    product.additive_score = additiveScore(product.hidden_ingredients);
     return product;
 }
 

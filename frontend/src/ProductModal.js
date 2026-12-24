@@ -166,7 +166,7 @@ function Alternatives({ product, cleanName, onOpenProduct }) {
                 <span className="lq-alt-brand">{alt.brand}</span>
               </span>
               <span className="lq-alt-badges">
-                <span className={`lq-alt-grade ${g.className}`} aria-label={`Grade ${g.grade}`}>{g.grade}</span>
+                <span className={`lq-alt-grade ${g.className}`} aria-label={`Additive grade ${g.grade}`}>{g.grade}</span>
                 {ns && <span className={`lq-mini-badge ns-${ns}`}>Nutri-Score {ns.toUpperCase()}</span>}
               </span>
             </button>
@@ -260,7 +260,8 @@ function ProductModal({
 
   const ingredients = product?.hidden_ingredients || [];
   const rawIngredients = product?.ingredients_text || null;
-  const gradeInfo = additiveGrade(ingredients.length, Boolean(rawIngredients));
+  const gradeInfo = additiveGrade(product?.additive_score ?? ingredients.length, Boolean(rawIngredients), ingredients.length);
+  const nutri = nutriGrade(product?.nutriscore_grade);
 
   return (
     <div className="lq-modal-backdrop" onClick={onClose}>
@@ -312,7 +313,7 @@ function ProductModal({
                 }}
               >
                 <span style={{ fontSize: '26px', lineHeight: 1 }}>{gradeInfo.grade}</span>
-                <span style={{ fontSize: '10px', textTransform: 'uppercase', marginTop: '3px' }}>Grade</span>
+                <span className="lq-grade-box-label">Additive<br />grade</span>
               </div>
 
               <div>
@@ -334,6 +335,9 @@ function ProductModal({
                 >
                   {gradeInfo.label}
                 </span>
+                {nutri && (
+                  <span className={`lq-mini-badge ns-${nutri} lq-modal-nutri`}>Nutri-Score {nutri.toUpperCase()}</span>
+                )}
               </div>
             </div>
 
@@ -368,7 +372,9 @@ function ProductModal({
 
               {!rawIngredients ? (
                 <div style={{ padding: '16px', backgroundColor: '#f3f4f6', border: '1px solid #d1d5db', color: '#555961', borderRadius: '10px', fontSize: '14px', fontWeight: 600 }}>
-                  We don’t have an English ingredient list for this product, so we can’t grade it. Use Scan Label on the packet to check it.
+                  {product.ingredients_unreadable
+                    ? 'The ingredient text we have for this product can’t be read (it looks like garbled photo text or a nutrition table), so we can’t grade it. Use Scan Label on the packet to check it.'
+                    : 'We don’t have an English ingredient list for this product, so we can’t grade it. Use Scan Label on the packet to check it.'}
                 </div>
               ) : ingredients.length === 0 ? (
                 <div style={{ padding: '16px', backgroundColor: '#f7fff9', border: '1px solid #c5e8cc', color: '#0c831f', borderRadius: '10px', fontSize: '14px', fontWeight: 600 }}>

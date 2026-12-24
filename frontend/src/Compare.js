@@ -4,6 +4,8 @@ import ProductImage from './ProductImage';
 import { additiveGrade, NutriScoreStrip, NovaBadge } from './foodScores';
 
 const flagNames = (product) => [...new Set((product.hidden_ingredients || []).map((f) => f.exact_ingredient))];
+// The grade's score (all added sugars count once), as sent by the API
+const scoreOf = (product) => product.additive_score ?? flagNames(product).length;
 
 function Compare({ ids, onRemove, onOpen, onBack, cleanName }) {
   const [products, setProducts] = useState({}); // id -> product | 'error'
@@ -23,8 +25,8 @@ function Compare({ ids, onRemove, onOpen, onBack, cleanName }) {
 
   const loaded = ids.map((id) => products[id]).filter((p) => p && p !== 'error');
   const graded = loaded.filter((p) => p.ingredients_text);
-  const fewest = graded.length >= 2 ? Math.min(...graded.map((p) => flagNames(p).length)) : null;
-  const fewestCount = graded.filter((p) => flagNames(p).length === fewest).length;
+  const fewest = graded.length >= 2 ? Math.min(...graded.map(scoreOf)) : null;
+  const fewestCount = graded.filter((p) => scoreOf(p) === fewest).length;
   // Additives every compared product shares are less interesting than the differences
   const shared = loaded.length >= 2
     ? new Set(flagNames(loaded[0]).filter((name) => loaded.every((p) => flagNames(p).includes(name))))
@@ -55,8 +57,8 @@ function Compare({ ids, onRemove, onOpen, onBack, cleanName }) {
               );
             }
             const flags = flagNames(p);
-            const g = additiveGrade(flags.length, Boolean(p.ingredients_text));
-            const isBest = fewest !== null && p.ingredients_text && flags.length === fewest && fewestCount === 1;
+            const g = additiveGrade(scoreOf(p), Boolean(p.ingredients_text), flags.length);
+            const isBest = fewest !== null && p.ingredients_text && scoreOf(p) === fewest && fewestCount === 1;
             return (
               <article key={id} className={`lq-compare-col ${isBest ? 'is-best' : ''}`}>
                 {isBest && <span className="lq-compare-best">Fewest additives</span>}
@@ -69,13 +71,13 @@ function Compare({ ids, onRemove, onOpen, onBack, cleanName }) {
                 </button>
 
                 <div className="lq-compare-row">
-                  <span className={`lq-about-grade ${g.className}`}>{g.grade}</span>
+                  <span className={`lq-about-grade ${g.className}`} aria-label={`Additive grade ${g.grade}`}>{g.grade}</span>
                   <span>{g.label}</span>
                 </div>
 
                 <div className="lq-score-label">Flagged additives</div>
                 {!p.ingredients_text ? (
-                  <p className="lq-compare-muted">No ingredient list</p>
+                  <p className="lq-compare-muted">{p.ingredients_unreadable ? 'Ingredient list can’t be read' : 'No ingredient list'}</p>
                 ) : flags.length === 0 ? (
                   <p className="lq-compare-muted">None</p>
                 ) : (

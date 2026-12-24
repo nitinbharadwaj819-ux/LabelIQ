@@ -8,7 +8,7 @@ const GRADES = [
   { grade: 'C', rule: '2 tracked additives', className: 'grade-C' },
   { grade: 'D', rule: '3–4 tracked additives', className: 'grade-D' },
   { grade: 'F', rule: '5 or more tracked additives', className: 'grade-F' },
-  { grade: '?', rule: 'Not graded: no English ingredient list yet', className: 'grade-unknown' }
+  { grade: '?', rule: 'Not graded: no readable English ingredient list', className: 'grade-unknown' }
 ];
 
 function HowWeGrade({ onBack }) {
@@ -46,7 +46,7 @@ function HowWeGrade({ onBack }) {
       </p>
 
       <section>
-        <h2>The grade</h2>
+        <h2>The additive grade</h2>
         <ul className="lq-about-grades">
           {GRADES.map((g) => (
             <li key={g.grade}>
@@ -55,6 +55,14 @@ function HowWeGrade({ onBack }) {
             </li>
           ))}
         </ul>
+        <p>
+          All added sugars together count as <strong>one</strong>: a biscuit with sugar, liquid glucose and invert
+          syrup counts 1 for sugar, not 3. Each sugar is still listed in the product pop-up.
+        </p>
+        <p>
+          <strong>An A is not the same as healthy.</strong> A product can have no tracked additives and still be
+          high in sugar, salt or fat, which is why the Nutri-Score is shown next to the additive grade.
+        </p>
         <p>
           The grade counts additives; it is <strong>not</strong> a safety rating. Every additive on the list is
           permitted by FSSAI, and the grade does not consider how much of each is used. It also says nothing
@@ -68,6 +76,11 @@ function HowWeGrade({ onBack }) {
           <li>INS / E numbers are decoded, including lists like “Flavour enhancers (INS 627, 631)”.</li>
           <li>Claims such as “No added sugar” or “Free from MSG” are ignored, so they don’t count as the ingredient itself.</li>
           <li>Each ingredient is counted once, even if it appears several times.</li>
+          <li>Numbers that are amounts, like “(211 kcal)” or “sugar (102 g)”, are not read as INS codes.</li>
+          <li>
+            Text that doesn’t read like an ingredient list, such as a blurry photo, a licence number or a nutrition
+            table, is not graded, rather than wrongly getting an A.
+          </li>
           <li>Label photos are read in your browser. Only the text is sent to LabelIQ; the photo never leaves your device.</li>
         </ul>
       </section>
@@ -95,7 +108,7 @@ function HowWeGrade({ onBack }) {
       <section>
         <h2>Nutri-Score and NOVA</h2>
         <p>
-          Product pop-ups also show two scores calculated by Open Food Facts, when they are available:
+          Product cards and pop-ups also show scores calculated by Open Food Facts, when they are available:
         </p>
         <ul>
           <li>
