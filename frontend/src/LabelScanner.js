@@ -7,6 +7,9 @@ const SAMPLE_SNACK_LABEL =
   'Refined Wheat Flour (Maida), Edible Vegetable Oil (Palmolein), Sugar, Invert Sugar Syrup, Maltodextrin, Raising Agents (500(ii), 503(ii)), Emulsifiers (INS 471, 322), Flavour Enhancers (627, 631), Synthetic Food Colour (INS 110), Antioxidant (INS 319).';
 const SAMPLE_FRONT = 'Multigrain • No Added Sugar • Zero Trans Fat • Cholesterol Free';
 
+const OCR_MAX_SIDE = 2000;
+const OCR_STALL_MS = 45000; // no progress at all for this long: give up instead of spinning forever
+
 const preprocessImageToPng = (file) =>
   new Promise((resolve, reject) => {
     const img = new Image();
@@ -14,7 +17,12 @@ const preprocessImageToPng = (file) =>
 
     img.onload = () => {
       try {
-        const scale = img.width < 1200 ? Math.min(2.5, 1600 / img.width) : 1;
+        // Small crops are enlarged so letters are big enough to read; phone photos
+        // (often 4000+ px) are shrunk, or reading them can take minutes
+        const longest = Math.max(img.width, img.height);
+        const scale = longest > OCR_MAX_SIDE
+          ? OCR_MAX_SIDE / longest
+          : img.width < 1200 ? Math.min(2.5, 1600 / img.width, OCR_MAX_SIDE / longest) : 1;
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
@@ -61,24 +69,62 @@ const preprocessImageToPng = (file) =>
     img.src = objectUrl;
   });
 
-// Photo -> text with Tesseract, in the browser
+// Photo -> text with Tesseract, in the browser. One reader is kept for the page,
+// so a second photo (the front of the pack) doesn't load it again.
+let readerPromise = null;
+let reportProgress = () => {};
+
+function getReader() {
+  if (!readerPromise) {
+    readerPromise = createWorker('eng', 1, {
+      logger: (m) => reportProgress(m),
+      errorHandler: (err) => console.error('Tesseract worker error:', err)
+    });
+    readerPromise.catch(() => { readerPromise = null; });
+  }
+  return readerPromise;
+}
+
+function dropReader() {
+  const old = readerPromise;
+  readerPromise = null;
+  if (old) old.then((w) => w.terminate()).catch(() => {});
+}
+
+// onProgress({ stage: 'loading' | 'reading', percent })
 async function readImageText(file, onProgress) {
   const cleanPngDataUrl = await preprocessImageToPng(file);
-  const worker = await createWorker('eng', 1, {
-    logger: (m) => {
-      if (m.status === 'recognizing text') onProgress(Math.round(m.progress * 100));
-    },
-    errorHandler: (err) => {
-      console.error('Tesseract worker error:', err);
-    }
-  });
+  let stallTimer;
+  let fail;
+  const stalled = new Promise((_, reject) => { fail = reject; });
+  const resetStallTimer = () => {
+    clearTimeout(stallTimer);
+    stallTimer = setTimeout(() => fail(new Error(
+      'Reading the photo is taking too long. Check your connection and try again, or type the ingredients below.'
+    )), OCR_STALL_MS);
+  };
+  reportProgress = (m) => {
+    resetStallTimer();
+    if (m.status === 'recognizing text') onProgress({ stage: 'reading', percent: Math.round(m.progress * 100) });
+    else if (m.status === 'loading language traineddata') onProgress({ stage: 'loading', percent: Math.round(m.progress * 100) });
+  };
+  resetStallTimer();
+  onProgress({ stage: 'loading', percent: 0 });
   try {
-    const {
-      data: { text }
-    } = await worker.recognize(cleanPngDataUrl);
+    const worker = await Promise.race([getReader(), stalled]).catch((err) => {
+      throw err instanceof Error && err.message.startsWith('Reading the photo')
+        ? err
+        : new Error('Could not load the text reader. Check your connection and try again, or type the ingredients below.');
+    });
+    onProgress({ stage: 'reading', percent: 0 });
+    const { data: { text } } = await Promise.race([worker.recognize(cleanPngDataUrl), stalled]);
     return text.replace(/\s+/g, ' ').trim();
+  } catch (err) {
+    dropReader(); // a stuck or broken reader is started fresh next time
+    throw err;
   } finally {
-    await worker.terminate();
+    clearTimeout(stallTimer);
+    reportProgress = () => {};
   }
 }
 
@@ -88,7 +134,7 @@ function LabelScanner() {
   const [frontLoading, setFrontLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState(null);
   const [ocrLoading, setOcrLoading] = useState(false);
-  const [ocrProgress, setOcrProgress] = useState(0);
+  const [ocrProgress, setOcrProgress] = useState({ stage: 'loading', percent: 0 });
   const [auditLoading, setAuditLoading] = useState(false);
   const [report, setReport] = useState(null);
   const [error, setError] = useState(null);
@@ -127,7 +173,7 @@ function LabelScanner() {
     setReport(null);
     setImagePreview(URL.createObjectURL(file));
     setOcrLoading(true);
-    setOcrProgress(0);
+    setOcrProgress({ stage: 'loading', percent: 0 });
 
     try {
       const extracted = await readImageText(file, setOcrProgress);
@@ -215,7 +261,7 @@ function LabelScanner() {
               type="file"
               accept="image/*"
               onChange={handleImageUpload}
-              disabled={ocrLoading}
+              disabled={ocrLoading || frontLoading}
               className="lq-visually-hidden"
             />
           </label>
@@ -226,13 +272,15 @@ function LabelScanner() {
           {ocrLoading && (
             <div style={{ marginTop: '14px' }}>
               <div style={{ fontWeight: 700, color: '#4338ca', fontSize: '13px', marginBottom: '6px' }}>
-                Scanning label text... {ocrProgress}%
+                {ocrProgress.stage === 'loading'
+                  ? `Loading the text reader…${ocrProgress.percent ? ` ${ocrProgress.percent}%` : ''}`
+                  : `Reading label text… ${ocrProgress.percent}%`}
               </div>
               <div className="lq-progress-track" style={{ maxWidth: '280px', margin: '0 auto' }}>
                 <div
                   style={{
                     height: '100%',
-                    width: `${ocrProgress}%`,
+                    width: `${ocrProgress.stage === 'reading' ? ocrProgress.percent : 0}%`,
                     background: '#4338ca',
                     transition: 'width 0.15s ease'
                   }}
