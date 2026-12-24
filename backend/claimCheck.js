@@ -32,7 +32,8 @@ function topLevelPercent(text) {
 function splitIngredients(text) {
     const body = String(text || '')
         .replace(/^[\s\S]{0,300}?\bingredients?\s*[:\-–]\s*/i, '') // "Tastes best toasted. Ingredients - ..."
-        .replace(/\bcontains?\s*:[\s\S]*$/i, ''); // allergen statements are not ingredients
+        // Allergen statements are not ingredients: "Contains: milk", "Allergen advice: may contain wheat"
+        .replace(/\b(?:contains?\s*:|allergen\s+(?:advice|information|declaration|info)\b|may\s+contains?\b)[\s\S]*$/i, '');
     const items = [];
     let depth = 0;
     let current = '';

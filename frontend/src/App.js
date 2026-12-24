@@ -554,7 +554,7 @@ function App() {
                             src={product.image_url}
                             alt={cleanName(product.product_name)}
                             className="lq-card-photo"
-                            size={200}
+                            size={400}
                             fallback={<div className="lq-brand-monogram">{getBrandInitials(product.brand)}</div>}
                           />
                         </div>
@@ -691,7 +691,7 @@ function App() {
                             src={item.image_url}
                             alt=""
                             className="lq-expose-thumb"
-                            size={100}
+                            size={200}
                             fallback={<div className="lq-expose-thumb lq-expose-thumb-empty">{getBrandInitials(item.brand)}</div>}
                           />
                           <div style={{ flex: 1, minWidth: 0 }}>

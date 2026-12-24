@@ -17,6 +17,12 @@ test('ingredient list splits into top-level items with position and percentage',
   assert.strictEqual(items[1].text, 'Seasoning (Salt, Sugar 2%)');
 });
 
+test('allergen advice after the list is not an ingredient', () => {
+  const items = splitIngredients('ROLLED OAT FLAKES ALLERGEN ADVICE: MAY CONTAIN WHEAT, BARLEY.');
+  assert.deepStrictEqual(items.map((i) => i.text), ['ROLLED OAT FLAKES']);
+  assert.deepStrictEqual(splitIngredients('Peanuts, salt. May contain traces of milk').map((i) => i.text), ['Peanuts', 'salt']);
+});
+
 test('text before "Ingredients:" and "no added X" statements are not ingredients', () => {
   const items = splitIngredients('Tastes best toasted, eat within 5 days. Ingredients - Whole Wheat, Water, Salt. NO ADDED PRESERVATIVE');
   assert.strictEqual(items[0].text, 'Whole Wheat');
