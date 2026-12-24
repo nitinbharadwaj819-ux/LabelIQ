@@ -23,13 +23,14 @@
 
 - **Search and quick shelves:** chips, biscuits, namkeen, honey, chocolates and popular brands, with product photos.
 - **Additive grade (A–F)** for every product with a readable English ingredient list, with an explanation of each flagged ingredient and the Nutri-Score shown beside it.
+- **Claim vs. Reality:** front-of-pack promises ("No added sugar", "Multigrain", "Made with real fruit", "High protein", "Zero cholesterol", "No preservatives") checked against the ingredient list and nutrition table, each marked Misleading, Half-truth or Verified with the contradicting ingredients and their position.
 - **Nutri-Score, NOVA processing level and allergens** from Open Food Facts in each product pop-up.
 - **Filters:** graded only, additive grade A–B, no palm oil, not ultra-processed.
 - **Barcode scanning:** scan with the phone camera, upload a photo of the barcode, or type the number. Barcodes that are not in the catalog are looked up live on Open Food Facts and graded on the spot.
 - **Fewer additives:** each product suggests up to 4 products in the same category with a better additive grade.
 - **Compare** up to 3 products side by side; the one with the fewest additives is highlighted.
 - **Shareable links:** every product has its own address (`/product/<barcode>`) with a link preview showing its name, grade and photo, plus a Share button.
-- **Label scanner:** upload a photo of an ingredient list (read in the browser with Tesseract OCR, so the photo never leaves the device) or paste the text.
+- **Label scanner:** upload a photo of an ingredient list (read in the browser with Tesseract OCR, so the photo never leaves the device) or paste the text. Optionally type or photograph the front of the pack to fact-check its claims.
 - **Market insights:** brands with the most flagged additives per product, and the most flagged products.
 - **"How we grade" page** listing every rule, generated from the same rule list the grader uses.
 - **Installable app** with an offline copy of the interface, keyboard and screen-reader support, and a "Report a problem" form on each product.
@@ -59,13 +60,24 @@ All added sugars together count as one towards the grade, so a biscuit with suga
 
 Text that doesn't read like an ingredient list is not graded (`backend/ingredientCheck.js`). This catches garbled photo text, licence numbers, marketing copy and nutrition tables that were entered as the ingredient list, which would otherwise get a clean A because no additives were found in them.
 
+### Claim vs. Reality
+
+`backend/claimCheck.js` is a table of 18 claim rules. Claims are read only from the product name, its Open Food Facts labels (such as `no-added-sugar`) and front-of-pack text from the scanner; the evidence is read only from the ingredient list (split into top-level items with their position and percentage, with "no added X" statements removed) and per-100 g nutrition. For example:
+
+- "No added sugar" with maltodextrin, jaggery or invert syrup in the list is **Misleading**; sweetened with sucralose or maltitol instead, it is a **Half-truth**.
+- "Oats" or "Multigrain" with refined flour listed before the grain is a **Half-truth**; with no whole grain at all, **Misleading**.
+- "High protein" uses FSSAI's thresholds (20% of calories from protein; 10% for "source of protein"), and more sugar than protein is **Misleading**.
+- Fruit concentrate percentages are measured before water is added back, so they are judged only by whether sugar outweighs them.
+
+If the evidence doesn't settle a claim, no card is shown. Of the 1,578 catalog products, 118 get at least one card.
+
 The same function grades the catalog (once, when the server starts) and anything typed or scanned in the label scanner, so the two always agree. The grade counts additives; it is not a safety rating, since every tracked additive is permitted by FSSAI and quantities are not considered.
 
 ## Data
 
 Product data comes from [Open Food Facts](https://world.openfoodfacts.org), a free, volunteer-built food database, © Open Food Facts contributors, under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
 
-`data-pipeline/off_import.py` streams the Open Food Facts Parquet export (about 4 GB, not in Git), keeps products sold in India, cleans names, brands, categories and ingredient text, and writes `data-pipeline/products.csv` (1,578 products, about 450 KB). That CSV is the only data file the app needs.
+`data-pipeline/off_import.py` streams the Open Food Facts Parquet export (about 4 GB, not in Git), keeps products sold in India, cleans names, brands, categories and ingredient text, keeps front-of-pack labels and per-100 g sugar, protein, saturated fat and energy, and writes `data-pipeline/products.csv` (1,578 products, about 480 KB). That CSV is the only data file the app needs.
 
 Coverage: 870 products have an English ingredient list and are graded, 1,360 have a photo, 578 have a Nutri-Score and 775 have a NOVA group.
 
@@ -129,12 +141,12 @@ Problem reports sent from the site are written to the server log as single `[REP
 | Method | Path | Returns |
 | --- | --- | --- |
 | GET | `/api/search?q=chips` | Up to 20 matching products, most flagged first. Optional filters: `graded=1`, `cleanish=1` (grade A–B), `noPalm=1`, `notUltra=1` |
-| GET | `/api/products/:id` | One product with its flagged ingredients, Nutri-Score, NOVA group and allergens. Barcodes not in the catalog are looked up live on Open Food Facts (`source: "openfoodfacts"`) |
+| GET | `/api/products/:id` | One product with its flagged ingredients, Claim vs. Reality cards (`claims`), Nutri-Score, NOVA group and allergens. Barcodes not in the catalog are looked up live on Open Food Facts (`source: "openfoodfacts"`) |
 | GET | `/api/products/:id/alternatives` | Up to 4 products in the same category with a lower additive score |
 | GET | `/api/analytics/brands` | Brands ranked by average flagged additives per product (3+ graded products) |
 | GET | `/api/analytics/top-flagged` | The 10 products with the most flagged additives |
 | GET | `/api/rules` | Every tracked ingredient with its group and explanation |
-| POST | `/api/audit-label` | Grades `{ "ingredientsText": "..." }` |
+| POST | `/api/audit-label` | Grades `{ "ingredientsText": "...", "frontText": "..." }`; `frontText` (optional) is fact-checked into `claims` |
 | POST | `/api/report` | Logs a problem report: `{ "productId", "reason", "note" }` |
 | GET | `/api/health` | Health check |
 
@@ -151,11 +163,13 @@ backend/
   liveLookup.js        Live Open Food Facts lookup for barcodes not in the catalog
   labelAuditor.js      Grading rules and ingredient-list parser
   ingredientCheck.js   Decides whether text reads like an ingredient list
+  claimCheck.js        Claim vs. Reality: front-of-pack claims checked against the ingredients
   *.test.js            Rule and API tests
 frontend/
   public/sw.js         Service worker (offline copy of the app)
   src/App.js           Catalog, filters, insights, page layout
   src/ProductModal.js  Product pop-up and report form
+  src/ClaimCards.js    Claim vs. Reality cards
   src/LabelScanner.js  Photo OCR and paste-to-grade
   src/BarcodeScanner.js  Camera / photo / typed barcode lookup
   src/Compare.js       Side-by-side comparison
@@ -170,5 +184,6 @@ render.yaml            Render deployment
 ## Limitations
 
 - Only products with an English ingredient list on Open Food Facts can be graded. Open Food Facts entries can be incomplete or out of date.
+- Claims are only found when they appear in the product name, its Open Food Facts labels or scanned front-of-pack text, so many products have no claim card.
 - OCR accuracy depends on the photo. Crop closely around the ingredient list and use good light.
 - LabelIQ is for general information only and is not medical or dietary advice.

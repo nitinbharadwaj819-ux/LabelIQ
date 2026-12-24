@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { createWorker } from 'tesseract.js';
+import ClaimCards from './ClaimCards';
 
 const SAMPLE_SNACK_LABEL =
-  'Refined Wheat Flour (Maida), Edible Vegetable Oil (Palmolein), Sugar, Invert Sugar Syrup, Maltodextrin, Raising Agents (500(ii), 503(ii)), Emulsifiers (INS 471, 322), Flavour Enhancers (627, 631), Synthetic Food Colour (INS 110), Antioxidant (INS 319). Claim: Zero Trans Fat, Cholesterol Free.';
+  'Refined Wheat Flour (Maida), Edible Vegetable Oil (Palmolein), Sugar, Invert Sugar Syrup, Maltodextrin, Raising Agents (500(ii), 503(ii)), Emulsifiers (INS 471, 322), Flavour Enhancers (627, 631), Synthetic Food Colour (INS 110), Antioxidant (INS 319).';
+const SAMPLE_FRONT = 'Multigrain • No Added Sugar • Zero Trans Fat • Cholesterol Free';
 
 const preprocessImageToPng = (file) =>
   new Promise((resolve, reject) => {
@@ -59,8 +61,31 @@ const preprocessImageToPng = (file) =>
     img.src = objectUrl;
   });
 
+// Photo -> text with Tesseract, in the browser
+async function readImageText(file, onProgress) {
+  const cleanPngDataUrl = await preprocessImageToPng(file);
+  const worker = await createWorker('eng', 1, {
+    logger: (m) => {
+      if (m.status === 'recognizing text') onProgress(Math.round(m.progress * 100));
+    },
+    errorHandler: (err) => {
+      console.error('Tesseract worker error:', err);
+    }
+  });
+  try {
+    const {
+      data: { text }
+    } = await worker.recognize(cleanPngDataUrl);
+    return text.replace(/\s+/g, ' ').trim();
+  } finally {
+    await worker.terminate();
+  }
+}
+
 function LabelScanner() {
   const [ingredientsText, setIngredientsText] = useState('');
+  const [frontText, setFrontText] = useState('');
+  const [frontLoading, setFrontLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState(null);
   const [ocrLoading, setOcrLoading] = useState(false);
   const [ocrProgress, setOcrProgress] = useState(0);
@@ -68,7 +93,7 @@ function LabelScanner() {
   const [report, setReport] = useState(null);
   const [error, setError] = useState(null);
 
-  const runAudit = async (textToAudit) => {
+  const runAudit = async (textToAudit, frontToCheck) => {
     const cleaned = (textToAudit ?? ingredientsText).trim();
     if (!cleaned) {
       setError('Paste an ingredient list or upload a label photo first.');
@@ -79,7 +104,8 @@ function LabelScanner() {
     setError(null);
     try {
       const res = await axios.post('/api/audit-label', {
-        ingredientsText: cleaned
+        ingredientsText: cleaned,
+        frontText: (frontToCheck ?? frontText).trim()
       });
       setReport(res.data);
     } catch (err) {
@@ -103,26 +129,8 @@ function LabelScanner() {
     setOcrLoading(true);
     setOcrProgress(0);
 
-    let worker;
     try {
-      const cleanPngDataUrl = await preprocessImageToPng(file);
-
-      worker = await createWorker('eng', 1, {
-        logger: (m) => {
-          if (m.status === 'recognizing text') {
-            setOcrProgress(Math.round(m.progress * 100));
-          }
-        },
-        errorHandler: (err) => {
-          console.error('Tesseract worker error:', err);
-        }
-      });
-
-      const {
-        data: { text }
-      } = await worker.recognize(cleanPngDataUrl);
-
-      const extracted = text.replace(/\s+/g, ' ').trim();
+      const extracted = await readImageText(file, setOcrProgress);
       setIngredientsText(extracted);
 
       if (extracted) {
@@ -134,8 +142,27 @@ function LabelScanner() {
       console.error('OCR failed:', err);
       setError(err.message || 'Image OCR failed. You can still paste the ingredients manually below.');
     } finally {
-      if (worker) await worker.terminate();
       setOcrLoading(false);
+      e.target.value = '';
+    }
+  };
+
+  // Optional second photo: the front of the pack, to check its claims against the ingredients
+  const handleFrontUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setFrontLoading(true);
+    try {
+      const extracted = await readImageText(file, () => {});
+      setFrontText(extracted);
+      if (!extracted) setError('No readable text found on the front photo. You can type the claims instead.');
+      else if (ingredientsText.trim()) await runAudit(ingredientsText, extracted);
+    } catch (err) {
+      console.error('Front OCR failed:', err);
+      setError(err.message || 'Could not read the front photo. You can type the claims instead.');
+    } finally {
+      setFrontLoading(false);
       e.target.value = '';
     }
   };
@@ -167,8 +194,9 @@ function LabelScanner() {
             style={{ padding: '8px 12px', fontSize: '12px', whiteSpace: 'nowrap' }}
             onClick={() => {
               setIngredientsText(SAMPLE_SNACK_LABEL);
+              setFrontText(SAMPLE_FRONT);
               setImagePreview(null);
-              runAudit(SAMPLE_SNACK_LABEL);
+              runAudit(SAMPLE_SNACK_LABEL, SAMPLE_FRONT);
             }}
           >
             Try Sample Label
@@ -231,12 +259,38 @@ function LabelScanner() {
           placeholder="Or paste raw ingredients directly (e.g., Refined wheat flour, Palmolein oil, Maltodextrin, INS 627, INS 631, INS 319)..."
         />
 
+        <div className="lq-front-claims">
+          <label className="lq-front-label" htmlFor="lq-front-text">
+            Front of pack (optional): claims to fact-check
+          </label>
+          <div className="lq-front-claims-row">
+            <input
+              id="lq-front-text"
+              type="text"
+              maxLength={500}
+              value={frontText}
+              onChange={(e) => setFrontText(e.target.value)}
+              placeholder="e.g. No added sugar, Multigrain, High protein"
+            />
+            <label className="lq-btn-secondary lq-front-scan" style={{ padding: '8px 12px', fontSize: '12px', whiteSpace: 'nowrap' }}>
+              {frontLoading ? 'Reading…' : 'Scan front'}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFrontUpload}
+                disabled={frontLoading || ocrLoading}
+                className="lq-visually-hidden"
+              />
+            </label>
+          </div>
+        </div>
+
         <div style={{ display: 'flex', gap: '10px', marginTop: '14px' }}>
           <button
             type="button"
             className="lq-btn-primary"
             onClick={() => runAudit()}
-            disabled={auditLoading || ocrLoading}
+            disabled={auditLoading || ocrLoading || frontLoading}
             style={{ flex: 1 }}
           >
             {auditLoading ? 'Auditing Ingredients...' : 'Run Additive Audit'}
@@ -246,6 +300,7 @@ function LabelScanner() {
             className="lq-btn-secondary"
             onClick={() => {
               setIngredientsText('');
+              setFrontText('');
               setImagePreview(null);
               setReport(null);
               setError(null);
@@ -314,6 +369,8 @@ function LabelScanner() {
                 </div>
               </div>
             </div>
+
+            <ClaimCards claims={report.claims} headingId="lq-scan-claims-heading" />
 
             {report.ignored_negation_claims.length > 0 && (
               <div style={{ marginBottom: '16px', padding: '10px 14px', backgroundColor: '#fff9e6', border: '1px solid #fde68a', borderRadius: '10px', fontSize: '12px', color: '#92400e', lineHeight: 1.5 }}>

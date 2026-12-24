@@ -20,11 +20,12 @@ import pyarrow.parquet as pq
 COLUMNS = [
     'code', 'product_name', 'brands', 'categories_tags', 'ingredients_text',
     'additives_tags', 'countries_tags', 'images', 'nutriscore_grade',
-    'nova_group', 'allergens_tags', 'quantity',
+    'nova_group', 'allergens_tags', 'quantity', 'labels_tags', 'nutriments',
 ]
 OUTPUT_FIELDS = [
     'product_id', 'product_name', 'brand', 'category', 'quantity', 'ingredients_text',
     'additives', 'image_url', 'nutriscore_grade', 'nova_group', 'allergens',
+    'labels', 'sugars_100g', 'proteins_100g', 'saturated_fat_100g', 'energy_kcal_100g',
 ]
 
 
@@ -65,6 +66,25 @@ def front_image_url(code, images):
     return f"https://images.openfoodfacts.org/images/products/{folder}/{image['key']}.{image['rev']}.400.jpg"
 
 
+def nutrition(nutriments):
+    """Per-100 g values used to check front-of-pack claims such as "high protein"."""
+    per_100g = {n['name']: n['100g'] for n in (nutriments or []) if n.get('100g') is not None}
+    kcal = per_100g.get('energy-kcal')
+    if kcal is None:
+        kj = per_100g.get('energy-kj', per_100g.get('energy'))
+        kcal = kj / 4.184 if kj is not None else None
+
+    def amount(value, limit):
+        return f'{round(value, 1):g}' if value is not None and 0 <= value <= limit else ''
+
+    return {
+        'sugars_100g': amount(per_100g.get('sugars'), 100),
+        'proteins_100g': amount(per_100g.get('proteins'), 100),
+        'saturated_fat_100g': amount(per_100g.get('saturated-fat'), 100),
+        'energy_kcal_100g': amount(kcal, 900),
+    }
+
+
 def main():
     parquet = pq.ParquetFile('food.parquet')
     products = []
@@ -89,6 +109,9 @@ def main():
                 'nutriscore_grade': row['nutriscore_grade'] if row['nutriscore_grade'] in tuple('abcde') else '',
                 'nova_group': row['nova_group'] or '',
                 'allergens': ','.join(t[3:] for t in (row['allergens_tags'] or []) if t.startswith('en:')),
+                # Front-of-pack labels such as "no-added-sugar", checked against the ingredients
+                'labels': ','.join(t[3:] for t in (row['labels_tags'] or []) if t.startswith('en:')),
+                **nutrition(row['nutriments']),
             })
 
     # Show every brand variant under its most common spelling

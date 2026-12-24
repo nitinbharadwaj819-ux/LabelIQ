@@ -242,3 +242,46 @@ test('product pages carry a link preview for that product', { skip: !fs.existsSy
   const home = await (await fetch(`${base}/how-we-grade`)).text();
   assert.match(home, /<meta property="og:image" content="http:\/\/127\.0\.0\.1:\d+\/logo512\.png"/);
 });
+
+test('product detail carries Claim vs. Reality cards', async () => {
+  const juice = await get('/api/products/8901888006370'); // Real Orange: water, sugar, 6.45% concentrate
+  assert.strictEqual(juice.status, 200);
+  const fruit = juice.body.claims.find((c) => c.id === 'real_fruit');
+  assert.strictEqual(fruit.status, 'half-truth');
+  assert.ok(fruit.reality.length > 0 && fruit.verdict);
+
+  const diet = await get('/api/products/8901764061257'); // Diet Coke: aspartame + acesulfame K
+  assert.strictEqual(diet.body.claims[0].status, 'half-truth');
+
+  const plain = await get('/api/products/8901719117312'); // Parle-G makes no checked claim
+  assert.deepStrictEqual(plain.body.claims, []);
+});
+
+test('label audit checks optional front-of-pack claims', async () => {
+  const ingredientsText = 'Refined wheat flour (maida), palmolein oil, sugar, invert sugar syrup, salt';
+  const withFront = await post('/api/audit-label', { ingredientsText, frontText: 'Multigrain, Cholesterol Free' });
+  assert.strictEqual(withFront.status, 200);
+  assert.deepStrictEqual(withFront.body.claims.map((c) => [c.id, c.status]),
+    [['multigrain', 'misleading'], ['no_cholesterol', 'half-truth']]);
+
+  const without = await post('/api/audit-label', { ingredientsText });
+  assert.deepStrictEqual(without.body.claims, []);
+});
+
+test('Open Food Facts labels and nutrition feed the claim check', () => {
+  const product = fromApiResponse('8900000000017', {
+    status: 1,
+    product: {
+      product_name: 'Choco Protein Bar',
+      lang: 'en',
+      ingredients_text: 'Soy crisps, sugar, glucose syrup, cocoa',
+      labels_tags: ['en:no-preservatives', 'fr:sans-gluten'],
+      nutriments: { sugars_100g: 30, proteins_100g: 15.04, 'energy-kcal_100g': 410, 'saturated-fat_100g': 'n/a' }
+    }
+  });
+  assert.strictEqual(product.labels, 'no-preservatives');
+  assert.strictEqual(product.proteins_100g, '15');
+  assert.strictEqual(product.saturated_fat_100g, '');
+  assert.deepStrictEqual(product.claims.map((c) => [c.id, c.status]),
+    [['protein', 'misleading'], ['no_preservatives', 'verified']]);
+});

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import ProductImage from './ProductImage';
+import ClaimCards from './ClaimCards';
 import { NutriScoreStrip, NovaBadge, additiveGrade, nutriGrade } from './foodScores';
 
 const REPORT_REASONS = [
@@ -366,6 +367,8 @@ function ProductModal({
             )}
 
             <div style={{ borderTop: '1px solid #e8eaed', paddingTop: '18px' }}>
+              <ClaimCards claims={product.claims} />
+
               <h3 style={{ margin: '0 0 12px 0', fontSize: '14px', fontWeight: 800, color: '#1c1c1c', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
                 Flagged Additives
               </h3>

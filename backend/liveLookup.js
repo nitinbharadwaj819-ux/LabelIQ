@@ -2,13 +2,14 @@
 // grades them with the same rules as the catalog. Results are cached in memory.
 const { auditIngredientText, additiveScore } = require('./labelAuditor');
 const { looksLikeIngredients } = require('./ingredientCheck');
+const { checkClaims } = require('./claimCheck');
 const { gradingText, cleanAllergens } = require('./db');
 
 const API = 'https://world.openfoodfacts.org/api/v2/product/';
 const FIELDS = [
     'code', 'product_name', 'product_name_en', 'brands', 'categories_tags', 'quantity', 'lang',
     'ingredients_text', 'ingredients_text_en', 'additives_tags', 'image_front_url',
-    'nutriscore_grade', 'nova_group', 'allergens_tags'
+    'nutriscore_grade', 'nova_group', 'allergens_tags', 'labels_tags', 'nutriments'
 ].join(',');
 // Open Food Facts asks API clients to identify themselves
 const USER_AGENT = 'LabelIQ/1.0 (+https://labeliq-lucs.onrender.com)';
@@ -37,6 +38,13 @@ function englishCategory(tags) {
     return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+// Per-100 g values used to check claims like "high protein" ('' when missing or implausible)
+function per100g(nutriments, key, limit) {
+    const value = Number(nutriments?.[`${key}_100g`]);
+    return nutriments?.[`${key}_100g`] != null && Number.isFinite(value) && value >= 0 && value <= limit
+        ? String(Math.round(value * 10) / 10) : '';
+}
+
 function toProduct(code, raw) {
     const text = cleanText(raw.ingredients_text_en || (raw.lang === 'en' ? raw.ingredients_text : ''));
     // Unreadable text (garbled OCR, a nutrition table) is treated as no ingredient list
@@ -57,6 +65,11 @@ function toProduct(code, raw) {
         nutriscore_grade: 'abcde'.includes(nutri) && nutri.length === 1 ? nutri : '',
         nova_group: ['1', '2', '3', '4'].includes(String(raw.nova_group)) ? String(raw.nova_group) : '',
         allergens: cleanAllergens((raw.allergens_tags || []).filter((t) => t.startsWith('en:')).map((t) => t.slice(3)).join(',')),
+        labels: (raw.labels_tags || []).filter((t) => typeof t === 'string' && t.startsWith('en:')).map((t) => t.slice(3)).join(',').slice(0, 1000),
+        sugars_100g: per100g(raw.nutriments, 'sugars', 100),
+        proteins_100g: per100g(raw.nutriments, 'proteins', 100),
+        saturated_fat_100g: per100g(raw.nutriments, 'saturated-fat', 100),
+        energy_kcal_100g: per100g(raw.nutriments, 'energy-kcal', 900),
         ingredients_unreadable: unreadable ? '1' : '',
         source: 'openfoodfacts'
     };
@@ -65,6 +78,7 @@ function toProduct(code, raw) {
             ({ risk_category, exact_ingredient, note }))
         : [];
     product.additive_score = additiveScore(product.hidden_ingredients);
+    product.claims = checkClaims(product, product.hidden_ingredients);
     return product;
 }
 

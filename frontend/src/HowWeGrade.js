@@ -106,6 +106,28 @@ function HowWeGrade({ onBack }) {
       </section>
 
       <section>
+        <h2>Claim vs. Reality</h2>
+        <p>
+          When a product name, its pack labels or the front-of-pack text you scan makes a promise such as
+          “No added sugar”, “Multigrain”, “Made with real fruit”, “High protein”, “Baked, not fried”,
+          “Zero cholesterol”, “No preservatives” or “No palm oil”, LabelIQ checks it against the ingredient
+          list and the nutrition table, and shows the evidence next to the claim:
+        </p>
+        <ul>
+          <li><strong>Misleading:</strong> the list contradicts the claim, for example maltodextrin or jaggery in a “no added sugar” product, or no whole grain at all in a “multigrain” one.</li>
+          <li><strong>Half-truth:</strong> the claim is technically true but leaves something out, for example oats at ingredient #4 behind refined flour, a sugar-free product sweetened with sucralose, or under 20% of calories from protein in a “high protein” one.</li>
+          <li><strong>Verified:</strong> nothing in the list contradicts it.</li>
+        </ul>
+        <p>
+          Ingredients are listed by weight, heaviest first, so position is used when no percentage is given.
+          Protein is judged by FSSAI’s rule: a “source of protein” gets at least 10% of its calories from protein,
+          and “high protein” at least 20%. Claims are read only from the name, labels and front of the pack.
+          Statements like “no added preservatives” printed inside the ingredient list are never read as
+          ingredients. When the evidence doesn’t settle a claim either way, no card is shown.
+        </p>
+      </section>
+
+      <section>
         <h2>Nutri-Score and NOVA</h2>
         <p>
           Product cards and pop-ups also show scores calculated by Open Food Facts, when they are available:

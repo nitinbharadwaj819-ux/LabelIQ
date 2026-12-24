@@ -74,7 +74,8 @@ function cleanAllergens(raw) {
 }
 
 const COLUMNS = ['product_id', 'product_name', 'brand', 'category', 'quantity', 'ingredients_text',
-    'additives', 'image_url', 'nutriscore_grade', 'nova_group', 'allergens', 'ingredients_unreadable'];
+    'additives', 'image_url', 'nutriscore_grade', 'nova_group', 'allergens', 'labels',
+    'sugars_100g', 'proteins_100g', 'saturated_fat_100g', 'energy_kcal_100g', 'ingredients_unreadable'];
 
 const database = new DatabaseSync(':memory:');
 database.exec(`

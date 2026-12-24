@@ -7,6 +7,7 @@ require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
 const db = require('./db'); 
 const { auditIngredientText, getSafetyGrade, additiveScore, ADDITIVE_RULES, PALM_OIL, SUGAR_GROUP } = require('./labelAuditor');
 const { looksLikeIngredients } = require('./ingredientCheck');
+const { checkClaims } = require('./claimCheck');
 
 // The grade's score in SQL, matching additiveScore(): distinct flagged ingredients,
 // with all added sugars counted once.
@@ -108,6 +109,7 @@ function catalogProduct(productId) {
         [productId]
     );
     product.additive_score = additiveScore(product.hidden_ingredients);
+    product.claims = checkClaims(product, product.hidden_ingredients);
     product.source = 'catalog';
     return product;
 }
@@ -246,6 +248,11 @@ app.post('/api/audit-label', (req, res) => {
     }
 
     const report = auditIngredientText(ingredientsText);
+    // Optional front-of-pack text ("No added sugar, Multigrain") to check against this list
+    const frontText = typeof req.body?.frontText === 'string' ? req.body.frontText.slice(0, 2000) : '';
+    report.claims = frontText.trim()
+        ? checkClaims({ ingredients_text: ingredientsText }, report.flagged_additives, frontText)
+        : [];
     res.json(report);
 });
 
