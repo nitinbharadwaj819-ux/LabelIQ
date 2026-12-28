@@ -1153,6 +1153,51 @@ body {
   margin: 0 0 0 4px;
 }
 
+.lq-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.lq-sort select {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: var(--bg-card);
+  font: inherit;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.lq-load-more {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.lq-load-more p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.lq-load-more .lq-report-error {
+  color: #dc2626;
+}
+
+.lq-load-more .lq-btn-secondary {
+  min-width: 160px;
+}
+
+.lq-load-more .lq-btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 /* ===== NUTRI-SCORE / NOVA ===== */
 /* Official Nutri-Score colours */
 .ns-a { --ns: #038141; --ns-text: #ffffff; }

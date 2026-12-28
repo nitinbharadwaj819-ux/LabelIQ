@@ -21,7 +21,8 @@
 
 ## Features
 
-- **Search and quick shelves:** chips, biscuits, namkeen, honey, chocolates and popular brands, with clean product photos (background removed, on white).
+- **Search by name, brand or category**, whatever the spelling (`nestle`, `lays`, `parle biscuits`), sorted by most flagged, fewest additives, Nutri-Score or name.
+- **Quick shelves:** chips, biscuits, namkeen, honey, chocolates and popular brands, with clean product photos (background removed, on white).
 - **Additive grade (A–F)** for every product with a readable English ingredient list, with an explanation of each flagged ingredient and the Nutri-Score shown beside it.
 - **Claim vs. Reality:** front-of-pack promises ("No added sugar", "Multigrain", "Made with real fruit", "High protein", "Zero cholesterol", "No preservatives") checked against the ingredient list and nutrition table, each marked Misleading, Half-truth or Verified with the contradicting ingredients and their position.
 - **Nutri-Score, NOVA processing level and allergens** from Open Food Facts in each product pop-up.
@@ -121,7 +122,7 @@ npm start --prefix frontend  # site on http://localhost:3000, /api is proxied to
 npm test
 ```
 
-Runs the grading rule tests (`backend/labelAuditor.test.js`) and the API tests (`backend/api.test.js`) with Node's built-in test runner. The tests never call Open Food Facts, so they run offline. GitHub Actions runs the build and all tests on every push to `main` and on every pull request.
+Runs the grading rule tests (`backend/labelAuditor.test.js`) and the API and search tests (`backend/api.test.js`, `backend/search.test.js`) with Node's built-in test runner. The tests never call Open Food Facts, so they run offline. GitHub Actions runs the build and all tests on every push to `main` and on every pull request.
 
 ## Refresh the product data
 
@@ -146,7 +147,7 @@ Problem reports sent from the site are written to the server log as single `[REP
 
 | Method | Path | Returns |
 | --- | --- | --- |
-| GET | `/api/search?q=chips` | Up to 20 matching products, most flagged first. Optional filters: `graded=1`, `cleanish=1` (grade A–B), `noPalm=1`, `notUltra=1` |
+| GET | `/api/search?q=chips` | 20 products matching the name, brand or category. Optional: `sort` (`flagged` by default, `fewest`, `nutri`, `name`), `offset=20` for the next page, and the filters `graded=1`, `cleanish=1` (grade A–B), `noPalm=1`, `notUltra=1`. The `X-Total-Count` header holds the number of matches |
 | GET | `/api/products/:id` | One product with its flagged ingredients, Claim vs. Reality cards (`claims`), Nutri-Score, NOVA group and allergens. Barcodes not in the catalog are looked up live on Open Food Facts (`source: "openfoodfacts"`) |
 | GET | `/api/products/:id/alternatives` | Up to 4 products in the same category with a lower additive score |
 | GET | `/api/analytics/brands` | Brands ranked by average flagged additives per product (3+ graded products) |

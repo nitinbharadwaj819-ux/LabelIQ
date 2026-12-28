@@ -73,6 +73,13 @@ function cleanAllergens(raw) {
     return [...new Set(names)].join(', ');
 }
 
+// Text as the search compares it: lower case, no accents or apostrophes, other punctuation as
+// spaces, so "nestle" finds "Nestlé" and "lays" finds "Lay's". "%" is kept ("100% juice").
+function searchable(text) {
+    return String(text || '').normalize('NFKD').replace(/[\u0300-\u036f'’‘`]/g, '').toLowerCase()
+        .replace(/[^\p{L}\p{M}\p{N}%]+/gu, ' ').trim();
+}
+
 const COLUMNS = ['product_id', 'product_name', 'brand', 'category', 'quantity', 'ingredients_text',
     'additives', 'image_url', 'nutriscore_grade', 'nova_group', 'allergens', 'labels',
     'sugars_100g', 'proteins_100g', 'saturated_fat_100g', 'energy_kcal_100g', 'ingredients_unreadable', 'photo_url'];
@@ -86,10 +93,12 @@ const database = new DatabaseSync(':memory:');
 database.exec(`
     CREATE TABLE products (${COLUMNS.map((c) => (c === 'product_id' ? `${c} TEXT PRIMARY KEY` : `${c} TEXT`)).join(', ')});
     CREATE TABLE product_ingredients (product_id TEXT, risk_category TEXT, exact_ingredient TEXT, note TEXT);
+    CREATE TABLE product_search (product_id TEXT PRIMARY KEY, words TEXT);
     CREATE INDEX idx_pi_product ON product_ingredients (product_id);
     BEGIN;
 `);
 const addProduct = database.prepare(`INSERT INTO products VALUES (${COLUMNS.map(() => '?').join(', ')})`);
+const addSearch = database.prepare('INSERT INTO product_search VALUES (?, ?)');
 const addFlag = database.prepare('INSERT INTO product_ingredients VALUES (?, ?, ?, ?)');
 
 const products = readCsv('products.csv');
@@ -102,6 +111,8 @@ for (const product of products) {
     if (product.ingredients_unreadable) product.ingredients_text = '';
     product.photo_url = cleanPhotos.has(`${product.product_id}.avif`) ? `/photos/${product.product_id}.avif` : '';
     addProduct.run(...COLUMNS.map((c) => product[c]));
+    // Spaces at both ends let the search ask for a whole word
+    addSearch.run(product.product_id, ` ${searchable(`${product.product_name} ${product.brand} ${product.category}`)} `);
     if (!product.ingredients_text) continue; // no ingredient list: shown as "not graded"
     for (const flag of auditIngredientText(gradingText(product)).flagged_additives) {
         addFlag.run(product.product_id, flag.risk_category, flag.exact_ingredient, flag.note);
@@ -116,4 +127,4 @@ function query(sql, params = []) {
     return database.prepare(sql).all(...params);
 }
 
-module.exports = { query, gradingText, cleanAllergens, PHOTOS_DIR };
+module.exports = { query, searchable, gradingText, cleanAllergens, PHOTOS_DIR };

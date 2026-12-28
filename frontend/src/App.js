@@ -15,7 +15,7 @@ const API_BASE = '';
 const QUICK_SHELVES = [
   { label: 'Chips & Crisps', query: 'chips', icon: '🥔' },
   { label: 'Biscuits', query: 'biscuits', icon: '🍪' },
-  { label: 'Namkeen & Bhujia', query: 'bhujia', icon: '🌶️' },
+  { label: 'Namkeen & Bhujia', query: 'namkeen', icon: '🌶️' },
   { label: 'Honey & Spreads', query: 'honey', icon: '🍯' },
   { label: 'Chocolates', query: 'chocolate', icon: '🍫' },
   { label: 'Britannia', query: 'britannia', icon: '🏷️' },
@@ -28,6 +28,12 @@ const FILTERS = [
   { key: 'cleanish', label: 'Additive grade A–B' },
   { key: 'noPalm', label: 'No palm oil' },
   { key: 'notUltra', label: 'Not ultra-processed' }
+];
+const SORTS = [
+  { key: 'flagged', label: 'Most flagged first' },
+  { key: 'fewest', label: 'Fewest additives first' },
+  { key: 'nutri', label: 'Best Nutri-Score first' },
+  { key: 'name', label: 'Name (A–Z)' }
 ];
 const NO_FILTERS = { graded: false, cleanish: false, noPalm: false, notUltra: false };
 
@@ -97,6 +103,22 @@ function loadCompareIds() {
   }
 }
 
+// One page of matches, starting at `offset`
+const fetchResults = async (term, activeFilters, activeSort, offset, signal) => {
+  const res = await axios.get(`${API_BASE}/api/search`, {
+    params: {
+      q: term,
+      sort: activeSort,
+      ...(offset ? { offset } : {}),
+      ...Object.fromEntries(Object.entries(activeFilters).filter(([, v]) => v).map(([k]) => [k, '1']))
+    },
+    timeout: REQUEST_TIMEOUT_MS,
+    signal
+  });
+  const items = Array.isArray(res.data) ? res.data : [];
+  return { items, total: Number(res.headers['x-total-count']) || offset + items.length };
+};
+
 function App() {
   const [initialRoute] = useState(parseLocation);
   const [activeTab, setActiveTab] = useState(initialRoute.tab);
@@ -114,6 +136,9 @@ function App() {
   const [query, setQuery] = useState('');
   const [activeSearchLabel, setActiveSearchLabel] = useState('chips');
   const [results, setResults] = useState([]);
+  const [total, setTotal] = useState(0); // all matches, of which `results` are loaded so far
+  const [sort, setSort] = useState('flagged');
+  const [moreStatus, setMoreStatus] = useState('idle'); // 'idle' | 'loading' | 'error'
   const [loading, setLoading] = useState(false);
   const [searchError, setSearchError] = useState(null);
   const [filters, setFilters] = useState(NO_FILTERS);
@@ -178,31 +203,27 @@ function App() {
   };
   const removeCompare = (id) => setCompareIds((ids) => ids.filter((x) => x !== String(id)));
 
-  const runSearch = async (searchTerm, signal, activeFilters) => {
+  const runSearch = async (searchTerm, signal, activeFilters, activeSort) => {
     const trimmed = String(searchTerm || '').trim();
     if (!trimmed) return;
     const seq = ++searchSeq.current;
 
     setLoading(true);
     setSearchError(null);
+    setMoreStatus('idle');
     setActiveSearchLabel(trimmed);
 
     try {
-      const res = await axios.get(`${API_BASE}/api/search`, {
-        params: {
-          q: trimmed,
-          ...Object.fromEntries(Object.entries(activeFilters || NO_FILTERS).filter(([, v]) => v).map(([k]) => [k, '1']))
-        },
-        timeout: REQUEST_TIMEOUT_MS,
-        signal
-      });
+      const page = await fetchResults(trimmed, activeFilters, activeSort, 0, signal);
       if (seq !== searchSeq.current) return;
-      setResults(Array.isArray(res.data) ? res.data : []);
+      setResults(page.items);
+      setTotal(page.total);
     } catch (error) {
       if (axios.isCancel(error) || error.code === 'ERR_CANCELED') return;
       if (seq !== searchSeq.current) return;
       console.error('Error fetching search results:', error);
       setResults([]);
+      setTotal(0);
       setSearchError('Could not load products right now. Please try again.');
     } finally {
       if (!signal?.aborted && seq === searchSeq.current) {
@@ -211,10 +232,26 @@ function App() {
     }
   };
 
+  const loadMore = async () => {
+    const seq = searchSeq.current; // a new search makes this page out of date
+    setMoreStatus('loading');
+    try {
+      const page = await fetchResults(activeSearchLabel, filters, sort, results.length);
+      if (seq !== searchSeq.current) return;
+      setResults((shown) => [...shown, ...page.items]);
+      setTotal(page.total);
+      setMoreStatus('idle');
+    } catch (error) {
+      if (seq !== searchSeq.current) return;
+      console.error('Error loading more results:', error);
+      setMoreStatus('error');
+    }
+  };
+
   // Runs strictly once on mount with clean cancellation
   useEffect(() => {
     const controller = new AbortController();
-    runSearch('chips', controller.signal, NO_FILTERS);
+    runSearch('chips', controller.signal, NO_FILTERS, 'flagged');
     return () => controller.abort();
   }, []);
 
@@ -245,24 +282,29 @@ function App() {
     e.preventDefault();
     if (!query.trim()) return;
     goTab('search');
-    runSearch(query, undefined, filters);
+    runSearch(query, undefined, filters, sort);
   };
 
   const handleQuickShelf = (term) => {
     setQuery(term);
     goTab('search');
-    runSearch(term, undefined, filters);
+    runSearch(term, undefined, filters, sort);
   };
 
   const toggleFilter = (key) => {
     const next = { ...filters, [key]: !filters[key] };
     setFilters(next);
-    runSearch(activeSearchLabel, undefined, next);
+    runSearch(activeSearchLabel, undefined, next, sort);
+  };
+
+  const changeSort = (key) => {
+    setSort(key);
+    runSearch(activeSearchLabel, undefined, filters, key);
   };
 
   const clearFilters = () => {
     setFilters(NO_FILTERS);
-    runSearch(activeSearchLabel, undefined, NO_FILTERS);
+    runSearch(activeSearchLabel, undefined, NO_FILTERS, sort);
   };
 
   const anyFilter = Object.values(filters).some(Boolean);
@@ -485,8 +527,8 @@ function App() {
 
             <div className="lq-section-header">
               <h2 className="lq-section-title">Results for “{activeSearchLabel}”</h2>
-              <span className="lq-section-sub">
-                {loading ? 'Auditing shelf...' : `${results.length} products, most flagged first`}
+              <span className="lq-section-sub" role="status">
+                {loading ? 'Auditing shelf...' : searchError ? '' : `${total} ${total === 1 ? 'product' : 'products'}`}
               </span>
             </div>
 
@@ -508,6 +550,12 @@ function App() {
                   Clear filters
                 </button>
               )}
+              <label className="lq-sort">
+                Sort by
+                <select value={sort} onChange={(e) => changeSort(e.target.value)}>
+                  {SORTS.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}
+                </select>
+              </label>
             </div>
 
             {searchError ? (
@@ -516,7 +564,7 @@ function App() {
                 <button
                   type="button"
                   className="lq-btn-primary"
-                  onClick={() => runSearch(activeSearchLabel, undefined, filters)}
+                  onClick={() => runSearch(activeSearchLabel, undefined, filters, sort)}
                 >
                   Retry Search
                 </button>
@@ -595,6 +643,22 @@ function App() {
                     </article>
                   );
                 })}
+              </div>
+            )}
+
+            {!searchError && !loading && total > 0 && (
+              <div className="lq-load-more">
+                <p role="status">
+                  {results.length < total ? `Showing ${results.length} of ${total} products` : `Showing all ${total} products`}
+                </p>
+                {moreStatus === 'error' && (
+                  <p className="lq-report-error" role="alert">Could not load more products. Please try again.</p>
+                )}
+                {results.length < total && (
+                  <button type="button" className="lq-btn-secondary" onClick={loadMore} disabled={moreStatus === 'loading'}>
+                    {moreStatus === 'loading' ? 'Loading…' : 'Load more'}
+                  </button>
+                )}
               </div>
             )}
           </>

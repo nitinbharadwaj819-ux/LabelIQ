@@ -47,8 +47,41 @@ app.get('/api/health', (req, res) => {
 });
 
 // ==========================================
-// 1. SEARCH ENDPOINT (Find products by name + live risk count)
+// 1. SEARCH ENDPOINT (Find products by name, brand or category + live risk count)
 // ==========================================
+const SEARCH_PAGE_SIZE = 20;
+
+// Every order ends with the name and barcode, so "Load more" never repeats or skips a product.
+// A product we could not grade is unknown, not clean, so it goes last in "fewest".
+const NUTRI_ORDER = "CASE WHEN p.nutriscore_grade = '' THEN 'z' ELSE p.nutriscore_grade END ASC";
+const NAME_ORDER = 'p.product_name COLLATE NOCASE ASC, p.product_id ASC';
+const SEARCH_SORTS = {
+    flagged: `risk_count DESC, flag_count DESC, has_ingredients DESC, ${NAME_ORDER}`,
+    fewest: `has_ingredients DESC, risk_count ASC, flag_count ASC, ${NUTRI_ORDER}, ${NAME_ORDER}`,
+    nutri: `${NUTRI_ORDER}, has_ingredients DESC, risk_count ASC, ${NAME_ORDER}`,
+    name: NAME_ORDER
+};
+
+// Words that should also find products listed under another name. "chips" is spelled out
+// because its singular would match "choco chip" biscuits.
+const SEARCH_SYNONYMS = {
+    chips: ['chips', 'crisps'],
+    crisps: ['chips', 'crisps'],
+    namkeen: ['namkeen', 'bhujia'],
+    namkeens: ['namkeen', 'bhujia']
+};
+
+// One search word -> LIKE patterns, any of which may match
+function wordPatterns(word) {
+    const escaped = (text) => text.replace(/[\\%_]/g, '\\$&');
+    if (Object.hasOwn(SEARCH_SYNONYMS, word)) return SEARCH_SYNONYMS[word].map((w) => `%${escaped(w)}%`);
+    // Very short words must match whole: the "5" in "5 star" is not the one in "50-50"
+    if (/^[\p{L}\p{N}]{1,2}$/u.test(word)) return [`% ${word} %`];
+    // "biscuits" also finds "biscuit"
+    const singular = /^.{3,}[^s]s$/.test(word) ? word.slice(0, -1) : word;
+    return [`%${escaped(singular)}%`];
+}
+
 app.get('/api/search', (req, res) => {
     try {
         const searchQuery = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
@@ -57,15 +90,21 @@ app.get('/api/search', (req, res) => {
             return res.status(400).json({ error: 'Please provide a search term (e.g., ?q=cookie)' });
         }
 
-        // Escape LIKE wildcards so "%" does not match everything
-        const searchTerm = `%${searchQuery.replace(/[\\%_]/g, '\\$&')}%`;
-        
+        // Every word has to appear in the name, brand or category, in any order
+        const words = db.searchable(searchQuery).split(' ').filter(Boolean).slice(0, 8);
+        const conditions = [];
+        const params = [];
+        for (const word of words) {
+            const patterns = wordPatterns(word);
+            conditions.push(`(${patterns.map(() => "s.words LIKE ? ESCAPE '\\'").join(' OR ')})`);
+            params.push(...patterns);
+        }
+        if (words.length === 0) conditions.push('0'); // only punctuation: matches nothing
+
         // Optional filters (?graded=1&cleanish=1&noPalm=1&notUltra=1). "A-B" and "no palm oil"
         // only make sense for products we could grade, so they imply graded=1.
         const on = (name) => req.query[name] === '1';
-        const conditions = ["(p.product_name LIKE ? ESCAPE '\\' OR p.brand LIKE ? ESCAPE '\\')"];
         if (on('graded') || on('cleanish') || on('noPalm')) conditions.push("p.ingredients_text != ''");
-        const params = [searchTerm, searchTerm];
         if (on('noPalm')) {
             conditions.push(`NOT EXISTS (SELECT 1 FROM product_ingredients x
                 WHERE x.product_id = p.product_id AND x.exact_ingredient = ?)`);
@@ -73,8 +112,9 @@ app.get('/api/search', (req, res) => {
         }
         if (on('notUltra')) conditions.push("p.nova_group IN ('1', '2', '3')");
         const having = on('cleanish') ? 'HAVING risk_count <= 1' : '';
+        const sort = Object.hasOwn(SEARCH_SORTS, req.query.sort) ? req.query.sort : 'flagged';
+        const offset = /^\d{1,5}$/.test(req.query.offset) ? Number(req.query.offset) : 0;
 
-        // Find matching products, most flagged first
         const rows = db.query(
             `SELECT p.product_id, p.product_name, p.brand, p.category, p.image_url, p.photo_url,
                     p.nutriscore_grade, p.nova_group,
@@ -82,16 +122,19 @@ app.get('/api/search', (req, res) => {
                     COUNT(DISTINCT pi.exact_ingredient) AS flag_count,
                     ${SCORE_SQL} AS risk_count
              FROM products p
+             JOIN product_search s ON s.product_id = p.product_id
              LEFT JOIN product_ingredients pi ON p.product_id = pi.product_id
              WHERE ${conditions.join(' AND ')}
              GROUP BY p.product_id
              ${having}
-             ORDER BY risk_count DESC, flag_count DESC, has_ingredients DESC, p.product_name ASC
-             LIMIT 20`,
+             ORDER BY ${SEARCH_SORTS[sort]}`,
             params
         );
 
-        res.json(rows);
+        // The total goes in a header so the body stays a plain list: phones can still be
+        // running a cached older copy of the app that expects one.
+        res.set('X-Total-Count', String(rows.length));
+        res.json(rows.slice(offset, offset + SEARCH_PAGE_SIZE));
     } catch (error) {
         console.error('Search error:', error);
         res.status(500).json({ error: 'Internal server error' });
