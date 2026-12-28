@@ -7,6 +7,9 @@ import ProductImage from './ProductImage';
 import HowWeGrade from './HowWeGrade';
 import Compare from './Compare';
 import BarcodeScanner from './BarcodeScanner';
+import FoodProfile from './FoodProfile';
+import { ProfileBadge } from './ProfileMatch';
+import { loadProfile, saveProfile, matchProfile } from './profile';
 import { nutriGrade, novaGroup } from './foodScores';
 
 // Same address as the site; in development, setupProxy.js sends /api to port 5001
@@ -35,7 +38,8 @@ const SORTS = [
   { key: 'nutri', label: 'Best Nutri-Score first' },
   { key: 'name', label: 'Name (A–Z)' }
 ];
-const NO_FILTERS = { graded: false, cleanish: false, noPalm: false, notUltra: false };
+// fits: only products that fit the food profile (its own button, next to these)
+const NO_FILTERS = { fits: false, graded: false, cleanish: false, noPalm: false, notUltra: false };
 
 function getGradeMeta(riskCount, hasIngredients) {
   // Without an ingredient list there is nothing to grade: unknown, not clean
@@ -78,13 +82,14 @@ function getBrandInitials(brand) {
 }
 
 // Each page has its own address, and /product/<barcode> opens a product, so links can be shared
-const TAB_PATHS = { search: '/', analytics: '/insights', scanner: '/scan', about: '/how-we-grade', compare: '/compare' };
+const TAB_PATHS = { search: '/', analytics: '/insights', scanner: '/scan', about: '/how-we-grade', compare: '/compare', profile: '/profile' };
 const TAB_TITLES = {
   search: 'LabelIQ – Check additives in Indian packaged food',
   analytics: 'Market insights – LabelIQ',
   scanner: 'Scan a packet – LabelIQ',
   about: 'How we grade – LabelIQ',
-  compare: 'Compare products – LabelIQ'
+  compare: 'Compare products – LabelIQ',
+  profile: 'My food profile – LabelIQ'
 };
 
 function parseLocation() {
@@ -104,12 +109,13 @@ function loadCompareIds() {
 }
 
 // One page of matches, starting at `offset`
-const fetchResults = async (term, activeFilters, activeSort, offset, signal) => {
+const fetchResults = async (term, { fits, ...activeFilters }, activeSort, profile, offset, signal) => {
   const res = await axios.get(`${API_BASE}/api/search`, {
     params: {
       q: term,
       sort: activeSort,
       ...(offset ? { offset } : {}),
+      ...(fits && profile.length ? { avoid: profile.join(',') } : {}),
       ...Object.fromEntries(Object.entries(activeFilters).filter(([, v]) => v).map(([k]) => [k, '1']))
     },
     timeout: REQUEST_TIMEOUT_MS,
@@ -142,6 +148,7 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [searchError, setSearchError] = useState(null);
   const [filters, setFilters] = useState(NO_FILTERS);
+  const [profile, setProfile] = useState(loadProfile); // what the visitor avoids
   const searchSeq = useRef(0); // ignore replies to older searches
 
   // Analytics state (status prevents repeat fetch loops on empty/error responses)
@@ -203,7 +210,7 @@ function App() {
   };
   const removeCompare = (id) => setCompareIds((ids) => ids.filter((x) => x !== String(id)));
 
-  const runSearch = async (searchTerm, signal, activeFilters, activeSort) => {
+  const runSearch = async (searchTerm, signal, activeFilters, activeSort, activeProfile) => {
     const trimmed = String(searchTerm || '').trim();
     if (!trimmed) return;
     const seq = ++searchSeq.current;
@@ -214,7 +221,7 @@ function App() {
     setActiveSearchLabel(trimmed);
 
     try {
-      const page = await fetchResults(trimmed, activeFilters, activeSort, 0, signal);
+      const page = await fetchResults(trimmed, activeFilters, activeSort, activeProfile, 0, signal);
       if (seq !== searchSeq.current) return;
       setResults(page.items);
       setTotal(page.total);
@@ -236,7 +243,7 @@ function App() {
     const seq = searchSeq.current; // a new search makes this page out of date
     setMoreStatus('loading');
     try {
-      const page = await fetchResults(activeSearchLabel, filters, sort, results.length);
+      const page = await fetchResults(activeSearchLabel, filters, sort, profile, results.length);
       if (seq !== searchSeq.current) return;
       setResults((shown) => [...shown, ...page.items]);
       setTotal(page.total);
@@ -251,7 +258,7 @@ function App() {
   // Runs strictly once on mount with clean cancellation
   useEffect(() => {
     const controller = new AbortController();
-    runSearch('chips', controller.signal, NO_FILTERS, 'flagged');
+    runSearch('chips', controller.signal, NO_FILTERS, 'flagged', []);
     return () => controller.abort();
   }, []);
 
@@ -282,29 +289,46 @@ function App() {
     e.preventDefault();
     if (!query.trim()) return;
     goTab('search');
-    runSearch(query, undefined, filters, sort);
+    runSearch(query, undefined, filters, sort, profile);
   };
 
   const handleQuickShelf = (term) => {
     setQuery(term);
     goTab('search');
-    runSearch(term, undefined, filters, sort);
+    runSearch(term, undefined, filters, sort, profile);
   };
 
   const toggleFilter = (key) => {
     const next = { ...filters, [key]: !filters[key] };
     setFilters(next);
-    runSearch(activeSearchLabel, undefined, next, sort);
+    runSearch(activeSearchLabel, undefined, next, sort, profile);
   };
 
   const changeSort = (key) => {
     setSort(key);
-    runSearch(activeSearchLabel, undefined, filters, key);
+    runSearch(activeSearchLabel, undefined, filters, key, profile);
+  };
+
+  const changeProfile = (next) => {
+    setProfile(next);
+    saveProfile(next);
+    if (!filters.fits) return;
+    // The results on the catalog page were picked with the old profile
+    const nextFilters = { ...filters, fits: next.length > 0 };
+    setFilters(nextFilters);
+    runSearch(activeSearchLabel, undefined, nextFilters, sort, next);
+  };
+
+  const showFits = () => {
+    const next = { ...filters, fits: true };
+    setFilters(next);
+    goTab('search');
+    runSearch(activeSearchLabel, undefined, next, sort, profile);
   };
 
   const clearFilters = () => {
     setFilters(NO_FILTERS);
-    runSearch(activeSearchLabel, undefined, NO_FILTERS, sort);
+    runSearch(activeSearchLabel, undefined, NO_FILTERS, sort, profile);
   };
 
   const anyFilter = Object.values(filters).some(Boolean);
@@ -371,6 +395,7 @@ function App() {
     window.history.replaceState(null, '', TAB_PATHS[tab]);
   };
 
+  const editProfile = () => (isModalOpen ? leaveModalTo('profile') : goTab('profile'));
   const showHowWeGrade = () => (isModalOpen ? leaveModalTo('about') : goTab('about'));
 
   // Back/forward buttons, and opening a shared /product/... link
@@ -454,7 +479,15 @@ function App() {
               aria-current={activeTab === 'analytics' ? 'page' : undefined}
               className={`lq-tab-btn ${activeTab === 'analytics' ? 'active' : ''}`}
             >
-              Market Insights
+              <span><span className="lq-nav-long">Market </span>Insights</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => goTab('profile')}
+              aria-current={activeTab === 'profile' ? 'page' : undefined}
+              className={`lq-tab-btn ${activeTab === 'profile' ? 'active' : ''}`}
+            >
+              <span><span className="lq-nav-long">My </span>Profile</span>
             </button>
             <button
               type="button"
@@ -533,6 +566,15 @@ function App() {
             </div>
 
             <div className="lq-filter-row" role="group" aria-label="Filter results">
+              <button
+                type="button"
+                className={`lq-filter-chip lq-filter-profile ${filters.fits ? 'active' : ''}`}
+                aria-pressed={profile.length > 0 ? filters.fits : undefined}
+                onClick={() => (profile.length > 0 ? toggleFilter('fits') : goTab('profile'))}
+              >
+                {filters.fits && <span aria-hidden="true">✓ </span>}
+                {profile.length > 0 ? 'Fits my profile' : 'Set up my food profile'}
+              </button>
               {FILTERS.map((f) => (
                 <button
                   key={f.key}
@@ -564,7 +606,7 @@ function App() {
                 <button
                   type="button"
                   className="lq-btn-primary"
-                  onClick={() => runSearch(activeSearchLabel, undefined, filters, sort)}
+                  onClick={() => runSearch(activeSearchLabel, undefined, filters, sort, profile)}
                 >
                   Retry Search
                 </button>
@@ -611,6 +653,7 @@ function App() {
                         <div className="lq-card-brand">{product.brand || 'Indian Brand'}</div>
                         <h3 className="lq-card-title">{cleanName(product.product_name)}</h3>
                         <div className="lq-card-cat">{product.category || 'Packaged Food'}</div>
+                        <ProfileBadge match={matchProfile(product, profile, Number(product.has_ingredients) === 1)} />
                         {(nutriGrade(product.nutriscore_grade) || novaGroup(product.nova_group) === 4) && (
                           <div className="lq-card-badges">
                             {nutriGrade(product.nutriscore_grade) && (
@@ -794,12 +837,17 @@ function App() {
         {activeTab === 'scanner' && (
           <>
             <BarcodeScanner onFound={(code) => openProduct(code, 'push')} />
-            <LabelScanner />
+            <LabelScanner profile={profile} onEditProfile={editProfile} />
           </>
         )}
 
         {/* === HOW WE GRADE === */}
         {activeTab === 'about' && <HowWeGrade onBack={() => goTab('search')} />}
+
+        {/* === MY FOOD PROFILE === */}
+        {activeTab === 'profile' && (
+          <FoodProfile profile={profile} onChange={changeProfile} onShowFits={showFits} onBack={() => goTab('search')} />
+        )}
 
         {/* === COMPARE === */}
         {activeTab === 'compare' && (
@@ -809,6 +857,7 @@ function App() {
             onOpen={(id) => openProduct(id, 'push')}
             onBack={() => goTab('search')}
             cleanName={cleanName}
+            profile={profile}
           />
         )}
       </main>
@@ -860,6 +909,8 @@ function App() {
         onToggleCompare={toggleCompare}
         onGoCompare={() => leaveModalTo('compare')}
         cleanName={cleanName}
+        profile={profile}
+        onEditProfile={editProfile}
       />
     </div>
   );

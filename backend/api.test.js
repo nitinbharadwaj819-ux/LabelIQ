@@ -210,7 +210,7 @@ test('Open Food Facts replies are cleaned and graded like the catalog', () => {
   assert.strictEqual(product.brand, 'Ferrero');
   assert.strictEqual(product.category, 'Cocoa and hazelnuts spreads');
   assert.ok(product.ingredients_text.includes('skimmed milk powder'));
-  assert.strictEqual(product.allergens, 'Milk, Tree nuts, Soy');
+  assert.strictEqual(product.allergens, 'Milk, Soy, Tree nuts');
   assert.strictEqual(product.nutriscore_grade, 'e');
   assert.strictEqual(product.nova_group, '4');
   assert.strictEqual(product.source, 'openfoodfacts');

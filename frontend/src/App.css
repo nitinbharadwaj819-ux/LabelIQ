@@ -2027,3 +2027,190 @@ a.lq-btn-primary,
   outline: 3px solid var(--brand);
   outline-offset: 2px;
 }
+
+/* ===== MY FOOD PROFILE ===== */
+.lq-profile-avoid { --pf-bg: #fee2e2; --pf-text: #991b1b; --pf-border: #fca5a5; }
+.lq-profile-may { --pf-bg: #fef3c7; --pf-text: #92400e; --pf-border: #fcd34d; }
+.lq-profile-unknown { --pf-bg: #f3f4f6; --pf-text: #4b5563; --pf-border: #d1d5db; }
+.lq-profile-fits { --pf-bg: #dcfce7; --pf-text: #166534; --pf-border: #86efac; }
+
+.lq-profile-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--pf-bg);
+  color: var(--pf-text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.lq-product-card .lq-profile-badge {
+  margin: 6px 0;
+}
+
+.lq-profile-panel {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--pf-border);
+  border-radius: 12px;
+  background: var(--pf-bg);
+  color: var(--pf-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lq-profile-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lq-profile-panel h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.lq-profile-panel .lq-report-link {
+  margin: 0;
+  color: inherit;
+}
+
+.lq-profile-panel p {
+  margin: 6px 0 0;
+  font-weight: 600;
+}
+
+.lq-profile-panel ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.lq-profile-found {
+  display: block;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.lq-profile-panel .lq-profile-note {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.lq-profile-setup {
+  display: block;
+  width: 100%;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px dashed var(--brand-border);
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lq-profile-group {
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.lq-profile-group legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.lq-profile-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.lq-profile-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.lq-profile-option:hover {
+  border-color: var(--brand);
+}
+
+.lq-profile-option.is-on {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.lq-profile-option input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+.lq-profile-hint {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.lq-profile-saved {
+  margin: 20px 0 10px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.lq-about ul.lq-profile-results {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.lq-profile-results .lq-profile-badge {
+  margin-right: 8px;
+}
+
+.lq-filter-profile {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+@media (max-width: 600px) {
+  .lq-nav-long {
+    display: none;
+  }
+  .lq-nav-tabs {
+    gap: 4px;
+  }
+  .lq-tab-btn {
+    padding: 9px 10px;
+  }
+  .lq-profile-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

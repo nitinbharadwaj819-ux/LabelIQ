@@ -25,8 +25,9 @@
 - **Quick shelves:** chips, biscuits, namkeen, honey, chocolates and popular brands, with clean product photos (background removed, on white).
 - **Additive grade (A–F)** for every product with a readable English ingredient list, with an explanation of each flagged ingredient and the Nutri-Score shown beside it.
 - **Claim vs. Reality:** front-of-pack promises ("No added sugar", "Multigrain", "Made with real fruit", "High protein", "Zero cholesterol", "No preservatives") checked against the ingredient list and nutrition table, each marked Misleading, Half-truth or Verified with the contradicting ingredients and their position.
-- **Nutri-Score, NOVA processing level and allergens** from Open Food Facts in each product pop-up.
-- **Filters:** graded only, additive grade A–B, no palm oil, not ultra-processed.
+- **My food profile:** pick the allergens and ingredients you avoid (milk, gluten, nuts, palm oil, added sugar...), and every product, barcode and label scan shows whether it contains them, with the wording it found. Search and alternatives can be limited to products that fit. The profile is saved only in the browser.
+- **Nutri-Score, NOVA processing level and allergens** in each product pop-up.
+- **Filters:** fits my profile, graded only, additive grade A–B, no palm oil, not ultra-processed.
 - **Barcode scanning:** scan with the phone camera, upload a photo of the barcode, or type the number. Barcodes that are not in the catalog are looked up live on Open Food Facts and graded on the spot.
 - **Fewer additives:** each product suggests up to 4 products in the same category with a better additive grade.
 - **Compare** up to 3 products side by side; the one with the fewest additives is highlighted.
@@ -74,6 +75,16 @@ If the evidence doesn't settle a claim, no card is shown. Of the 1,578 catalog p
 
 The same function grades the catalog (once, when the server starts) and anything typed or scanned in the label scanner, so the two always agree. The grade counts additives; it is not a safety rating, since every tracked additive is permitted by FSSAI and quantities are not considered.
 
+### My food profile
+
+`backend/foodProfile.js` reads 14 allergens from the ingredient list and adds any that Open Food Facts lists. The 6 other options (added sugar, palm oil, artificial sweeteners, synthetic colours, preservatives, flavour enhancers) use the grading rules, plus jaggery, honey and syrups for sugar. A missed allergen is worse than a false alarm, so unclear wording is flagged:
+
+- **Contains:** named in the ingredient list or a "Contains" statement, e.g. `ghee` for milk, `maida` for gluten, `INS 223` for sulphites. `Coconut milk`, `cocoa butter` and `gluten-free` don't count.
+- **May contain:** "may contain" and "made in a facility that also processes" statements, artificial flavours (`cashew flavouring`), and ingredients usually made from an allergen when the label doesn't say, such as lecithin (soya).
+- **Can't check:** no readable ingredient list. These products are never shown as fitting a profile.
+
+It can still miss an allergen, so the site always tells people to read the packet.
+
 ## Data
 
 Product data comes from [Open Food Facts](https://world.openfoodfacts.org), a free, volunteer-built food database, © Open Food Facts contributors, under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
@@ -86,7 +97,7 @@ Open Food Facts photos are taken by shoppers, so they often show hands, kitchen 
 
 Photos: © Open Food Facts contributors, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The edited versions are shared under the same licence.
 
-Coverage: 870 products have an English ingredient list and are graded, 1,360 have a photo, 578 have a Nutri-Score and 775 have a NOVA group.
+Coverage: 809 products have a readable English ingredient list and are graded, 1,360 have a photo, 578 have a Nutri-Score and 775 have a NOVA group.
 
 ## Tech stack
 
@@ -122,7 +133,7 @@ npm start --prefix frontend  # site on http://localhost:3000, /api is proxied to
 npm test
 ```
 
-Runs the grading rule tests (`backend/labelAuditor.test.js`) and the API and search tests (`backend/api.test.js`, `backend/search.test.js`) with Node's built-in test runner. The tests never call Open Food Facts, so they run offline. GitHub Actions runs the build and all tests on every push to `main` and on every pull request.
+Runs the grading rule tests (`backend/labelAuditor.test.js`) and the API and search tests (`backend/api.test.js`, `backend/search.test.js`, `backend/foodProfile.test.js`) with Node's built-in test runner. The tests never call Open Food Facts, so they run offline. GitHub Actions runs the build and all tests on every push to `main` and on every pull request.
 
 ## Refresh the product data
 
@@ -147,19 +158,19 @@ Problem reports sent from the site are written to the server log as single `[REP
 
 | Method | Path | Returns |
 | --- | --- | --- |
-| GET | `/api/search?q=chips` | 20 products matching the name, brand or category. Optional: `sort` (`flagged` by default, `fewest`, `nutri`, `name`), `offset=20` for the next page, and the filters `graded=1`, `cleanish=1` (grade A–B), `noPalm=1`, `notUltra=1`. The `X-Total-Count` header holds the number of matches |
-| GET | `/api/products/:id` | One product with its flagged ingredients, Claim vs. Reality cards (`claims`), Nutri-Score, NOVA group and allergens. Barcodes not in the catalog are looked up live on Open Food Facts (`source: "openfoodfacts"`) |
-| GET | `/api/products/:id/alternatives` | Up to 4 products in the same category with a lower additive score |
+| GET | `/api/search?q=chips` | 20 products matching the name, brand or category. Optional: `sort` (`flagged` by default, `fewest`, `nutri`, `name`), `offset=20` for the next page, and the filters `graded=1`, `cleanish=1` (grade A–B), `noPalm=1`, `notUltra=1` and `avoid=milk,palm-oil` (only products that fit a food profile). The `X-Total-Count` header holds the number of matches |
+| GET | `/api/products/:id` | One product with its flagged ingredients, Claim vs. Reality cards (`claims`), Nutri-Score, NOVA group, allergens, and what a food profile can match (`contains`, `may_contain`). Barcodes not in the catalog are looked up live on Open Food Facts (`source: "openfoodfacts"`) |
+| GET | `/api/products/:id/alternatives` | Up to 4 products in the same category with a lower additive score. With `avoid=`, only ones that fit the profile |
 | GET | `/api/analytics/brands` | Brands ranked by average flagged additives per product (3+ graded products) |
 | GET | `/api/analytics/top-flagged` | The 10 products with the most flagged additives |
 | GET | `/api/rules` | Every tracked ingredient with its group and explanation |
-| POST | `/api/audit-label` | Grades `{ "ingredientsText": "...", "frontText": "..." }`; `frontText` (optional) is fact-checked into `claims` |
+| POST | `/api/audit-label` | Grades `{ "ingredientsText": "...", "frontText": "..." }`; `frontText` (optional) is fact-checked into `claims`. Also returns `contains` and `may_contain` |
 | POST | `/api/report` | Logs a problem report: `{ "productId", "reason", "note" }` |
 | GET | `/api/health` | Health check |
 
 All API routes are rate limited (120 requests a minute per IP; 20 live barcode lookups a minute; 10 reports an hour). Live lookups are cached for a day.
 
-Page addresses: `/`, `/insights`, `/scan`, `/how-we-grade`, `/compare` and `/product/<barcode>`. The server fills in each product page's title and link-preview tags, so shared links show the product.
+Page addresses: `/`, `/insights`, `/scan`, `/how-we-grade`, `/compare`, `/profile` and `/product/<barcode>`. The server fills in each product page's title and link-preview tags, so shared links show the product.
 
 ## Project structure
 
@@ -171,6 +182,7 @@ backend/
   labelAuditor.js      Grading rules and ingredient-list parser
   ingredientCheck.js   Decides whether text reads like an ingredient list
   claimCheck.js        Claim vs. Reality: front-of-pack claims checked against the ingredients
+  foodProfile.js       My food profile: allergens and avoided ingredients in a product
   *.test.js            Rule and API tests
 frontend/
   public/sw.js         Service worker (offline copy of the app)
@@ -180,6 +192,7 @@ frontend/
   src/LabelScanner.js  Photo OCR and paste-to-grade
   src/BarcodeScanner.js  Camera / photo / typed barcode lookup
   src/Compare.js       Side-by-side comparison
+  src/FoodProfile.js   "My food profile" page (options in profile.js, results in ProfileMatch.js)
   src/HowWeGrade.js    "How we grade" page
 data-pipeline/
   off_import.py        Builds products.csv from the Open Food Facts export

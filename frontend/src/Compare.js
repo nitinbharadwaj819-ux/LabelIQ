@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import ProductImage from './ProductImage';
+import { ProfileBadge } from './ProfileMatch';
+import { matchProfile } from './profile';
 import { additiveGrade, NutriScoreStrip, NovaBadge } from './foodScores';
 
 const flagNames = (product) => [...new Set((product.hidden_ingredients || []).map((f) => f.exact_ingredient))];
 // The grade's score (all added sugars count once), as sent by the API
 const scoreOf = (product) => product.additive_score ?? flagNames(product).length;
 
-function Compare({ ids, onRemove, onOpen, onBack, cleanName }) {
+function Compare({ ids, onRemove, onOpen, onBack, cleanName, profile }) {
   const [products, setProducts] = useState({}); // id -> product | 'error'
 
   useEffect(() => {
@@ -75,6 +77,8 @@ function Compare({ ids, onRemove, onOpen, onBack, cleanName }) {
                   <span>{g.label}</span>
                 </div>
 
+                <ProfileBadge match={matchProfile(p, profile, Boolean(p.ingredients_text))} />
+
                 <div className="lq-score-label">Flagged additives</div>
                 {!p.ingredients_text ? (
                   <p className="lq-compare-muted">{p.ingredients_unreadable ? 'Ingredient list can’t be read' : 'No ingredient list'}</p>
@@ -96,6 +100,7 @@ function Compare({ ids, onRemove, onOpen, onBack, cleanName }) {
 
                 <div className="lq-score-label">Allergens</div>
                 <p className="lq-compare-muted">{p.allergens || 'None listed'}</p>
+                {p.traces && <p className="lq-compare-muted">May contain: {p.traces}</p>}
 
                 <button type="button" className="lq-report-link" onClick={() => onRemove(id)}>
                   Remove from compare

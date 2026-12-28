@@ -11,6 +11,7 @@ const readable = [
   'Quick Cooking Brown Rice',
   'Purified water, carbon dioxide.',
   'Paneer',
+  'Whey protein, sugar, fat, dietary fibre, cocoa',
   'Kabuli Chana',
   'Glucose (09.49%), Minerals (Calcium Phosphates) and Vitamin D, Glucose based beverage mix. Energy'
 ];
@@ -22,6 +23,8 @@ const unreadable = [
   'REDMI NOTE 8 PRO AI QUAD CAMERA TATA SALT contains requisite nomo amount of iodine. is a registered trademark of Tata Sons. CEP IN A COOL AND DRY PLACE ON Nutritional Information per 100 g',
   'Calories 384.02Cal, Totalfat 18.90g, Sodium 140mg, TotalCarbohydrates 38.10g, Protein 15.3g',
   'Energy kcal 523 Protein g 8.1 Carbohydrate g 60.5 (of which sugar) g 57.4 Fat g 29.0',
+  '72g Mono unsoturated tarty ads g 19.5g Carbahydrates Of which Sugars Protein Fat Saturated fatty acids Poly unsaturated fatty acids',
+  'carbohydrates,protein,fat,energy,dietary fibre',
   'Test',
   'gjkkk',
   'TATATEA EMUN SSL 10 INGRE NET W: 500 g MRP Incl. of all taxes Manufactured'

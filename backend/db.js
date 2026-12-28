@@ -6,6 +6,7 @@ const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
 const { auditIngredientText } = require('./labelAuditor');
 const { looksLikeIngredients } = require('./ingredientCheck');
+const { profileFacts, allergenNames } = require('./foodProfile');
 
 const DATA_DIR = path.join(__dirname, '..', 'data-pipeline');
 
@@ -81,7 +82,7 @@ function searchable(text) {
 }
 
 const COLUMNS = ['product_id', 'product_name', 'brand', 'category', 'quantity', 'ingredients_text',
-    'additives', 'image_url', 'nutriscore_grade', 'nova_group', 'allergens', 'labels',
+    'additives', 'image_url', 'nutriscore_grade', 'nova_group', 'allergens', 'traces', 'labels',
     'sugars_100g', 'proteins_100g', 'saturated_fat_100g', 'energy_kcal_100g', 'ingredients_unreadable', 'photo_url'];
 
 // Clean product photos (background removed) made by data-pipeline/packshots.py, served at /photos/.
@@ -102,6 +103,7 @@ const addSearch = database.prepare('INSERT INTO product_search VALUES (?, ?)');
 const addFlag = database.prepare('INSERT INTO product_ingredients VALUES (?, ?, ?, ?)');
 
 const products = readCsv('products.csv');
+const facts = new Map(); // barcode -> what a food profile can match (foodProfile.js)
 let flagCount = 0;
 for (const product of products) {
     product.allergens = cleanAllergens(product.allergens);
@@ -110,11 +112,17 @@ for (const product of products) {
     product.ingredients_unreadable = product.ingredients_text && !looksLikeIngredients(product.ingredients_text) ? '1' : '';
     if (product.ingredients_unreadable) product.ingredients_text = '';
     product.photo_url = cleanPhotos.has(`${product.product_id}.avif`) ? `/photos/${product.product_id}.avif` : '';
+
+    const flags = product.ingredients_text ? auditIngredientText(gradingText(product)).flagged_additives : [];
+    const found = profileFacts(product.ingredients_text && gradingText(product), flags, product);
+    facts.set(product.product_id, found);
+    product.allergens = allergenNames(found.contains);
+    product.traces = allergenNames(found.may_contain);
+
     addProduct.run(...COLUMNS.map((c) => product[c]));
     // Spaces at both ends let the search ask for a whole word
     addSearch.run(product.product_id, ` ${searchable(`${product.product_name} ${product.brand} ${product.category}`)} `);
-    if (!product.ingredients_text) continue; // no ingredient list: shown as "not graded"
-    for (const flag of auditIngredientText(gradingText(product)).flagged_additives) {
+    for (const flag of flags) { // none without an ingredient list: shown as "not graded"
         addFlag.run(product.product_id, flag.risk_category, flag.exact_ingredient, flag.note);
         flagCount++;
     }
@@ -123,8 +131,10 @@ database.exec('COMMIT');
 const unreadable = products.filter((p) => p.ingredients_unreadable).length;
 console.log(`Loaded ${products.length} products and graded them (${flagCount} additives flagged, ${unreadable} unreadable ingredient lists skipped).`);
 
+const factsOf = (productId) => facts.get(productId) || { contains: {}, may_contain: {} };
+
 function query(sql, params = []) {
     return database.prepare(sql).all(...params);
 }
 
-module.exports = { query, searchable, gradingText, cleanAllergens, PHOTOS_DIR };
+module.exports = { query, factsOf, searchable, gradingText, cleanAllergens, PHOTOS_DIR };

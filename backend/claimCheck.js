@@ -551,4 +551,4 @@ function checkClaims(product, flags = [], frontText = '') {
     return cards.sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
 }
 
-module.exports = { checkClaims, findClaims, splitIngredients, CLAIMS };
+module.exports = { checkClaims, findClaims, splitIngredients, CLAIMS, SUGAR_WORDS };

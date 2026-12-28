@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { createWorker } from 'tesseract.js';
 import ClaimCards from './ClaimCards';
+import { ProfilePanel } from './ProfileMatch';
+import { matchProfile } from './profile';
 
 const SAMPLE_SNACK_LABEL =
   'Refined Wheat Flour (Maida), Edible Vegetable Oil (Palmolein), Sugar, Invert Sugar Syrup, Maltodextrin, Raising Agents (500(ii), 503(ii)), Emulsifiers (INS 471, 322), Flavour Enhancers (627, 631), Synthetic Food Colour (INS 110), Antioxidant (INS 319).';
@@ -128,7 +130,7 @@ async function readImageText(file, onProgress) {
   }
 }
 
-function LabelScanner() {
+function LabelScanner({ profile, onEditProfile }) {
   const [ingredientsText, setIngredientsText] = useState('');
   const [frontText, setFrontText] = useState('');
   const [frontLoading, setFrontLoading] = useState(false);
@@ -417,6 +419,8 @@ function LabelScanner() {
                 </div>
               </div>
             </div>
+
+            <ProfilePanel match={matchProfile(report, profile, true)} onEdit={onEditProfile} scanned />
 
             <ClaimCards claims={report.claims} headingId="lq-scan-claims-heading" />
 

@@ -8,6 +8,7 @@ const db = require('./db');
 const { auditIngredientText, getSafetyGrade, additiveScore, ADDITIVE_RULES, PALM_OIL, SUGAR_GROUP } = require('./labelAuditor');
 const { looksLikeIngredients } = require('./ingredientCheck');
 const { checkClaims } = require('./claimCheck');
+const { profileFacts, fitsProfile, PROFILE_KEYS } = require('./foodProfile');
 
 // The grade's score in SQL, matching additiveScore(): distinct flagged ingredients,
 // with all added sugars counted once.
@@ -51,6 +52,15 @@ app.get('/api/health', (req, res) => {
 // ==========================================
 const SEARCH_PAGE_SIZE = 20;
 
+// ?avoid=milk,palm-oil -> ['milk', 'palm-oil']: what the visitor's food profile avoids.
+// null for a name we don't know: skipping it could show someone a product they can't eat.
+function avoidList(value) {
+    if (value === undefined || value === '') return [];
+    const keys = typeof value === 'string' ? [...new Set(value.split(','))] : [null];
+    return keys.every((key) => PROFILE_KEYS.has(key)) ? keys : null;
+}
+const UNKNOWN_AVOID = { error: 'Unknown food profile option.' };
+
 // Every order ends with the name and barcode, so "Load more" never repeats or skips a product.
 // A product we could not grade is unknown, not clean, so it goes last in "fewest".
 const NUTRI_ORDER = "CASE WHEN p.nutriscore_grade = '' THEN 'z' ELSE p.nutriscore_grade END ASC";
@@ -90,6 +100,9 @@ app.get('/api/search', (req, res) => {
             return res.status(400).json({ error: 'Please provide a search term (e.g., ?q=cookie)' });
         }
 
+        const avoid = avoidList(req.query.avoid);
+        if (!avoid) return res.status(400).json(UNKNOWN_AVOID);
+
         // Every word has to appear in the name, brand or category, in any order
         const words = db.searchable(searchQuery).split(' ').filter(Boolean).slice(0, 8);
         const conditions = [];
@@ -115,7 +128,7 @@ app.get('/api/search', (req, res) => {
         const sort = Object.hasOwn(SEARCH_SORTS, req.query.sort) ? req.query.sort : 'flagged';
         const offset = /^\d{1,5}$/.test(req.query.offset) ? Number(req.query.offset) : 0;
 
-        const rows = db.query(
+        const matches = db.query(
             `SELECT p.product_id, p.product_name, p.brand, p.category, p.image_url, p.photo_url,
                     p.nutriscore_grade, p.nova_group,
                     p.ingredients_text != '' AS has_ingredients,
@@ -131,10 +144,14 @@ app.get('/api/search', (req, res) => {
             params
         );
 
+        const rows = avoid.length
+            ? matches.filter((p) => fitsProfile(db.factsOf(p.product_id), p.has_ingredients, avoid))
+            : matches;
+
         // The total goes in a header so the body stays a plain list: phones can still be
         // running a cached older copy of the app that expects one.
         res.set('X-Total-Count', String(rows.length));
-        res.json(rows.slice(offset, offset + SEARCH_PAGE_SIZE));
+        res.json(rows.slice(offset, offset + SEARCH_PAGE_SIZE).map((p) => ({ ...p, ...db.factsOf(p.product_id) })));
     } catch (error) {
         console.error('Search error:', error);
         res.status(500).json({ error: 'Internal server error' });
@@ -153,6 +170,7 @@ function catalogProduct(productId) {
     );
     product.additive_score = additiveScore(product.hidden_ingredients);
     product.claims = checkClaims(product, product.hidden_ingredients);
+    Object.assign(product, db.factsOf(productId)); // contains, may_contain
     product.source = 'catalog';
     return product;
 }
@@ -189,13 +207,18 @@ app.get('/api/products/:id', liveLookupLimit, async (req, res) => {
 // 2b. ALTERNATIVES WITH FEWER ADDITIVES (same category, lower additive score)
 // ==========================================
 app.get('/api/products/:id/alternatives', (req, res) => {
+    const avoid = avoidList(req.query.avoid);
+    if (!avoid) return res.status(400).json(UNKNOWN_AVOID);
     const product = catalogProduct(req.params.id) || cachedLookup(req.params.id);
     if (!product || !product.category) return res.json([]);
 
     const graded = Boolean(product.ingredients_text);
     const score = additiveScore(product.hidden_ingredients);
-    if (graded && score === 0) return res.json([]); // already grade A
-    const maxScore = graded ? score - 1 : 1;
+    // With a food profile, only suggest products that fit it. If this product doesn't fit,
+    // one that does is worth suggesting even when its grade is the same.
+    const swap = graded && avoid.length > 0 && !fitsProfile(product, true, avoid);
+    if (graded && score === 0 && !swap) return res.json([]); // already grade A
+    const maxScore = !graded ? 1 : swap ? score : score - 1;
 
     const rows = db.query(
         `SELECT p.product_id, p.product_name, p.brand, p.category, p.image_url, p.photo_url,
@@ -211,11 +234,10 @@ app.get('/api/products/:id/alternatives', (req, res) => {
          ORDER BY risk_count ASC,
                   flag_count ASC,
                   CASE WHEN p.nutriscore_grade = '' THEN 'z' ELSE p.nutriscore_grade END ASC,
-                  p.product_name ASC
-         LIMIT 4`,
+                  p.product_name ASC`,
         [product.category, product.product_id, maxScore]
     );
-    res.json(rows);
+    res.json(rows.filter((p) => fitsProfile(db.factsOf(p.product_id), true, avoid)).slice(0, 4));
 });
 
 // ==========================================
@@ -296,6 +318,7 @@ app.post('/api/audit-label', (req, res) => {
     report.claims = frontText.trim()
         ? checkClaims({ ingredients_text: ingredientsText }, report.flagged_additives, frontText)
         : [];
+    Object.assign(report, profileFacts(ingredientsText, report.flagged_additives)); // contains, may_contain
     res.json(report);
 });
 

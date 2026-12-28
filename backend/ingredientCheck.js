@@ -49,6 +49,16 @@ const ADDITIVE_CODE = /\b(?:ins|e)\s?-?\d{3,4}[a-z]?\b/gi;
 // Amounts as written in a nutrition table: "18.9g", "140 mg", "523 kcal"
 const NUTRITION_AMOUNT = /\d\s*(?:g|gm|gms|mg|mcg|k?cal|kj)\b/gi;
 
+// The row names of a nutrition table, including some that are ingredient words elsewhere
+const NUTRIENTS = /\b(?:carb[a-z]*|proteins?|fat[a-z]*|acids?|(?:(?:mono|poly)\s*-?\s*)?(?:un)?satur[a-z]*|sugars?|cholest[a-z]*|energy|k?cal[a-z]*|sodium|(?:dietary\s+)?fib(?:re|er)s?)\b/gi;
+
+// Nothing but nutrient names: "Carbohydrates, protein, fat, energy, dietary fibre"
+function onlyNutrients(text) {
+  const names = new Set((text.match(NUTRIENTS) || []).map((word) => word.toLowerCase()));
+  const rest = text.replace(NUTRIENTS, ' ').toLowerCase().match(/[a-z]{2,}/g) || [];
+  return names.size >= 4 && !rest.some(isIngredientWord);
+}
+
 const isIngredientWord = (word) =>
   INGREDIENT_STEMS.some((stem) => word === stem || (stem.length >= 3 && word.startsWith(stem)));
 
@@ -74,6 +84,7 @@ function looksLikeIngredients(text) {
   // A nutrition table: nutrition words plus more amounts than a list's occasional "(2 mg)".
   // Herbal lists that give each herb's weight ("Amalaki 86.0g, ...") have no nutrition words.
   if (m.notIngredients >= 1 && m.amounts >= 3 && m.amounts * 2 >= m.hits) return false;
+  if (onlyNutrients(text)) return false;
   // A list of additive codes: "E170(i), E330, E551"
   if (m.codes >= 2 && m.separators >= 1) return true;
   // A normal comma-separated list, even with a few packaging words after it

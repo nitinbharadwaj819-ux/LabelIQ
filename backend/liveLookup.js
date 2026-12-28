@@ -3,6 +3,7 @@
 const { auditIngredientText, additiveScore } = require('./labelAuditor');
 const { looksLikeIngredients } = require('./ingredientCheck');
 const { checkClaims } = require('./claimCheck');
+const { profileFacts, allergenNames } = require('./foodProfile');
 const { gradingText, cleanAllergens } = require('./db');
 
 const API = 'https://world.openfoodfacts.org/api/v2/product/';
@@ -77,6 +78,10 @@ function toProduct(code, raw) {
         ? auditIngredientText(gradingText(product)).flagged_additives.map(({ risk_category, exact_ingredient, note }) =>
             ({ risk_category, exact_ingredient, note }))
         : [];
+    const { contains, may_contain } = profileFacts(
+        product.ingredients_text && gradingText(product), product.hidden_ingredients, product
+    );
+    Object.assign(product, { contains, may_contain, allergens: allergenNames(contains), traces: allergenNames(may_contain) });
     product.additive_score = additiveScore(product.hidden_ingredients);
     product.claims = checkClaims(product, product.hidden_ingredients);
     return product;

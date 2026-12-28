@@ -162,4 +162,7 @@ function auditIngredientText(rawText) {
   };
 }
 
-module.exports = { auditIngredientText, getSafetyGrade, additiveScore, ADDITIVE_RULES, PALM_OIL, SUGAR_GROUP };
+module.exports = {
+  auditIngredientText, getSafetyGrade, additiveScore, ADDITIVE_RULES, PALM_OIL, SUGAR_GROUP,
+  findNegation, expandCodeLists, code // also used by foodProfile.js
+};

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import ProductImage from './ProductImage';
+import { ProfilePanel } from './ProfileMatch';
+import { matchProfile } from './profile';
 import ClaimCards from './ClaimCards';
 import { NutriScoreStrip, NovaBadge, additiveGrade, nutriGrade } from './foodScores';
 
@@ -134,25 +136,27 @@ function ShareButton({ product, cleanName }) {
   );
 }
 
-function Alternatives({ product, cleanName, onOpenProduct }) {
+function Alternatives({ product, cleanName, onOpenProduct, profile, match }) {
   const [items, setItems] = useState([]);
   const productId = product.product_id;
+  const avoid = profile.join(',');
 
   useEffect(() => {
     const controller = new AbortController();
     setItems([]);
     axios
-      .get(`/api/products/${productId}/alternatives`, { signal: controller.signal, timeout: 70000 })
+      .get(`/api/products/${productId}/alternatives`, { params: avoid ? { avoid } : {}, signal: controller.signal, timeout: 70000 })
       .then((res) => setItems(Array.isArray(res.data) ? res.data : []))
       .catch(() => {});
     return () => controller.abort();
-  }, [productId]);
+  }, [productId, avoid]);
 
   if (items.length === 0) return null;
+  const swap = match && (match.status === 'avoid' || match.status === 'may');
   return (
     <section className="lq-modal-section" aria-labelledby="lq-alt-heading">
       <h3 id="lq-alt-heading" className="lq-modal-h3">
-        {product.ingredients_text ? 'Fewer additives' : 'Graded options'} in {product.category}
+        {swap ? 'Fits your profile' : product.ingredients_text ? 'Fewer additives' : 'Graded options'} in {product.category}
       </h3>
       <div className="lq-alt-list">
         {items.map((alt) => {
@@ -206,7 +210,7 @@ function NotFound({ code, onScanLabel }) {
 function ProductModal({
   isOpen, onClose, product, loading, error, notFoundCode, cleanName,
   onShowHowWeGrade, onOpenProduct, onScanLabel,
-  inCompare, compareCount, onToggleCompare, onGoCompare
+  inCompare, compareCount, onToggleCompare, onGoCompare, profile, onEditProfile
 }) {
   const cardRef = useRef(null);
   const closeRef = useRef(null);
@@ -263,6 +267,7 @@ function ProductModal({
   const rawIngredients = product?.ingredients_text || null;
   const gradeInfo = additiveGrade(product?.additive_score ?? ingredients.length, Boolean(rawIngredients), ingredients.length);
   const nutri = nutriGrade(product?.nutriscore_grade);
+  const match = matchProfile(product, profile, Boolean(rawIngredients));
 
   return (
     <div className="lq-modal-backdrop" onClick={onClose}>
@@ -367,6 +372,8 @@ function ProductModal({
               </p>
             )}
 
+            <ProfilePanel match={match} onEdit={onEditProfile} />
+
             <div style={{ borderTop: '1px solid #e8eaed', paddingTop: '18px' }}>
               <ClaimCards claims={product.claims} />
 
@@ -420,7 +427,7 @@ function ProductModal({
               How are grades worked out?
             </button>
 
-            <Alternatives product={product} cleanName={cleanName} onOpenProduct={onOpenProduct} />
+            <Alternatives product={product} cleanName={cleanName} onOpenProduct={onOpenProduct} profile={profile} match={match} />
 
             <section className="lq-modal-section" aria-labelledby="lq-nutrition-heading">
               <h3 id="lq-nutrition-heading" className="lq-modal-h3">Nutrition &amp; Processing</h3>
@@ -448,8 +455,16 @@ function ProductModal({
                   {rawIngredients ? 'None listed.' : 'Unknown.'} This doesn’t mean the product is allergen-free.
                 </p>
               )}
+              {product.traces && (
+                <div className="lq-allergen-list" style={{ marginTop: '6px' }}>
+                  <span className="lq-allergen-contains">May contain:</span>
+                  {product.traces.split(', ').map((a) => (
+                    <span key={a} className="lq-allergen-chip">{a}</span>
+                  ))}
+                </div>
+              )}
               <p className="lq-score-note">
-                Scores and allergens are from Open Food Facts. Always check the packet if you have an allergy.
+                Scores are from Open Food Facts. Allergens are from Open Food Facts and the ingredient list. Always check the packet if you have an allergy.
               </p>
             </section>
 
