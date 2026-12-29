@@ -9,8 +9,12 @@ import BarcodeScanner from './BarcodeScanner';
 import FoodProfile from './FoodProfile';
 import Hero from './Hero';
 import Insights from './Insights';
+import IngredientPage from './IngredientPage';
+import BasketPage from './BasketPage';
 import { ProductShelf, EmptyShelf } from './ProductShelf';
 import { loadProfile, saveProfile } from './profile';
+import { REQUEST_TIMEOUT_MS, SORTS, fetchProducts } from './search';
+import { MAX_BASKET, addProduct, emptyBasket, forgetHistory, inBasket, loadBasket, putBack, saveBasket, swapProduct, takeOut } from './basket';
 
 // Same address as the site; in development, setupProxy.js sends /api to port 5001
 const API_BASE = '';
@@ -32,12 +36,6 @@ const FILTERS = [
   { key: 'noPalm', label: 'No palm oil' },
   { key: 'notUltra', label: 'Not ultra-processed' }
 ];
-const SORTS = [
-  { key: 'flagged', label: 'Most flagged first' },
-  { key: 'fewest', label: 'Fewest additives first' },
-  { key: 'nutri', label: 'Best Nutri-Score first' },
-  { key: 'name', label: 'Name, A to Z' }
-];
 // fits: only products that fit the food profile (its own button, next to these)
 const NO_FILTERS = { fits: false, graded: false, cleanish: false, noPalm: false, notUltra: false };
 
@@ -54,25 +52,28 @@ function cleanName(rawString) {
     .slice(0, 80) || 'Unknown Product';
 }
 
-// Render's free plan sleeps when idle; the first request can take up to ~50 s.
-const REQUEST_TIMEOUT_MS = 70000;
 const SLOW_NOTICE_AFTER_MS = 4000;
 
-// Each page has its own address, and /product/<barcode> opens a product, so links can be shared
-const TAB_PATHS = { search: '/', analytics: '/insights', scanner: '/scan', about: '/how-we-grade', compare: '/compare', profile: '/profile' };
+// Each page has its own address, so links can be shared. /product/<barcode> opens a product, and
+// /ingredient/<name> is the page of a tracked ingredient
+const TAB_PATHS = { search: '/', analytics: '/insights', scanner: '/scan', about: '/how-we-grade', compare: '/compare', profile: '/profile', basket: '/basket' };
+const pathOf = (tab, ingredient) => (tab === 'ingredient' ? `/ingredient/${ingredient}` : TAB_PATHS[tab]);
 const TAB_TITLES = {
   search: 'LabelIQ – Check additives in Indian packaged food',
   analytics: 'Insights – LabelIQ',
   scanner: 'Scan a packet – LabelIQ',
   about: 'How we grade – LabelIQ',
   compare: 'Compare products – LabelIQ',
-  profile: 'My food profile – LabelIQ'
+  profile: 'My food profile – LabelIQ',
+  basket: 'My basket – LabelIQ'
 };
 
 function parseLocation() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   const product = path.match(/^\/product\/(\d{1,20})$/);
   if (product) return { tab: 'search', productId: product[1] };
+  const ingredient = path.match(/^\/ingredient\/([a-z0-9-]{1,60})$/i);
+  if (ingredient) return { tab: 'ingredient', ingredient: ingredient[1].toLowerCase() };
   return { tab: Object.keys(TAB_PATHS).find((t) => TAB_PATHS[t] === path) || 'search' };
 }
 
@@ -86,29 +87,23 @@ function loadCompareIds() {
 }
 
 // One page of matches, starting at `offset`
-const fetchResults = async (term, { fits, ...activeFilters }, activeSort, profile, offset, signal) => {
-  const res = await axios.get(`${API_BASE}/api/search`, {
-    params: {
-      q: term,
-      sort: activeSort,
-      ...(offset ? { offset } : {}),
-      ...(fits && profile.length ? { avoid: profile.join(',') } : {}),
-      ...Object.fromEntries(Object.entries(activeFilters).filter(([, v]) => v).map(([k]) => [k, '1']))
-    },
-    timeout: REQUEST_TIMEOUT_MS,
-    signal
-  });
-  const items = Array.isArray(res.data) ? res.data : [];
-  return { items, total: Number(res.headers['x-total-count']) || offset + items.length };
-};
+const fetchResults = (term, { fits, ...activeFilters }, activeSort, profile, offset, signal) =>
+  fetchProducts({
+    q: term,
+    sort: activeSort,
+    ...(fits && profile.length ? { avoid: profile.join(',') } : {}),
+    ...Object.fromEntries(Object.entries(activeFilters).filter(([, v]) => v).map(([k]) => [k, '1']))
+  }, offset, signal);
 
 function App() {
   const [initialRoute] = useState(parseLocation);
   const [activeTab, setActiveTab] = useState(initialRoute.tab);
-  const activeTabRef = useRef(activeTab);
+  const [ingredient, setIngredient] = useState(initialRoute.ingredient || null); // the ingredient page's address
+  const [ingredientName, setIngredientName] = useState(null);
+  const pagePathRef = useRef('/'); // the page behind an open pop-up
   useEffect(() => {
-    activeTabRef.current = activeTab;
-  }, [activeTab]);
+    pagePathRef.current = pathOf(activeTab, ingredient);
+  }, [activeTab, ingredient]);
 
   const goTab = (tab) => {
     setActiveTab(tab);
@@ -186,6 +181,13 @@ function App() {
     const key = String(id);
     setCompareIds((ids) => (ids.includes(key) ? ids.filter((x) => x !== key) : ids.length >= 3 ? ids : [...ids, key]));
   };
+  // Basket and scan history, kept between visits
+  const [basket, setBasket] = useState(loadBasket);
+  useEffect(() => {
+    saveBasket(basket);
+  }, [basket]);
+  const basketCount = inBasket(basket).length;
+
   const removeCompare = (id) => setCompareIds((ids) => ids.filter((x) => x !== String(id)));
 
   const runSearch = async (searchTerm, signal, activeFilters, activeSort, activeProfile) => {
@@ -323,7 +325,7 @@ function App() {
 
   const anyFilter = Object.values(filters).some(Boolean);
 
-  const loadProduct = useCallback(async (productId) => {
+  const loadProduct = useCallback(async (productId, scanned = false) => {
     const seq = ++productSeq.current;
     setIsModalOpen(true);
     setModalLoading(true);
@@ -333,7 +335,9 @@ function App() {
 
     try {
       const res = await axios.get(`${API_BASE}/api/products/${productId}`, { timeout: REQUEST_TIMEOUT_MS });
-      if (seq === productSeq.current) setSelectedProduct(res.data);
+      if (seq !== productSeq.current) return;
+      setSelectedProduct(res.data);
+      if (scanned) setBasket((entries) => addProduct(entries, res.data));
     } catch (error) {
       if (seq !== productSeq.current) return;
       if (error.response?.status === 404 && /^\d{8,14}$/.test(productId)) {
@@ -348,12 +352,12 @@ function App() {
   }, []);
 
   // mode: 'push' adds a browser history entry, 'replace' swaps the product shown in an open pop-up
-  const openProduct = useCallback((productId, mode = 'push') => {
+  const openProduct = useCallback((productId, mode = 'push', scanned = false) => {
     if (!productId) return;
     const path = `/product/${productId}`;
     if (mode === 'push') window.history.pushState({ lqModal: true }, '', path);
     else window.history.replaceState({ lqModal: window.history.state?.lqModal === true }, '', path);
-    loadProduct(String(productId));
+    loadProduct(String(productId), scanned);
   }, [loadProduct]);
 
   const handleProductClick = (productId) => openProduct(productId, 'push');
@@ -374,7 +378,7 @@ function App() {
     setModalNotFound(null);
     if (/^\/product\//.test(window.location.pathname)) {
       if (window.history.state?.lqModal) window.history.back();
-      else window.history.replaceState(null, '', TAB_PATHS[activeTabRef.current]);
+      else window.history.replaceState(null, '', pagePathRef.current);
     }
   }, []);
 
@@ -383,6 +387,23 @@ function App() {
     resetModal();
     setActiveTab(tab);
     window.history.replaceState(null, '', TAB_PATHS[tab]);
+  };
+
+  // Added on top of an open pop-up's address, so Back returns to the product
+  const goIngredient = (slug) => {
+    resetModal();
+    if (slug !== ingredient) setIngredientName(null);
+    setIngredient(slug);
+    setActiveTab('ingredient');
+    if (window.location.pathname !== pathOf('ingredient', slug)) window.history.pushState(null, '', pathOf('ingredient', slug));
+  };
+
+  // Ingredient names are ordinary links (search engines follow them), opened here without a page load
+  const onIngredientLink = (e) => {
+    const link = e.target.closest?.('a[href^="/ingredient/"]');
+    if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    goIngredient(link.getAttribute('href').split('/')[2]);
   };
 
   const editProfile = () => (isModalOpen ? leaveModalTo('profile') : goTab('profile'));
@@ -400,6 +421,7 @@ function App() {
         setSelectedProduct(null);
         setModalError(null);
         setModalNotFound(null);
+        if (route.ingredient) setIngredient(route.ingredient);
         setActiveTab(route.tab);
       }
     };
@@ -411,8 +433,10 @@ function App() {
   useEffect(() => {
     document.title = isModalOpen && selectedProduct
       ? `${cleanName(selectedProduct.product_name)} – LabelIQ`
-      : TAB_TITLES[activeTab] || TAB_TITLES.search;
-  }, [isModalOpen, selectedProduct, activeTab]);
+      : activeTab === 'ingredient' && ingredientName
+        ? `What is ${ingredientName}? – LabelIQ`
+        : TAB_TITLES[activeTab] || TAB_TITLES.search;
+  }, [isModalOpen, selectedProduct, activeTab, ingredientName]);
 
   const shelf = QUICK_SHELVES.find((item) => item.query === activeSearchLabel.toLowerCase());
   const navButton = (tab, label) => (
@@ -427,7 +451,7 @@ function App() {
   );
 
   return (
-    <div className={compareIds.length > 0 && activeTab !== 'compare' ? 'lq-has-tray' : undefined}>
+    <div className={compareIds.length > 0 && activeTab !== 'compare' ? 'lq-has-tray' : undefined} onClickCapture={onIngredientLink}>
       <header className="lq-header">
         <div className="lq-wrap lq-header-inner">
           <button type="button" className="lq-logo" onClick={goHome} aria-label="LabelIQ home">
@@ -455,6 +479,12 @@ function App() {
             {navButton('search', 'Catalog')}
             {navButton('analytics', 'Insights')}
             {navButton('profile', 'Profile')}
+            {navButton('basket', (
+              <>
+                Basket
+                {basketCount > 0 && <span className="lq-nav-count"><span className="lq-visually-hidden">, products: </span>{basketCount}</span>}
+              </>
+            ))}
             {navButton('scanner', 'Scan')}
           </nav>
         </div>
@@ -603,9 +633,10 @@ function App() {
           <div className="lq-wrap lq-page">
             <h1 className="lq-page-title">Scan a packet</h1>
             <p className="lq-lead">
-              Start with the barcode. If we don’t know the product, photograph its ingredient list and we’ll read that instead.
+              Start with the barcode, and the product goes into <button type="button" className="lq-link" onClick={() => goTab('basket')}>your basket</button>.
+              If we don’t know it, photograph its ingredient list and we’ll read that instead.
             </p>
-            <BarcodeScanner onFound={(code) => openProduct(code, 'push')} />
+            <BarcodeScanner onFound={(code) => openProduct(code, 'push', true)} />
             <LabelScanner profile={profile} onEditProfile={editProfile} />
           </div>
         )}
@@ -614,6 +645,32 @@ function App() {
 
         {activeTab === 'profile' && (
           <FoodProfile profile={profile} onChange={changeProfile} onShowFits={showFits} onBack={() => goTab('search')} />
+        )}
+
+        {activeTab === 'basket' && (
+          <BasketPage
+            entries={basket}
+            profile={profile}
+            cleanName={cleanName}
+            onOpen={handleProductClick}
+            onTakeOut={(id) => setBasket((entries) => takeOut(entries, id))}
+            onPutBack={(id) => setBasket((entries) => putBack(entries, id))}
+            onSwap={(id, swap) => setBasket((entries) => swapProduct(entries, id, swap))}
+            onEmpty={() => setBasket(emptyBasket)}
+            onForget={() => setBasket(forgetHistory)}
+            onScan={() => goTab('scanner')}
+          />
+        )}
+
+        {activeTab === 'ingredient' && (
+          <IngredientPage
+            slug={ingredient}
+            onName={setIngredientName}
+            onAllIngredients={() => goTab('about')}
+            profile={profile}
+            cleanName={cleanName}
+            onOpen={handleProductClick}
+          />
         )}
 
         {activeTab === 'compare' && (
@@ -675,6 +732,10 @@ function App() {
         compareCount={compareIds.length}
         onToggleCompare={toggleCompare}
         onGoCompare={() => leaveModalTo('compare')}
+        inBasket={Boolean(selectedProduct) && basket.some((entry) => entry.in_basket && entry.product_id === String(selectedProduct.product_id))}
+        basketFull={basketCount >= MAX_BASKET}
+        onToggleBasket={(product, isIn) => setBasket((entries) => (isIn ? takeOut(entries, product.product_id) : addProduct(entries, product)))}
+        onGoBasket={() => leaveModalTo('basket')}
         cleanName={cleanName}
         profile={profile}
         onEditProfile={editProfile}

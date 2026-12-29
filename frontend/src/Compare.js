@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import ProductImage from './ProductImage';
 import { ProfileBadge } from './ProfileMatch';
+import { NutritionLevels } from './Nutrition';
 import { matchProfile } from './profile';
 import { additiveGrade, flagText, GradeTile, NutriScoreStrip, NovaBadge } from './foodScores';
 
@@ -91,6 +92,9 @@ function Compare({ ids, onRemove, onOpen, onBack, cleanName, profile }) {
                       ))}
                     </ul>
                   )}
+
+                  <h3>Sugar, fat and salt per 100 {p.nutrition?.drink ? 'ml' : 'g'}</h3>
+                  {p.nutrition ? <NutritionLevels nutrition={p.nutrition} /> : <p>Not available</p>}
 
                   <h3>Nutri-Score</h3>
                   <NutriScoreStrip grade={p.nutriscore_grade} />

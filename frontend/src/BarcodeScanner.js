@@ -43,6 +43,7 @@ function BarcodeScanner({ onFound }) {
     stopCamera();
     if (fromCamera) navigator.vibrate?.(60);
     setMessage('');
+    setTyped(''); // ready for the next packet
     onFound(code);
   };
 

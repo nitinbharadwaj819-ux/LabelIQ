@@ -17,7 +17,9 @@ function FlaggedList({ items, marks }) {
           <dt>{title}</dt>
           {group.map((item) => (
             <dd key={item.exact_ingredient}>
-              <strong>{item.exact_ingredient}</strong>
+              {item.slug
+                ? <a href={`/ingredient/${item.slug}`}><strong>{item.exact_ingredient}</strong></a>
+                : <strong>{item.exact_ingredient}</strong>}
               {item.note && <span>{item.note}</span>}
               {marks && !marked.has(item.exact_ingredient) && <span>Listed as an additive code on Open Food Facts.</span>}
             </dd>

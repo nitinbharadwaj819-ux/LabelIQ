@@ -5,10 +5,11 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
 const db = require('./db'); 
-const { auditIngredientText, markFlagged, getSafetyGrade, additiveScore, ADDITIVE_RULES, PALM_OIL, SUGAR_GROUP } = require('./labelAuditor');
+const { auditIngredientText, markFlagged, getSafetyGrade, additiveScore, PALM_OIL, SUGAR_GROUP } = require('./labelAuditor');
 const { looksLikeIngredients } = require('./ingredientCheck');
 const { checkClaims } = require('./claimCheck');
 const { profileFacts, fitsProfile, PROFILE_KEYS } = require('./foodProfile');
+const { INGREDIENTS, findIngredient, withSlugs } = require('./ingredientFacts');
 
 // The grade's score in SQL, matching additiveScore(): distinct flagged ingredients,
 // with all added sugars counted once.
@@ -92,11 +93,19 @@ function wordPatterns(word) {
     return [`%${escaped(singular)}%`];
 }
 
+// What a product card needs besides the SQL columns: food profile facts, and what it is high in
+const withFacts = (row) => ({ ...row, ...db.factsOf(row.product_id), high: db.nutritionOf(row.product_id)?.high || [] });
+
 app.get('/api/search', (req, res) => {
     try {
         const searchQuery = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
-        
-        if (!searchQuery) {
+        // ?ingredient=palm-oil: products that contain it, with or without a search term
+        const ingredient = req.query.ingredient === undefined ? null : findIngredient(req.query.ingredient);
+        if (req.query.ingredient !== undefined && !ingredient) {
+            return res.status(400).json({ error: 'Unknown ingredient.' });
+        }
+
+        if (!searchQuery && !ingredient) {
             return res.status(400).json({ error: 'Please provide a search term (e.g., ?q=cookie)' });
         }
 
@@ -112,7 +121,12 @@ app.get('/api/search', (req, res) => {
             conditions.push(`(${patterns.map(() => "s.words LIKE ? ESCAPE '\\'").join(' OR ')})`);
             params.push(...patterns);
         }
-        if (words.length === 0) conditions.push('0'); // only punctuation: matches nothing
+        if (searchQuery && words.length === 0) conditions.push('0'); // only punctuation: matches nothing
+        if (ingredient) {
+            conditions.push(`EXISTS (SELECT 1 FROM product_ingredients y
+                WHERE y.product_id = p.product_id AND y.exact_ingredient = ?)`);
+            params.push(ingredient.name);
+        }
 
         // Optional filters (?graded=1&cleanish=1&noPalm=1&notUltra=1). "A-B" and "no palm oil"
         // only make sense for products we could grade, so they imply graded=1.
@@ -151,7 +165,7 @@ app.get('/api/search', (req, res) => {
         // The total goes in a header so the body stays a plain list: phones can still be
         // running a cached older copy of the app that expects one.
         res.set('X-Total-Count', String(rows.length));
-        res.json(rows.slice(offset, offset + SEARCH_PAGE_SIZE).map((p) => ({ ...p, ...db.factsOf(p.product_id) })));
+        res.json(rows.slice(offset, offset + SEARCH_PAGE_SIZE).map(withFacts));
     } catch (error) {
         console.error('Search error:', error);
         res.status(500).json({ error: 'Internal server error' });
@@ -164,14 +178,15 @@ app.get('/api/search', (req, res) => {
 function catalogProduct(productId) {
     const product = db.query('SELECT * FROM products WHERE product_id = ?', [productId])[0];
     if (!product) return null;
-    product.hidden_ingredients = db.query(
+    product.hidden_ingredients = withSlugs(db.query(
         'SELECT risk_category, exact_ingredient, note FROM product_ingredients WHERE product_id = ?',
         [productId]
-    );
+    ));
     product.additive_score = additiveScore(product.hidden_ingredients);
     product.marks = markFlagged(product.ingredients_text, product.hidden_ingredients);
     product.claims = checkClaims(product, product.hidden_ingredients);
     Object.assign(product, db.factsOf(productId)); // contains, may_contain
+    product.nutrition = db.nutritionOf(productId);
     product.source = 'catalog';
     return product;
 }
@@ -207,18 +222,15 @@ app.get('/api/products/:id', liveLookupLimit, async (req, res) => {
 // ==========================================
 // 2b. ALTERNATIVES WITH FEWER ADDITIVES (same category, lower additive score)
 // ==========================================
-app.get('/api/products/:id/alternatives', (req, res) => {
-    const avoid = avoidList(req.query.avoid);
-    if (!avoid) return res.status(400).json(UNKNOWN_AVOID);
-    const product = catalogProduct(req.params.id) || cachedLookup(req.params.id);
-    if (!product || !product.category) return res.json([]);
+function alternativesFor(product, avoid) {
+    if (!product || !product.category) return [];
 
     const graded = Boolean(product.ingredients_text);
     const score = additiveScore(product.hidden_ingredients);
     // With a food profile, only suggest products that fit it. If this product doesn't fit,
     // one that does is worth suggesting even when its grade is the same.
     const swap = graded && avoid.length > 0 && !fitsProfile(product, true, avoid);
-    if (graded && score === 0 && !swap) return res.json([]); // already grade A
+    if (graded && score === 0 && !swap) return []; // already grade A
     const maxScore = !graded ? 1 : swap ? score : score - 1;
 
     const rows = db.query(
@@ -238,8 +250,54 @@ app.get('/api/products/:id/alternatives', (req, res) => {
                   p.product_name ASC`,
         [product.category, product.product_id, maxScore]
     );
-    res.json(rows.filter((p) => fitsProfile(db.factsOf(p.product_id), true, avoid)).slice(0, 4));
+    return rows.filter((p) => fitsProfile(db.factsOf(p.product_id), true, avoid)).map(withFacts);
+}
+
+app.get('/api/products/:id/alternatives', (req, res) => {
+    const avoid = avoidList(req.query.avoid);
+    if (!avoid) return res.status(400).json(UNKNOWN_AVOID);
+    res.json(alternativesFor(catalogProduct(req.params.id) || cachedLookup(req.params.id), avoid).slice(0, 4));
 });
+
+// ==========================================
+// 2c. BASKET: every product in it, with a swap that has fewer additives
+// ==========================================
+const MAX_BASKET = 40;
+
+app.post('/api/basket', (req, res) => {
+    const { ids, avoid: avoidKeys = '' } = req.body || {};
+    if (!Array.isArray(ids) || ids.length > MAX_BASKET || !ids.every((id) => typeof id === 'string' && /^\d{1,20}$/.test(id))) {
+        return res.status(400).json({ error: `Send up to ${MAX_BASKET} barcodes.` });
+    }
+    const avoid = avoidList(avoidKeys);
+    if (!avoid) return res.status(400).json(UNKNOWN_AVOID);
+
+    const taken = new Set(ids); // never suggest something already in the basket, or the same swap twice
+    const items = [];
+    for (const id of new Set(ids)) {
+        // A live lookup the server has since forgotten is left out: the page has its own copy
+        const product = catalogProduct(id) || cachedLookup(id);
+        if (!product) continue;
+        // Fewer additives, but not at the price of being high in something this product isn't
+        const swap = alternativesFor(product, avoid).find((p) => !taken.has(p.product_id)
+            && !(product.nutrition && p.high.some((nutrient) => !product.nutrition.high.includes(nutrient)))) || null;
+        if (swap) taken.add(swap.product_id);
+        items.push({ ...basketItem(product), swap });
+    }
+    res.json(items);
+});
+
+function basketItem(product) {
+    const { product_id, product_name, brand, category, image_url, photo_url, contains, may_contain } = product;
+    return {
+        product_id, product_name, brand, category, image_url, photo_url, contains, may_contain,
+        has_ingredients: product.ingredients_text ? 1 : 0,
+        flag_count: product.hidden_ingredients.length,
+        risk_count: product.additive_score,
+        flagged: product.hidden_ingredients.map(({ exact_ingredient, slug }) => ({ name: exact_ingredient, slug })),
+        high: product.nutrition?.high || []
+    };
+}
 
 // ==========================================
 // 3. ANALYTICS: FLAGGED INGREDIENTS BY BRAND
@@ -315,6 +373,7 @@ app.post('/api/audit-label', (req, res) => {
 
     const report = auditIngredientText(ingredientsText);
     report.marks = markFlagged(ingredientsText, report.flagged_additives);
+    report.flagged_additives = withSlugs(report.flagged_additives);
     // Optional front-of-pack text ("No added sugar, Multigrain") to check against this list
     const frontText = typeof req.body?.frontText === 'string' ? req.body.frontText.slice(0, 2000) : '';
     report.claims = frontText.trim()
@@ -327,8 +386,35 @@ app.post('/api/audit-label', (req, res) => {
 // ==========================================
 // 6. LIST OF TRACKED ADDITIVES ("How we grade" page)
 // ==========================================
-const RULES_LIST = ADDITIVE_RULES.map(({ name, category, note }) => ({ name, category, note }));
+const productCounts = new Map(db.query(
+    'SELECT exact_ingredient AS name, COUNT(DISTINCT product_id) AS n FROM product_ingredients GROUP BY exact_ingredient'
+).map((row) => [row.name, row.n]));
+const RULES_LIST = INGREDIENTS.map(({ slug, name, category, note }) =>
+    ({ slug, name, category, note, product_count: productCounts.get(name) || 0 }));
 app.get('/api/rules', (req, res) => res.json(RULES_LIST));
+
+// ==========================================
+// 6b. ONE TRACKED INGREDIENT (its page also lists products, through /api/search?ingredient=)
+// ==========================================
+const GRADED_COUNT = db.query("SELECT COUNT(*) AS n FROM products WHERE ingredients_text != ''")[0].n;
+
+app.get('/api/ingredients/:slug', (req, res) => {
+    const ingredient = findIngredient(req.params.slug);
+    if (!ingredient) return res.status(404).json({ error: 'Ingredient not found' });
+    const { slug, title, name, category, labels, what, why, know = null, source = null } = ingredient;
+    // The kinds of food it is in most, ignoring categories with a single product
+    const found_in = db.query(
+        `SELECT p.category, COUNT(DISTINCT p.product_id) AS products
+         FROM products p JOIN product_ingredients pi ON pi.product_id = p.product_id
+         WHERE pi.exact_ingredient = ? AND p.category NOT IN ('', 'Groceries')
+         GROUP BY p.category HAVING products >= 2
+         ORDER BY products DESC, p.category LIMIT 5`, [name]
+    );
+    res.json({
+        slug, title, category, labels, what, why, know, source, found_in,
+        product_count: productCounts.get(name) || 0, graded_count: GRADED_COUNT
+    });
+});
 
 // ==========================================
 // 7. REPORT A PROBLEM WITH A PRODUCT
@@ -389,6 +475,15 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) =>
 function pageMeta(req) {
     const origin = `${req.protocol}://${req.get('host')}`;
     const meta = { url: origin + req.path, image: `${origin}/logo512.png` };
+    if (req.path.startsWith('/ingredient/')) {
+        const ingredient = findIngredient(req.path.split('/')[2]);
+        if (!ingredient) return { ...meta, status: 404 };
+        const count = productCounts.get(ingredient.name) || 0;
+        meta.url = `${origin}/ingredient/${ingredient.slug}`;
+        meta.title = `What is ${ingredient.title}? | LabelIQ`;
+        meta.description = `${ingredient.what} ${count === 0 ? '' : `See the ${count} Indian packaged ${count === 1 ? 'food' : 'foods'} on LabelIQ that ${count === 1 ? 'contains' : 'contain'} it.`}`.trim();
+        return meta;
+    }
     const match = req.path.match(/^\/product\/(\d{1,20})\/?$/);
     const product = match && (catalogProduct(match[1]) || cachedLookup(match[1]));
     if (!product) return meta;
@@ -433,14 +528,30 @@ function renderIndex(req, res) {
     setMeta('property', 'og:image', meta.image);
     setMeta('property', 'og:url', meta.url);
     setMeta('name', 'twitter:card', 'summary');
-    res.set('Cache-Control', 'no-cache').type('html').send(html);
+    // One address per page for search engines, however it was reached
+    if (meta.title) html = html.replace('</head>', `<link rel="canonical" href="${escapeHtml(meta.url)}"/></head>`);
+    res.status(meta.status || 200).set('Cache-Control', 'no-cache').type('html').send(html);
 }
+
+// For search engines: the pages worth finding, which are the ones with something to read
+const SITEMAP_PATHS = [
+    '/', '/insights', '/scan', '/how-we-grade',
+    ...INGREDIENTS.map((item) => `/ingredient/${item.slug}`),
+    ...db.query("SELECT product_id FROM products WHERE ingredients_text != '' ORDER BY product_id").map((p) => `/product/${p.product_id}`)
+];
+app.get('/sitemap.xml', (req, res) => {
+    const origin = `${req.protocol}://${req.get('host')}`;
+    const urls = SITEMAP_PATHS.map((page) => `<url><loc>${escapeHtml(origin + page)}</loc></url>`).join('\n');
+    res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+});
+app.get('/robots.txt', (req, res) => {
+    res.type('text/plain').send(`User-agent: *\nDisallow: /api/\nSitemap: ${req.protocol}://${req.get('host')}/sitemap.xml\n`);
+});
 
 if (fs.existsSync(BUILD_DIR)) {
     app.use(express.static(BUILD_DIR, { index: false }));
     app.get('/{*path}', renderIndex);
 }
-
 
 // Never send stack traces to visitors
 app.use((err, req, res, next) => {

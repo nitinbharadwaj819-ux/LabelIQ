@@ -4,6 +4,8 @@ const { auditIngredientText, markFlagged, additiveScore } = require('./labelAudi
 const { looksLikeIngredients } = require('./ingredientCheck');
 const { checkClaims } = require('./claimCheck');
 const { profileFacts, allergenNames } = require('./foodProfile');
+const { nutritionLevels } = require('./nutrition');
+const { withSlugs } = require('./ingredientFacts');
 const { gradingText, cleanAllergens } = require('./db');
 
 const API = 'https://world.openfoodfacts.org/api/v2/product/';
@@ -39,11 +41,11 @@ function englishCategory(tags) {
     return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-// Per-100 g values used to check claims like "high protein" ('' when missing or implausible)
-function per100g(nutriments, key, limit) {
+// Per-100 g values for nutrition levels and claims like "high protein" ('' when missing or implausible)
+function per100g(nutriments, key, limit, digits = 1) {
     const value = Number(nutriments?.[`${key}_100g`]);
     return nutriments?.[`${key}_100g`] != null && Number.isFinite(value) && value >= 0 && value <= limit
-        ? String(Math.round(value * 10) / 10) : '';
+        ? String(Number(value.toFixed(digits))) : '';
 }
 
 function toProduct(code, raw) {
@@ -71,17 +73,19 @@ function toProduct(code, raw) {
         proteins_100g: per100g(raw.nutriments, 'proteins', 100),
         saturated_fat_100g: per100g(raw.nutriments, 'saturated-fat', 100),
         energy_kcal_100g: per100g(raw.nutriments, 'energy-kcal', 900),
+        salt_100g: per100g(raw.nutriments, 'salt', 100, 2),
         ingredients_unreadable: unreadable ? '1' : '',
         source: 'openfoodfacts'
     };
     product.hidden_ingredients = product.ingredients_text
-        ? auditIngredientText(gradingText(product)).flagged_additives.map(({ risk_category, exact_ingredient, note }) =>
-            ({ risk_category, exact_ingredient, note }))
+        ? withSlugs(auditIngredientText(gradingText(product)).flagged_additives.map(({ risk_category, exact_ingredient, note }) =>
+            ({ risk_category, exact_ingredient, note })))
         : [];
     const { contains, may_contain } = profileFacts(
         product.ingredients_text && gradingText(product), product.hidden_ingredients, product
     );
     Object.assign(product, { contains, may_contain, allergens: allergenNames(contains), traces: allergenNames(may_contain) });
+    product.nutrition = nutritionLevels(product);
     product.additive_score = additiveScore(product.hidden_ingredients);
     product.marks = markFlagged(product.ingredients_text, product.hidden_ingredients);
     product.claims = checkClaims(product, product.hidden_ingredients);

@@ -59,12 +59,37 @@ function HowWeGrade({ onBack }) {
         </p>
         <p>
           <strong>An A is not the same as healthy.</strong> A product can have no tracked additives and still be
-          high in sugar, salt or fat, which is why the Nutri-Score is shown next to the additive grade.
+          high in sugar, salt or fat, so we show those levels and the Nutri-Score next to the additive grade.
         </p>
         <p>
           The grade counts additives; it is <strong>not</strong> a safety rating. Every additive on the list is
-          permitted by FSSAI, and the grade does not consider how much of each is used. It also says nothing
-          about calories, salt or fat. For that, look at the Nutri-Score below.
+          permitted by FSSAI, and the grade does not consider how much of each is used.
+        </p>
+        <p>
+          <strong>My basket</strong> gets a grade on the same scale: the average number of tracked additives per
+          product, rounded to the nearest whole number. Products without an ingredient list aren’t counted.
+        </p>
+      </section>
+
+      <section>
+        <h2>Sugar, fat and salt</h2>
+        <p>
+          When Open Food Facts has the figures from the nutrition table, we show sugar in teaspoons (4 g each) and
+          whether the product is high in sugar, saturated fat or salt. India is still working on its own warning
+          label for packets, so for now “high” uses the{' '}
+          <a href="https://www.gov.scot/publications/supporting-healthy-choices-framework-voluntary-action/pages/13/" target="_blank" rel="noreferrer">limits
+          from the UK’s traffic light labels</a>:
+        </p>
+        <ul>
+          <li><strong>Food:</strong> more than 22.5 g of sugar, 5 g of saturated fat or 1.5 g of salt in 100 g.</li>
+          <li>
+            <strong>Drinks:</strong> more than 11.25 g of sugar, 2.5 g of saturated fat or 0.75 g of salt in 100 ml, or
+            more than 13.5 g, 3 g or 0.9 g in a 250 ml glass.
+          </li>
+        </ul>
+        <p>
+          The sugar figure is all the sugar in the product, including what is naturally in milk and fruit. The
+          figures are typed in by volunteers, so ones that can’t be right are left out.
         </p>
       </section>
 
@@ -94,7 +119,8 @@ function HowWeGrade({ onBack }) {
               <ul>
                 {items.map((rule) => (
                   <li key={rule.name}>
-                    <strong>{rule.name}</strong>: {rule.note}
+                    <a href={`/ingredient/${rule.slug}`}><strong>{rule.name}</strong></a>: {rule.note}
+                    {rule.product_count > 0 && ` In ${rule.product_count} ${rule.product_count === 1 ? 'product' : 'products'}.`}
                   </li>
                 ))}
               </ul>

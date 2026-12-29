@@ -7,6 +7,7 @@ const { DatabaseSync } = require('node:sqlite');
 const { auditIngredientText } = require('./labelAuditor');
 const { looksLikeIngredients } = require('./ingredientCheck');
 const { profileFacts, allergenNames } = require('./foodProfile');
+const { nutritionLevels } = require('./nutrition');
 
 const DATA_DIR = path.join(__dirname, '..', 'data-pipeline');
 
@@ -83,7 +84,7 @@ function searchable(text) {
 
 const COLUMNS = ['product_id', 'product_name', 'brand', 'category', 'quantity', 'ingredients_text',
     'additives', 'image_url', 'nutriscore_grade', 'nova_group', 'allergens', 'traces', 'labels',
-    'sugars_100g', 'proteins_100g', 'saturated_fat_100g', 'energy_kcal_100g', 'ingredients_unreadable', 'photo_url'];
+    'sugars_100g', 'proteins_100g', 'saturated_fat_100g', 'energy_kcal_100g', 'salt_100g', 'ingredients_unreadable', 'photo_url'];
 
 // Clean product photos (background removed) made by data-pipeline/packshots.py, served at /photos/.
 // Products without one use their Open Food Facts photo.
@@ -104,6 +105,7 @@ const addFlag = database.prepare('INSERT INTO product_ingredients VALUES (?, ?, 
 
 const products = readCsv('products.csv');
 const facts = new Map(); // barcode -> what a food profile can match (foodProfile.js)
+const nutrition = new Map(); // barcode -> sugar, fat and salt levels (nutrition.js)
 let flagCount = 0;
 for (const product of products) {
     product.allergens = cleanAllergens(product.allergens);
@@ -119,6 +121,8 @@ for (const product of products) {
     product.allergens = allergenNames(found.contains);
     product.traces = allergenNames(found.may_contain);
 
+    nutrition.set(product.product_id, nutritionLevels({ ...product, hidden_ingredients: flags }));
+
     addProduct.run(...COLUMNS.map((c) => product[c]));
     // Spaces at both ends let the search ask for a whole word
     addSearch.run(product.product_id, ` ${searchable(`${product.product_name} ${product.brand} ${product.category}`)} `);
@@ -133,8 +137,10 @@ console.log(`Loaded ${products.length} products and graded them (${flagCount} ad
 
 const factsOf = (productId) => facts.get(productId) || { contains: {}, may_contain: {} };
 
+const nutritionOf = (productId) => nutrition.get(productId) || null;
+
 function query(sql, params = []) {
     return database.prepare(sql).all(...params);
 }
 
-module.exports = { query, factsOf, searchable, gradingText, cleanAllergens, PHOTOS_DIR };
+module.exports = { query, factsOf, nutritionOf, searchable, gradingText, cleanAllergens, PHOTOS_DIR };

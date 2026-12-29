@@ -35,6 +35,10 @@
 | --- | --- |
 | ![Product pop-up with its grade and marked ingredient list](docs/screenshots/product.png) | ![Three products compared side by side](docs/screenshots/compare.png) |
 
+| Basket grade and swaps | Ingredient pages |
+| --- | --- |
+| ![A basket with one grade and a swap for each product](docs/screenshots/basket.png) | ![Palm oil: what it is, why it is used and how common it is](docs/screenshots/ingredient.png) |
+
 | Label scanner | Insights |
 | --- | --- |
 | ![Label scanner grading an ingredient list](docs/screenshots/scanner.png) | ![Most flagged brands and products](docs/screenshots/insights.png) |
@@ -54,6 +58,8 @@
 
 - **Additive grade (A–F)** for every product with a readable English ingredient list, alongside its Nutri-Score, NOVA processing level and allergens.
 - **Marked ingredient lists:** the list as printed, with each flagged ingredient highlighted where it stands and named in plain words ("627" is a flavour enhancer).
+- **Sugar in teaspoons:** how much sugar is in 100 g, a glass or the whole pack, and a warning when a product is high in sugar, saturated fat or salt. The additive grade doesn't count these, so an A-graded product can still carry a warning.
+- **Ingredient pages:** each of the 32 tracked ingredients has its own page (`/ingredient/palm-oil`) with what it is, why it's used, its other names, sourced health notes and every product that contains it.
 - **Claim vs. Reality:** front-of-pack promises such as "No added sugar" or "Multigrain" checked against the ingredients and nutrition table, and marked Misleading, Half-truth or Verified.
 - **Fewer additives:** up to 4 products in the same category with a better additive grade.
 - **Compare** up to 3 products side by side.
@@ -66,6 +72,7 @@
 
 ### Personal and shareable
 
+- **My basket:** every barcode scanned is saved to a basket, which gets one grade for the whole shop, a count of the sugary products and a swap with fewer additives where there is one. Products taken out stay in the scan history. Both are stored only in the browser.
 - **My food profile:** pick from 14 allergens and 6 other ingredients to avoid, and every product, barcode and label scan is checked against them. The profile is stored only in the browser.
 - **Shareable links:** every product has its own address (`/product/<barcode>`) with a link preview.
 - **Installable app** with an offline copy of the interface, a responsive layout, keyboard and screen-reader support, and reduced-motion support.
@@ -99,7 +106,7 @@ Design decisions worth knowing:
 - **One service:** Express serves both the API and the built React app, so there is a single deployment and no cross-origin setup.
 - **No database server:** the catalog is small and read-only, so it is loaded from `products.csv` into memory. Changing a grading rule only needs a restart, not a migration.
 - **One set of grading rules:** `backend/labelAuditor.js` grades the catalog, live lookups and scanned labels, and generates the "How we grade" page, so they always agree.
-- **Private by default:** photos are read on the device, and the food profile and compare list are kept in `localStorage`. There are no accounts.
+- **Private by default:** photos are read on the device, and the food profile, basket and compare list are kept in `localStorage`. There are no accounts.
 
 ## Getting started
 
@@ -148,6 +155,8 @@ The backend suite runs on Node's built-in test runner and never calls Open Food 
 | `labelAuditor.test.js` | Grading rules and ingredient parsing |
 | `marks.test.js` | Positions of flagged ingredients in the text, across the whole catalog, and the home page packets |
 | `foodProfile.test.js` | Allergen and avoided-ingredient detection |
+| `nutrition.test.js` | Sugar, fat and salt levels, teaspoons, drinks and implausible figures |
+| `ingredients.test.js` | Ingredient pages, sitemap, basket API and the basket's own logic |
 | `search.test.js` | Search, sorting, filters and paging |
 | `api.test.js` | API endpoints |
 
@@ -176,7 +185,7 @@ The parser handles how Indian labels are written:
 - Common label spellings are matched, e.g. `vegetable fat (palm)`, `palm kernel oil`, `mono & di-glycerides` and `partially hydrogenated oils`, but not `non-hydrogenated` or vitamin `palmitate`.
 - Each ingredient counts once, even when it matches more than one pattern.
 
-All added sugars together count as one towards the grade, so a biscuit with sugar, liquid glucose and invert syrup counts 1 for sugar, not 3 (each is still listed). An A means no tracked additives, not "healthy": a product can still be high in sugar, salt or fat, so the Nutri-Score is shown next to the grade.
+All added sugars together count as one towards the grade, so a biscuit with sugar, liquid glucose and invert syrup counts 1 for sugar, not 3 (each is still listed). An A means no tracked additives, not "healthy": a product can still be high in sugar, salt or fat, so those levels and the Nutri-Score are shown next to the grade.
 
 Text that doesn't read like an ingredient list is not graded (`backend/ingredientCheck.js`). This catches garbled photo text, licence numbers, marketing copy and nutrition tables that were entered as the ingredient list, which would otherwise get a clean A because no additives were found in them.
 
@@ -185,6 +194,22 @@ Text that doesn't read like an ingredient list is not graded (`backend/ingredien
 ### Marked ingredient lists
 
 `markFlagged()` in `backend/labelAuditor.js` returns the start and end of each flagged ingredient in the original text, and the frontend highlights those ranges. It uses the same patterns as the grader. In the catalog it locates 1,522 of the 1,539 flagged ingredients; the other 17 come only from Open Food Facts' own additive codes, and are listed below the text with a note.
+
+### Sugar, fat and salt
+
+`backend/nutrition.js` turns the per-100 g figures into teaspoons (4 g each) and high, medium or low levels. India's own front-of-pack warning label is still being drafted, so the limits are the [UK's traffic light ones](https://www.gov.scot/publications/supporting-healthy-choices-framework-voluntary-action/pages/13/):
+
+| High means more than | Sugar | Saturated fat | Salt |
+| --- | --- | --- | --- |
+| Food, per 100 g | 22.5 g | 5 g | 1.5 g |
+| Drinks, per 100 ml | 11.25 g | 2.5 g | 0.75 g |
+| Drinks, per 250 ml glass | 13.5 g | 3 g | 0.9 g |
+
+Whether something is a drink is worked out from its category, name and pack size, so squash, malt powder and cooking oil are judged as food. The figures are typed in by volunteers, so impossible ones are left out: more than 100 g in 100 g, more energy in the sugar than in the product, a salty mango drink, or 0 g of sugar in something that lists sugar. A missing figure is never shown as low. 969 of the 1,578 products have at least one level, and 100 of the 284 A-graded products are high in something.
+
+### Basket grade
+
+The basket's grade is the average number of tracked additives per product, rounded, on the same A to F scale. Products without an ingredient list aren't counted. A swap is the best-graded product in the same category that isn't already in the basket, fits the food profile and isn't high in anything the original isn't.
 
 ### Claim vs. Reality
 
@@ -211,19 +236,21 @@ It can still miss an allergen, so the site always tells people to read the packe
 
 | Method | Path | Returns |
 | --- | --- | --- |
-| GET | `/api/search?q=chips` | 20 products matching the name, brand or category. Optional: `sort` (`flagged` by default, `fewest`, `nutri`, `name`), `offset=20` for the next page, and the filters `graded=1`, `cleanish=1` (grade A–B), `noPalm=1`, `notUltra=1` and `avoid=milk,palm-oil` (only products that fit a food profile). The `X-Total-Count` header holds the number of matches |
-| GET | `/api/products/:id` | One product with its flagged ingredients, Claim vs. Reality cards (`claims`), Nutri-Score, NOVA group, allergens, where the flagged ingredients are in the text (`marks`), and what a food profile can match (`contains`, `may_contain`). Barcodes not in the catalog are looked up live on Open Food Facts (`source: "openfoodfacts"`) |
+| GET | `/api/search?q=chips` | 20 products matching the name, brand or category. Optional: `sort` (`flagged` by default, `fewest`, `nutri`, `name`), `offset=20` for the next page, and the filters `graded=1`, `cleanish=1` (grade A–B), `noPalm=1`, `notUltra=1` and `avoid=milk,palm-oil` (only products that fit a food profile). `ingredient=palm-oil` lists the products that contain a tracked ingredient, with or without `q`. Each product's `high` lists what it is high in. The `X-Total-Count` header holds the number of matches |
+| GET | `/api/products/:id` | One product with its flagged ingredients, Claim vs. Reality cards (`claims`), sugar, fat and salt levels (`nutrition`), Nutri-Score, NOVA group, allergens, where the flagged ingredients are in the text (`marks`), and what a food profile can match (`contains`, `may_contain`). Barcodes not in the catalog are looked up live on Open Food Facts (`source: "openfoodfacts"`) |
 | GET | `/api/products/:id/alternatives` | Up to 4 products in the same category with a lower additive score. With `avoid=`, only ones that fit the profile |
+| POST | `/api/basket` | For `{ "ids": ["8901063139190"], "avoid": "palm-oil" }` (up to 40 barcodes, `avoid` optional): each product's score, flagged ingredients and levels, with a `swap` or `null` |
 | GET | `/api/analytics/brands` | Brands ranked by average flagged additives per product (3+ graded products) |
 | GET | `/api/analytics/top-flagged` | The 10 products with the most flagged additives |
-| GET | `/api/rules` | Every tracked ingredient with its group and explanation |
+| GET | `/api/rules` | Every tracked ingredient with its group, explanation, page address (`slug`) and product count |
+| GET | `/api/ingredients/:slug` | One tracked ingredient: what it is, why it's used, other names, health note with its source, and how common it is. Also found by number, e.g. `ins-627` |
 | POST | `/api/audit-label` | Grades `{ "ingredientsText": "...", "frontText": "..." }`; `frontText` (optional) is fact-checked into `claims`. Also returns `marks`, `contains` and `may_contain` |
 | POST | `/api/report` | Logs a problem report: `{ "productId", "reason", "note" }` |
 | GET | `/api/health` | Health check |
 
 All API routes are rate limited (120 requests a minute per IP; 20 live barcode lookups a minute; 10 reports an hour). Live lookups are cached for a day.
 
-Page addresses: `/`, `/insights`, `/scan`, `/how-we-grade`, `/compare`, `/profile` and `/product/<barcode>`. The server fills in each product page's title and link-preview tags, so shared links show the product.
+Page addresses: `/`, `/insights`, `/scan`, `/basket`, `/how-we-grade`, `/compare`, `/profile`, `/ingredient/<name>` and `/product/<barcode>`. The server fills in the title, description and link-preview tags of product and ingredient pages, so shared links and search results show what they are about. `/sitemap.xml` lists every ingredient and graded product for search engines, and `/robots.txt` points to it.
 
 ## Data pipeline
 
@@ -231,9 +258,9 @@ Page addresses: `/`, `/insights`, `/scan`, `/how-we-grade`, `/compare`, `/profil
 
 Product data comes from [Open Food Facts](https://world.openfoodfacts.org), a free, volunteer-built food database, © Open Food Facts contributors, under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
 
-`data-pipeline/off_import.py` streams the Open Food Facts Parquet export (about 4 GB, not in Git), keeps products sold in India, cleans names, brands, categories and ingredient text, keeps front-of-pack labels and per-100 g sugar, protein, saturated fat and energy, and writes `data-pipeline/products.csv` (1,578 products, about 480 KB). That CSV is the only data file the app needs.
+`data-pipeline/off_import.py` streams the Open Food Facts Parquet export (about 4 GB, not in Git), keeps products sold in India, cleans names, brands, categories and ingredient text, keeps front-of-pack labels and per-100 g sugar, protein, saturated fat, salt and energy, and writes `data-pipeline/products.csv` (1,578 products, about 485 KB). That CSV is the only data file the app needs.
 
-Coverage: 809 products have a readable English ingredient list and are graded, 1,360 have a photo, 578 have a Nutri-Score and 775 have a NOVA group.
+Coverage: 809 products have a readable English ingredient list and are graded, 1,360 have a photo, 578 have a Nutri-Score, 775 have a NOVA group and 966 have a sugar figure.
 
 ### Refresh the data
 
@@ -270,6 +297,8 @@ backend/
   db.js                  Loads products.csv into in-memory SQLite and grades each product
   labelAuditor.js        Grading rules, ingredient-list parser and marked positions
   ingredientCheck.js     Decides whether text reads like an ingredient list
+  nutrition.js           Sugar in teaspoons, and high / medium / low levels
+  ingredientFacts.js     What the ingredient pages say, with sources
   claimCheck.js          Front-of-pack claims checked against the ingredients
   foodProfile.js         Allergens and avoided ingredients in a product
   liveLookup.js          Live Open Food Facts lookup for barcodes not in the catalog
@@ -284,6 +313,9 @@ frontend/
   src/ProductModal.js    Product pop-up and report form
   src/MarkedText.js      Ingredient list with the flagged ingredients marked
   src/FlaggedList.js     Flagged ingredients, grouped and explained
+  src/Nutrition.js       Teaspoons of sugar, and high / medium / low levels
+  src/IngredientPage.js  Page for one tracked ingredient
+  src/BasketPage.js      Basket grade, swaps and scan history (storage in basket.js)
   src/ClaimCards.js      Claim vs. Reality cards
   src/BarcodeScanner.js  Camera, photo and typed barcode lookup
   src/LabelScanner.js    Label photo reading and pasted text
@@ -311,6 +343,8 @@ Problem reports sent from the site are written to the server log as single `[REP
 ## Limitations
 
 - Only products with an English ingredient list on Open Food Facts can be graded. Open Food Facts entries can be incomplete or out of date.
+- Sugar, fat and salt levels need the nutrition table on Open Food Facts, and sugar figures include what is naturally in milk and fruit.
+- The basket and scan history hold products found by barcode; a scanned label isn't added, because its text has no product name. They stay in one browser and aren't synced between devices.
 - Claims are only found when they appear in the product name, its Open Food Facts labels or scanned front-of-pack text, so many products have no claim card.
 - OCR accuracy depends on the photo. Crop closely around the ingredient list and use good light.
 - LabelIQ is for general information only and is not medical or dietary advice.

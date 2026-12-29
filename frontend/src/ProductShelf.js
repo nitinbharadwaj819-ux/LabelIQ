@@ -3,6 +3,7 @@ import ProductImage from './ProductImage';
 import { ProfileBadge } from './ProfileMatch';
 import { matchProfile } from './profile';
 import { GradeTile, NutriLetter, additiveGrade, flagText, nutriGrade, novaGroup } from './foodScores';
+import { HighIn } from './Nutrition';
 import { byLine } from './words';
 
 function ShelfItem({ product, profile, cleanName, onOpen }) {
@@ -40,6 +41,7 @@ function ShelfItem({ product, profile, cleanName, onOpen }) {
           {byLine(product)}
         </p>
         <ProfileBadge match={matchProfile(product, profile, graded)} />
+        <HighIn high={product.high} />
         {(nutriGrade(product.nutriscore_grade) || ultra) && (
           <p className="lq-item-scores">
             <NutriLetter grade={product.nutriscore_grade} />

@@ -26,6 +26,7 @@ OUTPUT_FIELDS = [
     'product_id', 'product_name', 'brand', 'category', 'quantity', 'ingredients_text',
     'additives', 'image_url', 'nutriscore_grade', 'nova_group', 'allergens',
     'labels', 'sugars_100g', 'proteins_100g', 'saturated_fat_100g', 'energy_kcal_100g',
+    'salt_100g',
 ]
 
 
@@ -67,21 +68,25 @@ def front_image_url(code, images):
 
 
 def nutrition(nutriments):
-    """Per-100 g values used to check front-of-pack claims such as "high protein"."""
+    """Per-100 g values (per 100 ml for drinks): sugar, fat and salt levels, and claims like "high protein"."""
     per_100g = {n['name']: n['100g'] for n in (nutriments or []) if n.get('100g') is not None}
     kcal = per_100g.get('energy-kcal')
     if kcal is None:
         kj = per_100g.get('energy-kj', per_100g.get('energy'))
         kcal = kj / 4.184 if kj is not None else None
+    salt = per_100g.get('salt')
+    if salt is None and per_100g.get('sodium') is not None:
+        salt = per_100g['sodium'] * 2.5
 
-    def amount(value, limit):
-        return f'{round(value, 1):g}' if value is not None and 0 <= value <= limit else ''
+    def amount(value, limit, digits=1):
+        return f'{round(value, digits):g}' if value is not None and 0 <= value <= limit else ''
 
     return {
         'sugars_100g': amount(per_100g.get('sugars'), 100),
         'proteins_100g': amount(per_100g.get('proteins'), 100),
         'saturated_fat_100g': amount(per_100g.get('saturated-fat'), 100),
         'energy_kcal_100g': amount(kcal, 900),
+        'salt_100g': amount(salt, 100, 2),
     }
 
 

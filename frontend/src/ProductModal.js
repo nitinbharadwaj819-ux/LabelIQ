@@ -6,6 +6,7 @@ import { matchProfile } from './profile';
 import ClaimCards from './ClaimCards';
 import MarkedText from './MarkedText';
 import FlaggedList from './FlaggedList';
+import { HighIn, NutritionPanel } from './Nutrition';
 import { byLine, lowerFirst } from './words';
 import { NutriScoreStrip, NovaBadge, NutriLetter, GradeTile, additiveGrade, flagText } from './foodScores';
 
@@ -170,6 +171,7 @@ function Alternatives({ product, cleanName, onOpenProduct, profile, match }) {
               <span className="lq-row-text">
                 <strong>{cleanName(alt.product_name)}</strong>
                 <span className="lq-muted">{alt.brand}</span>
+                <HighIn high={alt.high} />
                 <NutriLetter grade={alt.nutriscore_grade} />
               </span>
               <GradeTile grade={additiveGrade(Number(alt.risk_count) || 0, true).grade} />
@@ -209,7 +211,8 @@ function NotFound({ code, onScanLabel }) {
 function ProductModal({
   isOpen, onClose, product, loading, error, notFoundCode, cleanName,
   onShowHowWeGrade, onOpenProduct, onScanLabel,
-  inCompare, compareCount, onToggleCompare, onGoCompare, profile, onEditProfile
+  inCompare, compareCount, onToggleCompare, onGoCompare,
+  inBasket, basketFull, onToggleBasket, onGoBasket, profile, onEditProfile
 }) {
   const cardRef = useRef(null);
   const closeRef = useRef(null);
@@ -297,6 +300,15 @@ function ProductModal({
                 <div className="lq-modal-actions">
                   <button
                     type="button"
+                    className={`lq-chip ${inBasket ? 'is-on' : ''}`}
+                    aria-pressed={inBasket}
+                    onClick={() => onToggleBasket(product, inBasket)}
+                    disabled={!inBasket && basketFull}
+                  >
+                    {inBasket ? 'In my basket' : basketFull ? 'Basket is full' : 'Add to basket'}
+                  </button>
+                  <button
+                    type="button"
                     className={`lq-chip ${inCompare ? 'is-on' : ''}`}
                     aria-pressed={inCompare}
                     onClick={() => onToggleCompare(product.product_id)}
@@ -308,6 +320,7 @@ function ProductModal({
                   {inCompare && compareCount >= 2 && (
                     <button type="button" className="lq-link" onClick={onGoCompare}>Compare {compareCount} products</button>
                   )}
+                  {inBasket && <button type="button" className="lq-link" onClick={onGoBasket}>See my basket</button>}
                 </div>
               </div>
             </div>
@@ -316,6 +329,7 @@ function ProductModal({
               <span className="lq-strip-text">
                 <span className="lq-strip-label">{rawIngredients ? 'Additive grade' : 'Not graded'}</span>
                 <strong>{flagText(Boolean(rawIngredients), ingredients.length)}</strong>
+                <HighIn high={product.nutrition?.high} />
               </span>
               <NutriLetter grade={product.nutriscore_grade} />
             </div>
@@ -328,6 +342,8 @@ function ProductModal({
               )}
 
               <ProfilePanel match={match} onEdit={onEditProfile} />
+
+              <NutritionPanel nutrition={product.nutrition} />
 
               <section aria-labelledby="lq-list-heading">
                 <h3 id="lq-list-heading">What the packet says</h3>
@@ -358,7 +374,7 @@ function ProductModal({
               <Alternatives product={product} cleanName={cleanName} onOpenProduct={onOpenProduct} profile={profile} match={match} />
 
               <section aria-labelledby="lq-nutrition-heading">
-                <h3 id="lq-nutrition-heading">Nutrition, processing and allergens</h3>
+                <h3 id="lq-nutrition-heading">Nutri-Score, processing and allergens</h3>
                 <dl className="lq-facts">
                   <div>
                     <dt>Nutri-Score</dt>
