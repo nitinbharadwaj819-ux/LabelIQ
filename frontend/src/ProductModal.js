@@ -6,6 +6,8 @@ import { matchProfile } from './profile';
 import ClaimCards from './ClaimCards';
 import MarkedText from './MarkedText';
 import FlaggedList from './FlaggedList';
+import AddList from './AddList';
+import { addedHere, validBarcode } from './addedLists';
 import { HighIn, NutritionPanel } from './Nutrition';
 import { byLine, lowerFirst } from './words';
 import { NutriScoreStrip, NovaBadge, NutriLetter, GradeTile, additiveGrade, flagText } from './foodScores';
@@ -17,7 +19,7 @@ const REPORT_REASONS = [
   { value: 'other', label: 'Something else' }
 ];
 
-function ReportProblem({ productId }) {
+function ReportProblem({ productId, onOpenFoodFacts }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
@@ -57,7 +59,7 @@ function ReportProblem({ productId }) {
     }
   };
 
-  const fixOnOpenFoodFacts = reason === 'ingredients' || reason === 'photo';
+  const fixOnOpenFoodFacts = onOpenFoodFacts && (reason === 'ingredients' || reason === 'photo');
 
   return (
     <form className="lq-report-form" onSubmit={submit}>
@@ -183,52 +185,68 @@ function Alternatives({ product, cleanName, onOpenProduct, profile, match }) {
   );
 }
 
-function NotFound({ code, onScanLabel }) {
+function NotFound({ code, onAddList }) {
+  if (!validBarcode(code)) {
+    return (
+      <div className="lq-notfound">
+        <h2 id="lq-modal-title">{code} isn’t a valid barcode</h2>
+        <p>One of the digits doesn’t add up. Check the number under the bars, or scan it with the camera.</p>
+      </div>
+    );
+  }
   return (
     <div className="lq-notfound">
-      <h2 id="lq-modal-title">Barcode {code} isn’t listed yet</h2>
+      <h2 id="lq-modal-title">You’re the first to scan this one</h2>
       <p>
-        We couldn’t find this barcode in LabelIQ or on Open Food Facts, the open database LabelIQ uses.
+        Barcode {code} isn’t in LabelIQ or on Open Food Facts yet. Photograph its ingredient list and we’ll grade it
+        now, and save it for the next person who scans it.
       </p>
       <div className="lq-actions">
-        <button type="button" className="lq-btn-primary" onClick={onScanLabel}>
-          Scan the ingredient label instead
-        </button>
+        <button type="button" className="lq-btn-primary" onClick={onAddList}>Photograph the ingredients</button>
         <a
-          className="lq-btn-secondary"
+          className="lq-link"
           href={`https://world.openfoodfacts.org/cgi/product.pl?type=search_or_add&action=process&code=${code}`}
           target="_blank"
           rel="noreferrer"
         >
-          Add it to Open Food Facts
+          Add it to Open Food Facts too
         </a>
       </div>
-      <p className="lq-muted">Adding a product needs a free Open Food Facts account. Once it has an ingredient list, LabelIQ can grade it.</p>
     </div>
   );
 }
 
 function ProductModal({
   isOpen, onClose, product, loading, error, notFoundCode, cleanName,
-  onShowHowWeGrade, onOpenProduct, onScanLabel,
+  onShowHowWeGrade, onOpenProduct, onListAdded,
   inCompare, compareCount, onToggleCompare, onGoCompare,
   inBasket, basketFull, onToggleBasket, onGoBasket, profile, onEditProfile
 }) {
   const cardRef = useRef(null);
+  const [addingTo, setAddingTo] = useState(null); // barcode whose ingredient list is being added
   const closeRef = useRef(null);
 
-  // Focus the dialog on open, keep Tab inside it, close on Escape,
-  // stop the page behind from scrolling, and return focus on close.
+  // Focus the dialog on open, stop the page behind from scrolling, and return focus on close
   useEffect(() => {
     if (!isOpen) return undefined;
     const previouslyFocused = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     closeRef.current?.focus();
+    return () => {
+      setAddingTo(null);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.();
+    };
+  }, [isOpen]);
 
+  // Keep Tab inside the dialog. Escape leaves the camera first, then the dialog.
+  useEffect(() => {
+    if (!isOpen) return undefined;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        onClose();
+        if (addingTo) setAddingTo(null);
+        else onClose();
         return;
       }
       if (e.key !== 'Tab' || !cardRef.current) return;
@@ -247,12 +265,8 @@ function ProductModal({
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-      previouslyFocused?.focus?.();
-    };
-  }, [isOpen, onClose]);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose, addingTo]);
 
   if (!isOpen) return null;
 
@@ -261,17 +275,24 @@ function ProductModal({
   const gradeInfo = additiveGrade(product?.additive_score ?? ingredients.length, Boolean(rawIngredients), ingredients.length);
   const match = matchProfile(product, profile, Boolean(rawIngredients));
 
+  const visitorList = product?.list_added === '1'; // photographed by a visitor
+  const visitorProduct = product?.product_added === '1'; // and not on Open Food Facts at all
+  const shownId = product ? String(product.product_id) : notFoundCode;
+  const adding = Boolean(addingTo) && addingTo === shownId && !loading;
+  const addList = () => setAddingTo(shownId);
+
   return (
-    <div className="lq-modal-backdrop" onClick={onClose}>
+    <div className="lq-modal-backdrop" onClick={adding ? undefined : onClose}>
       <div
-        className="lq-modal-card"
+        className={`lq-modal-card ${adding ? 'is-adding' : ''}`}
         ref={cardRef}
         role="dialog"
         aria-modal="true"
         {...(product || notFoundCode ? { 'aria-labelledby': 'lq-modal-title' } : { 'aria-label': 'Product details' })}
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="lq-modal-close" onClick={onClose} aria-label="Close" ref={closeRef}>
+        <button type="button" className="lq-modal-close" onClick={adding ? () => setAddingTo(null) : onClose}
+          aria-label={adding ? 'Back to the product' : 'Close'} ref={closeRef}>
           ×
         </button>
 
@@ -279,9 +300,24 @@ function ProductModal({
 
         {error && <p className="lq-notice is-bad" role="alert">{error}</p>}
 
-        {!loading && notFoundCode && <NotFound code={notFoundCode} onScanLabel={onScanLabel} />}
+        {adding && (
+          <AddList
+            key={shownId}
+            productId={shownId}
+            name={visitorProduct ? product.product_name : ''}
+            askName={!product || visitorProduct}
+            text={visitorList ? rawIngredients : ''}
+            onSaved={(saved) => {
+              setAddingTo(null);
+              onListAdded(saved);
+              closeRef.current?.focus();
+            }}
+          />
+        )}
 
-        {!loading && !error && product && (
+        {!adding && !loading && notFoundCode && <NotFound code={notFoundCode} onAddList={addList} />}
+
+        {!adding && !loading && !error && product && (
           <>
             <div className="lq-modal-top">
               <div className="lq-modal-photo">
@@ -335,29 +371,45 @@ function ProductModal({
             </div>
 
             <div className="lq-modal-body">
+              {!rawIngredients && (
+                <section className="lq-add-prompt" aria-labelledby="lq-add-heading">
+                  <h3 id="lq-add-heading">Got the packet with you?</h3>
+                  <p>
+                    {product.ingredients_unreadable
+                      ? 'The ingredient text we have can’t be read, so we can’t grade this product. '
+                      : 'We don’t have an English ingredient list for this product, so we can’t grade it. '}
+                    Photograph the list and you’ll see the grade right away.
+                  </p>
+                  <button type="button" className="lq-btn-primary" onClick={addList}>Photograph the ingredients</button>
+                </section>
+              )}
+
               {product.source === 'openfoodfacts' && (
                 <p className="lq-notice">
                   This product isn’t in the LabelIQ catalog yet, so we looked it up on Open Food Facts and graded it with the same rules.
                 </p>
               )}
 
-              <ProfilePanel match={match} onEdit={onEditProfile} />
+              <ProfilePanel match={match} onEdit={onEditProfile} scanned={visitorList} />
 
               <NutritionPanel nutrition={product.nutrition} />
 
-              <section aria-labelledby="lq-list-heading">
-                <h3 id="lq-list-heading">What the packet says</h3>
-                {rawIngredients ? (
+              {rawIngredients && (
+                <section aria-labelledby="lq-list-heading">
+                  <h3 id="lq-list-heading">What the packet says</h3>
                   <MarkedText text={rawIngredients} marks={product.marks} />
-                ) : (
-                  <p className="lq-notice">
-                    {product.ingredients_unreadable
-                      ? 'The ingredient text we have can’t be read. It looks like a blurry photo or a nutrition table, so we can’t grade this product. '
-                      : 'We don’t have an English ingredient list for this product, so we can’t grade it. '}
-                    <button type="button" className="lq-link" onClick={onScanLabel}>Scan the label on the packet</button>
-                  </p>
-                )}
-              </section>
+                  {visitorList && (
+                    <p className="lq-muted lq-visitor-list">
+                      {addedHere(product.product_id)
+                        ? 'You added this list from a photo. '
+                        : 'A visitor added this list from a photo, and we haven’t checked it against the packet. '}
+                      {addedHere(product.product_id) && (
+                        <button type="button" className="lq-link" onClick={addList}>Correct it</button>
+                      )}
+                    </p>
+                  )}
+                </section>
+              )}
 
               {rawIngredients && (
                 <section aria-labelledby="lq-flagged-heading">
@@ -404,14 +456,18 @@ function ProductModal({
 
               {product.product_id && (
                 <section className="lq-modal-end">
-                  <p className="lq-muted">
-                    Data from{' '}
-                    <a href={`https://world.openfoodfacts.org/product/${product.product_id}`} target="_blank" rel="noreferrer">
-                      Open Food Facts
-                    </a>
-                    . If something is wrong, you can correct it there.
-                  </p>
-                  <ReportProblem key={product.product_id} productId={product.product_id} />
+                  {visitorProduct ? (
+                    <p className="lq-muted">A visitor added this product. It isn’t on Open Food Facts yet.</p>
+                  ) : (
+                    <p className="lq-muted">
+                      {visitorList ? 'Everything except the ingredient list is from' : 'Data from'}{' '}
+                      <a href={`https://world.openfoodfacts.org/product/${product.product_id}`} target="_blank" rel="noreferrer">
+                        Open Food Facts
+                      </a>
+                      . If something is wrong, you can correct it there.
+                    </p>
+                  )}
+                  <ReportProblem key={product.product_id} productId={product.product_id} onOpenFoodFacts={!visitorList} />
                 </section>
               )}
             </div>

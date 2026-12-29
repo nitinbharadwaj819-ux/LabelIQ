@@ -68,6 +68,7 @@
 ### Check any packet
 
 - **Barcode scanning** with the camera, from a photo, or by typing the number. Barcodes outside the catalog are looked up live on Open Food Facts.
+- **Add a missing ingredient list:** when a scanned product has no ingredient list, or nobody knows the barcode, the camera opens with a crop box to photograph the list. The visitor checks the text, sees the grade right away, and the list is stored for everyone who scans that product next.
 - **Label scanner:** photograph or paste an ingredient list. Text recognition runs in the browser, so the photo never leaves the device.
 
 ### Personal and shareable
@@ -84,7 +85,7 @@
 | --- | --- |
 | Frontend | React 19 (Create React App), plain CSS, axios, Tesseract.js for in-browser OCR, ZXing for barcodes, a hand-written service worker |
 | Backend | Node.js 24, Express 5, helmet (security headers and CSP), express-rate-limit |
-| Database | Node's built-in `node:sqlite`, in memory, loaded from a CSV at startup |
+| Database | Node's built-in `node:sqlite`, in memory, loaded from a CSV at startup; Postgres (or a local file) for ingredient lists added by visitors |
 | Data pipeline | Python 3 with pyarrow; Swift and Apple Vision for product photos |
 | Testing and CI | Node's built-in test runner, GitHub Actions |
 | Hosting | Render (`render.yaml`) |
@@ -97,6 +98,7 @@ flowchart LR
   CSV -->|loaded and graded at startup| DB[(In-memory SQLite)]
   DB --> API[Express API]
   LIVE[Open Food Facts API] -->|barcodes not in the catalog| API
+  PG[(Postgres)] <-->|ingredient lists added by visitors| API
   API <-->|JSON| APP[React app]
   APP --- OCR[Barcode reading and OCR in the browser]
 ```
@@ -104,9 +106,9 @@ flowchart LR
 Design decisions worth knowing:
 
 - **One service:** Express serves both the API and the built React app, so there is a single deployment and no cross-origin setup.
-- **No database server:** the catalog is small and read-only, so it is loaded from `products.csv` into memory. Changing a grading rule only needs a restart, not a migration.
+- **No database server for the catalog:** it is small and only changes with a data refresh, so it is loaded from `products.csv` into memory. Changing a grading rule only needs a restart, not a migration. Only what visitors add needs a database, and the site keeps working when that is down.
 - **One set of grading rules:** `backend/labelAuditor.js` grades the catalog, live lookups and scanned labels, and generates the "How we grade" page, so they always agree.
-- **Private by default:** photos are read on the device, and the food profile, basket and compare list are kept in `localStorage`. There are no accounts.
+- **Private by default:** photos are read on the device (only the text of an added ingredient list is sent), and the food profile, basket and compare list are kept in `localStorage`. There are no accounts.
 
 ## Getting started
 
@@ -140,7 +142,8 @@ All are optional.
 | --- | --- | --- |
 | `PORT` | `5001` | Port the server listens on |
 | `TRUST_PROXY` | not set | Number of proxies in front of the server (`1` on Render), so rate limits use the visitor's real IP |
-| `LABELIQ_OFFLINE` | not set | Set to `1` to turn off live Open Food Facts lookups (used by the tests) |
+| `DATABASE_URL` | not set | Postgres connection string for the ingredient lists visitors add. Without it they go to `data/added-lists.json` |
+| `LABELIQ_OFFLINE` | not set | Set to `1` to turn off live Open Food Facts lookups and keep added lists in memory only (used by the tests) |
 
 ## Testing
 
@@ -157,6 +160,7 @@ The backend suite runs on Node's built-in test runner and never calls Open Food 
 | `foodProfile.test.js` | Allergen and avoided-ingredient detection |
 | `nutrition.test.js` | Sugar, fat and salt levels, teaspoons, drinks and implausible figures |
 | `ingredients.test.js` | Ingredient pages, sitemap, basket API and the basket's own logic |
+| `addedLists.test.js` | Adding and correcting ingredient lists, storing them, the crop box and tidying a photo's text |
 | `search.test.js` | Search, sorting, filters and paging |
 | `api.test.js` | API endpoints |
 
@@ -211,6 +215,20 @@ Whether something is a drink is worked out from its category, name and pack size
 
 The basket's grade is the average number of tracked additives per product, rounded, on the same A to F scale. Products without an ingredient list aren't counted. A swap is the best-graded product in the same category that isn't already in the basket, fits the food profile and isn't high in anything the original isn't.
 
+### Ingredient lists added by visitors
+
+1. The photo is cropped and read in the browser. `frontend/src/labelText.js` cuts off the heading and anything after the list, and corrects words where i, l and 1 were mixed up ("Paimolein", "lodised").
+2. The visitor compares the text with the packet, types a name if the barcode is new, and saves. The server refuses text that doesn't read like an ingredient list, barcodes with a wrong check digit, and products that already have a list.
+3. The list is stored by `backend/addedLists.js`, then graded with the same rules as every other product.
+
+Nobody has checked these lists, so the product page says a visitor added it. They are left out of the food profile filter, suggested swaps, Insights and the sitemap. Only the device that added a list can correct it. To remove a bad one, delete its row and restart the server:
+
+```sql
+DELETE FROM added_lists WHERE product_id = '8901234567890';
+```
+
+When a data refresh brings the product's own list from Open Food Facts, that one is used instead.
+
 ### Claim vs. Reality
 
 `backend/claimCheck.js` is a table of 18 claim rules. Claims are read only from the product name, its Open Food Facts labels (such as `no-added-sugar`) and front-of-pack text from the scanner; the evidence is read only from the ingredient list (split into top-level items with their position and percentage, with "no added X" statements removed) and per-100 g nutrition. For example:
@@ -237,7 +255,8 @@ It can still miss an allergen, so the site always tells people to read the packe
 | Method | Path | Returns |
 | --- | --- | --- |
 | GET | `/api/search?q=chips` | 20 products matching the name, brand or category. Optional: `sort` (`flagged` by default, `fewest`, `nutri`, `name`), `offset=20` for the next page, and the filters `graded=1`, `cleanish=1` (grade A–B), `noPalm=1`, `notUltra=1` and `avoid=milk,palm-oil` (only products that fit a food profile). `ingredient=palm-oil` lists the products that contain a tracked ingredient, with or without `q`. Each product's `high` lists what it is high in. The `X-Total-Count` header holds the number of matches |
-| GET | `/api/products/:id` | One product with its flagged ingredients, Claim vs. Reality cards (`claims`), sugar, fat and salt levels (`nutrition`), Nutri-Score, NOVA group, allergens, where the flagged ingredients are in the text (`marks`), and what a food profile can match (`contains`, `may_contain`). Barcodes not in the catalog are looked up live on Open Food Facts (`source: "openfoodfacts"`) |
+| GET | `/api/products/:id` | One product with its flagged ingredients, Claim vs. Reality cards (`claims`), sugar, fat and salt levels (`nutrition`), Nutri-Score, NOVA group, allergens, where the flagged ingredients are in the text (`marks`), and what a food profile can match (`contains`, `may_contain`). Barcodes not in the catalog are looked up live on Open Food Facts (`source: "openfoodfacts"`). `list_added` is `"1"` when a visitor added the ingredient list |
+| POST | `/api/products/:id/ingredients` | Stores an ingredient list for a product without one: `{ "ingredientsText", "productName", "editKey" }`. `productName` is needed only for unknown barcodes; `editKey` is 32 random hex digits that allow the same device to correct the list later. Returns the graded product, `409` if it already has a list and `422` if the text isn't an ingredient list |
 | GET | `/api/products/:id/alternatives` | Up to 4 products in the same category with a lower additive score. With `avoid=`, only ones that fit the profile |
 | POST | `/api/basket` | For `{ "ids": ["8901063139190"], "avoid": "palm-oil" }` (up to 40 barcodes, `avoid` optional): each product's score, flagged ingredients and levels, with a `swap` or `null` |
 | GET | `/api/analytics/brands` | Brands ranked by average flagged additives per product (3+ graded products) |
@@ -248,7 +267,7 @@ It can still miss an allergen, so the site always tells people to read the packe
 | POST | `/api/report` | Logs a problem report: `{ "productId", "reason", "note" }` |
 | GET | `/api/health` | Health check |
 
-All API routes are rate limited (120 requests a minute per IP; 20 live barcode lookups a minute; 10 reports an hour). Live lookups are cached for a day.
+All API routes are rate limited (120 requests a minute per IP; 20 live barcode lookups a minute; 20 added ingredient lists and 10 reports an hour). Live lookups are cached for a day.
 
 Page addresses: `/`, `/insights`, `/scan`, `/basket`, `/how-we-grade`, `/compare`, `/profile`, `/ingredient/<name>` and `/product/<barcode>`. The server fills in the title, description and link-preview tags of product and ingredient pages, so shared links and search results show what they are about. `/sitemap.xml` lists every ingredient and graded product for search engines, and `/robots.txt` points to it.
 
@@ -302,6 +321,7 @@ backend/
   claimCheck.js          Front-of-pack claims checked against the ingredients
   foodProfile.js         Allergens and avoided ingredients in a product
   liveLookup.js          Live Open Food Facts lookup for barcodes not in the catalog
+  addedLists.js          Stores ingredient lists added by visitors (Postgres or a file)
   *.test.js              Tests
 frontend/
   public/cutouts/        Packets with transparent backgrounds, for the home page
@@ -319,6 +339,9 @@ frontend/
   src/ClaimCards.js      Claim vs. Reality cards
   src/BarcodeScanner.js  Camera, photo and typed barcode lookup
   src/LabelScanner.js    Label photo reading and pasted text
+  src/AddList.js         Photograph, check and save a missing ingredient list
+  src/PhotoCropper.js    Camera with a crop box (its maths in crop.js)
+  src/readPhoto.js       Text recognition (tidied up by labelText.js)
   src/FoodProfile.js     My food profile page (options in profile.js, results in ProfileMatch.js)
   src/Compare.js         Side-by-side comparison
   src/Insights.js        Most flagged brands and products
@@ -338,14 +361,21 @@ render.yaml              Render deployment
 
 The repo includes a Render Blueprint (`render.yaml`): one free Node web service that runs `npm run build` and `npm start`, with `/api/health` as the health check. Pushing to `main` redeploys it.
 
-Problem reports sent from the site are written to the server log as single `[REPORT]` lines (Render dashboard → Logs, search `[REPORT]`). No IP address or personal data is stored.
+Render's free plan wipes the disk whenever the service restarts or wakes up, so ingredient lists added by visitors need a Postgres database:
+
+1. Create a free project on [Neon](https://neon.com/pricing), whose free plan doesn't expire. (Render's own free Postgres is [deleted after 30 days](https://render.com/docs/free).)
+2. Copy its connection string.
+3. In the Render dashboard, open the service → Environment, add `DATABASE_URL` with that string, and save. The table is created on the first start.
+
+Each added list is also written to the log as an `[ADDED LIST]` line. Problem reports sent from the site are written to the server log as single `[REPORT]` lines (Render dashboard → Logs, search `[REPORT]`). No IP address or personal data is stored.
 
 ## Limitations
 
-- Only products with an English ingredient list on Open Food Facts can be graded. Open Food Facts entries can be incomplete or out of date.
+- Products need an English ingredient list, from Open Food Facts or a visitor's photo, to be graded. Open Food Facts entries can be incomplete or out of date.
 - Sugar, fat and salt levels need the nutrition table on Open Food Facts, and sugar figures include what is naturally in milk and fruit.
 - The basket and scan history hold products found by barcode; a scanned label isn't added, because its text has no product name. They stay in one browser and aren't synced between devices.
 - Claims are only found when they appear in the product name, its Open Food Facts labels or scanned front-of-pack text, so many products have no claim card.
+- Ingredient lists added by visitors aren't reviewed, so they can contain mistakes.
 - OCR accuracy depends on the photo. Crop closely around the ingredient list and use good light.
 - LabelIQ is for general information only and is not medical or dietary advice.
 

@@ -54,7 +54,7 @@ export function ProfilePanel({ match, onEdit, scanned = false }) {
         <p>
           <span aria-hidden="true">{ICONS[match.status]}</span>{' '}
           {match.status === 'unknown'
-            ? 'We can’t check this product because we don’t have a readable ingredient list. Scan the label on the packet instead.'
+            ? 'We can’t check this product because we don’t have a readable ingredient list. Check the packet instead.'
             : `Nothing you avoid was found in ${scanned ? 'this text' : 'the ingredient list'}.`}
         </p>
       ) : (

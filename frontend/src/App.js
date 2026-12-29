@@ -166,6 +166,7 @@ function App() {
   const [modalLoading, setModalLoading] = useState(false);
   const [modalError, setModalError] = useState(null);
   const [modalNotFound, setModalNotFound] = useState(null); // barcode that is nowhere to be found
+  const scannedRef = useRef(null); // the barcode last scanned, which belongs in the basket
   const productSeq = useRef(0); // ignore replies for products the user has moved away from
 
   // Compare list (up to 3), kept between visits
@@ -327,6 +328,7 @@ function App() {
 
   const loadProduct = useCallback(async (productId, scanned = false) => {
     const seq = ++productSeq.current;
+    scannedRef.current = scanned ? String(productId) : null;
     setIsModalOpen(true);
     setModalLoading(true);
     setModalError(null);
@@ -350,6 +352,18 @@ function App() {
       if (seq === productSeq.current) setModalLoading(false);
     }
   }, []);
+
+  // The visitor photographed the ingredient list of the product on screen
+  const showAddedList = (product) => {
+    setModalNotFound(null);
+    setSelectedProduct(product);
+    const id = String(product.product_id);
+    setBasket((entries) => {
+      const entry = entries.find((e) => e.product_id === id);
+      if (entry ? entry.in_basket : scannedRef.current === id) return addProduct(entries, product);
+      return entries;
+    });
+  };
 
   // mode: 'push' adds a browser history entry, 'replace' swaps the product shown in an open pop-up
   const openProduct = useCallback((productId, mode = 'push', scanned = false) => {
@@ -634,7 +648,7 @@ function App() {
             <h1 className="lq-page-title">Scan a packet</h1>
             <p className="lq-lead">
               Start with the barcode, and the product goes into <button type="button" className="lq-link" onClick={() => goTab('basket')}>your basket</button>.
-              If we don’t know it, photograph its ingredient list and we’ll read that instead.
+              If it has no ingredient list yet, photograph the one on the packet and we’ll grade it and save it for everyone.
             </p>
             <BarcodeScanner onFound={(code) => openProduct(code, 'push', true)} />
             <LabelScanner profile={profile} onEditProfile={editProfile} />
@@ -727,7 +741,7 @@ function App() {
         notFoundCode={modalNotFound}
         onShowHowWeGrade={showHowWeGrade}
         onOpenProduct={(id) => openProduct(id, 'replace')}
-        onScanLabel={() => leaveModalTo('scanner')}
+        onListAdded={showAddedList}
         inCompare={Boolean(selectedProduct) && compareIds.includes(String(selectedProduct.product_id))}
         compareCount={compareIds.length}
         onToggleCompare={toggleCompare}

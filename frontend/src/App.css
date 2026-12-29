@@ -829,6 +829,50 @@ span.lq-row-photo { background: var(--wall-pale); }
 .lq-reading-page section ul.lq-grade-key { padding: 0; list-style: none; }
 .lq-grade-key li { display: flex; align-items: center; gap: 14px; }
 
+/* ===== Adding an ingredient list: camera, crop box, check ===== */
+.lq-add-prompt { padding: 22px 24px 24px; background: var(--mark); border-radius: 16px; }
+.lq-add-prompt .lq-btn-primary { margin-top: 16px; }
+.lq-visitor-list { margin-top: 10px; }
+.lq-visitor-list .lq-link { padding: 0; }
+
+.lq-add { padding: 30px 32px 32px; }
+.lq-add h2 { padding-right: 44px; font-size: 30px; font-weight: 800; outline: none; }
+.lq-add-preview { display: block; max-width: 100%; max-height: 200px; margin-top: 16px; border-radius: 8px; }
+.lq-add form > .lq-muted, .lq-add form > .lq-notice { margin-top: 12px; }
+
+.lq-add-camera { display: flex; flex-direction: column; height: min(92vh, 760px); height: min(92dvh, 760px); background: var(--ink); color: #ffffff; }
+.lq-add-camera h2 { padding: 21px 70px 0 24px; font-size: 24px; font-weight: 700; }
+.lq-add-camera :focus-visible, .lq-add-camera .lq-file:focus-within { outline-color: var(--mark); }
+.is-adding { overflow-x: hidden; }
+
+.lq-crop { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.lq-crop-help { padding: 6px 24px 14px; }
+.lq-crop-stage { display: grid; flex: 1; place-items: center; min-height: 0; overflow: hidden; background: #150c38; container-type: size; }
+.lq-crop-frame { position: relative; overflow: hidden; }
+.lq-crop-frame img, .lq-crop-frame video { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+.lq-crop-box { position: absolute; border: 2px solid #ffffff; box-shadow: 0 0 0 2000px rgba(21, 12, 56, 0.55); cursor: move; touch-action: none; }
+.lq-crop-corner { position: absolute; width: 48px; height: 48px; padding: 0; background: none; border: 0; touch-action: none; }
+.lq-crop-corner::after { content: ''; position: absolute; width: 26px; height: 26px; border: 0 solid var(--mark); }
+.lq-crop-corner.is-left { left: -14px; }
+.lq-crop-corner.is-right { right: -14px; }
+.lq-crop-corner.is-top { top: -14px; }
+.lq-crop-corner.is-bottom { bottom: -14px; }
+.lq-crop-corner.is-left::after { left: 9px; border-left-width: 6px; }
+.lq-crop-corner.is-right::after { right: 9px; border-right-width: 6px; }
+.lq-crop-corner.is-top::after { top: 9px; border-top-width: 6px; }
+.lq-crop-corner.is-bottom::after { bottom: 9px; border-bottom-width: 6px; }
+.lq-crop-corner.is-left.is-top, .lq-crop-corner.is-right.is-bottom { cursor: nwse-resize; }
+.lq-crop-corner.is-right.is-top, .lq-crop-corner.is-left.is-bottom { cursor: nesw-resize; }
+
+.lq-crop-buttons { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 104px; padding: 14px 24px max(14px, env(safe-area-inset-bottom)); }
+.lq-crop-buttons > .lq-link { flex: 1; cursor: pointer; }
+.lq-crop-buttons > .lq-link:last-child { text-align: right; }
+.lq-crop-buttons .lq-btn-primary { background: var(--mark); border-color: var(--mark); color: var(--ink); }
+.lq-crop-buttons .lq-btn-primary:hover:not(:disabled) { background: #ffffff; border-color: #ffffff; }
+.lq-shutter { flex-shrink: 0; width: 72px; height: 72px; padding: 0; background: var(--mark); border: 5px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 4px #ffffff; }
+.lq-shutter:active:not(:disabled) { background: #ffffff; }
+
 /* ===== Scan ===== */
 .lq-barcode { margin-top: 32px; }
 .lq-barcode h2, .lq-scan-input h2, .lq-insights h2 { font-size: 27px; font-weight: 700; }
@@ -980,6 +1024,15 @@ span.lq-row-photo { background: var(--wall-pale); }
   .lq-modal-strip strong { font-size: 18px; }
   .lq-modal-body { padding: 22px 16px 28px; }
   .lq-notfound { padding: 28px 16px; }
+  .lq-add { padding: 26px 16px 28px; }
+  .lq-add h2 { font-size: 26px; }
+  .lq-modal-card.is-adding { max-height: none; }
+  .lq-modal-card.is-adding:has(.lq-add) { max-height: 94vh; }
+  .lq-add-camera { height: 100vh; height: 100dvh; }
+  .lq-modal-card.is-adding:has(.lq-add-camera) { border-radius: 0; }
+  .lq-crop-help { padding-inline: 16px; }
+  .lq-add-camera h2 { padding-left: 16px; }
+  .lq-crop-buttons { padding-inline: 16px; }
   .lq-flagged-group { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
   .lq-flagged dt, .lq-flagged dd { grid-column: 1; grid-row: auto; }
   .lq-flagged dt { font-size: 19px; }

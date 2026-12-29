@@ -21,3 +21,6 @@ data-pipeline/*.csv
 # full-size photo downloads for packshots.py, and its compiled tool
 data-pipeline/photo-originals/
 data-pipeline/packshot
+
+# ingredient lists added while running on a computer
+data/

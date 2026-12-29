@@ -11,3 +11,5 @@ services:
         value: "24"
       - key: TRUST_PROXY
         value: "1"
+      - key: DATABASE_URL # Postgres for ingredient lists added by visitors, set in the dashboard
+        sync: false

@@ -14,6 +14,7 @@ const { INGREDIENTS, findIngredient, withSlugs } = require('./ingredientFacts');
 // The grade's score in SQL, matching additiveScore(): distinct flagged ingredients,
 // with all added sugars counted once.
 const SCORE_SQL = `COUNT(DISTINCT CASE WHEN pi.risk_category = '${SUGAR_GROUP}' THEN '${SUGAR_GROUP}' ELSE pi.exact_ingredient END)`;
+const { openStore, hashKey } = require('./addedLists');
 const { lookupBarcode, cachedLookup, isBarcode } = require('./liveLookup');
 
 const app = express();
@@ -144,7 +145,7 @@ app.get('/api/search', (req, res) => {
 
         const matches = db.query(
             `SELECT p.product_id, p.product_name, p.brand, p.category, p.image_url, p.photo_url,
-                    p.nutriscore_grade, p.nova_group,
+                    p.nutriscore_grade, p.nova_group, p.list_added,
                     p.ingredients_text != '' AS has_ingredients,
                     COUNT(DISTINCT pi.exact_ingredient) AS flag_count,
                     ${SCORE_SQL} AS risk_count
@@ -158,8 +159,9 @@ app.get('/api/search', (req, res) => {
             params
         );
 
+        // A list read from a photo can miss a word, so it is never promised to fit a food profile
         const rows = avoid.length
-            ? matches.filter((p) => fitsProfile(db.factsOf(p.product_id), p.has_ingredients, avoid))
+            ? matches.filter((p) => !p.list_added && fitsProfile(db.factsOf(p.product_id), p.has_ingredients, avoid))
             : matches;
 
         // The total goes in a header so the body stays a plain list: phones can still be
@@ -241,7 +243,7 @@ function alternativesFor(product, avoid) {
                 ${SCORE_SQL} AS risk_count
          FROM products p
          LEFT JOIN product_ingredients pi ON p.product_id = pi.product_id
-         WHERE p.category = ? AND p.ingredients_text != '' AND p.product_id != ?
+         WHERE p.category = ? AND p.ingredients_text != '' AND p.list_added = '' AND p.product_id != ?
          GROUP BY p.product_id
          HAVING risk_count <= ?
          ORDER BY risk_count ASC,
@@ -309,7 +311,7 @@ app.get('/api/analytics/brands', (req, res) => {
                 SELECT p.brand, p.product_id, COUNT(pi.exact_ingredient) AS hidden_ingredients_count
                 FROM products p
                 LEFT JOIN product_ingredients pi ON p.product_id = pi.product_id
-                WHERE p.brand != '' AND p.ingredients_text != ''
+                WHERE p.brand != '' AND p.ingredients_text != '' AND p.list_added = ''
                 GROUP BY p.brand, p.product_id
             ),
             BrandAverages AS (
@@ -343,6 +345,7 @@ app.get('/api/analytics/top-flagged', (req, res) => {
                    GROUP_CONCAT(DISTINCT pi.exact_ingredient) AS flagged_ingredients_list
             FROM products p
             JOIN product_ingredients pi ON p.product_id = pi.product_id
+            WHERE p.list_added = ''
             GROUP BY p.product_id, p.product_name, p.brand
             HAVING risk_types_found >= 1
             ORDER BY total_flagged DESC, risk_types_found DESC
@@ -386,17 +389,16 @@ app.post('/api/audit-label', (req, res) => {
 // ==========================================
 // 6. LIST OF TRACKED ADDITIVES ("How we grade" page)
 // ==========================================
-const productCounts = new Map(db.query(
-    'SELECT exact_ingredient AS name, COUNT(DISTINCT product_id) AS n FROM product_ingredients GROUP BY exact_ingredient'
-).map((row) => [row.name, row.n]));
-const RULES_LIST = INGREDIENTS.map(({ slug, name, category, note }) =>
-    ({ slug, name, category, note, product_count: productCounts.get(name) || 0 }));
-app.get('/api/rules', (req, res) => res.json(RULES_LIST));
+const productCount = (name) =>
+    db.query('SELECT COUNT(DISTINCT product_id) AS n FROM product_ingredients WHERE exact_ingredient = ?', [name])[0].n;
+const rulesList = () => INGREDIENTS.map(({ slug, name, category, note }) =>
+    ({ slug, name, category, note, product_count: productCount(name) }));
+app.get('/api/rules', (req, res) => res.json(rulesList()));
 
 // ==========================================
 // 6b. ONE TRACKED INGREDIENT (its page also lists products, through /api/search?ingredient=)
 // ==========================================
-const GRADED_COUNT = db.query("SELECT COUNT(*) AS n FROM products WHERE ingredients_text != ''")[0].n;
+const gradedCount = () => db.query("SELECT COUNT(*) AS n FROM products WHERE ingredients_text != ''")[0].n;
 
 app.get('/api/ingredients/:slug', (req, res) => {
     const ingredient = findIngredient(req.params.slug);
@@ -412,8 +414,91 @@ app.get('/api/ingredients/:slug', (req, res) => {
     );
     res.json({
         slug, title, category, labels, what, why, know, source, found_in,
-        product_count: productCounts.get(name) || 0, graded_count: GRADED_COUNT
+        product_count: productCount(name), graded_count: gradedCount()
     });
+});
+
+// ==========================================
+// 6c. ADD THE INGREDIENT LIST OF A PRODUCT THAT HAS NONE
+// ==========================================
+// The photo is read in the browser; only the text is sent here. The list is graded, stored
+// (addedLists.js) and shown to everyone, marked as added by a visitor.
+const addedLists = openStore();
+
+async function loadAddedLists() {
+    const lists = await addedLists.all();
+    for (const list of lists) db.applyAddedList(list);
+    if (lists.length) console.log(`Added ${lists.length} ingredient lists from visitors.`);
+}
+
+// The last digit of a barcode is a checksum, so a mistyped number is caught
+function validBarcode(code) {
+    if (!isBarcode(code)) return false;
+    const digits = [...code].reverse().map(Number);
+    const sum = digits.slice(1).reduce((total, digit, i) => total + digit * (i % 2 === 0 ? 3 : 1), 0);
+    return (10 - (sum % 10)) % 10 === digits[0];
+}
+
+const oneLine = (value) => value.replace(/[\u0000-\u001f\u007f<>]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+app.post('/api/products/:id/ingredients', rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'You’ve added a lot of lists. Please wait an hour and try again.' }
+}), async (req, res) => {
+    const productId = req.params.id;
+    const { ingredientsText, productName = '', editKey } = req.body || {};
+    if (typeof ingredientsText !== 'string' || typeof productName !== 'string'
+        || typeof editKey !== 'string' || !/^[0-9a-f]{32}$/.test(editKey)) {
+        return res.status(400).json({ error: 'Something is missing. Please try again.' });
+    }
+    const text = oneLine(ingredientsText);
+    if (text.length > 5000) return res.status(400).json({ error: 'That is too long for an ingredient list.' });
+    if (!looksLikeIngredients(text)) {
+        return res.status(422).json({ error: 'This doesn’t look like an ingredient list. Try a sharper photo of just the ingredients, or correct the text.' });
+    }
+
+    const taken = { error: 'This product already has an ingredient list. If it’s wrong, report a problem on its page.' };
+    let details = null;
+    if (!isInCatalog(productId)) {
+        if (!validBarcode(productId)) return res.status(400).json({ error: 'That isn’t a valid barcode. Check the number and try again.' });
+        try {
+            details = await lookupBarcode(productId);
+        } catch (error) {
+            console.error('Open Food Facts lookup failed:', error.message);
+            return res.status(502).json({ error: 'Could not reach Open Food Facts. Please try again.' });
+        }
+        if (details?.ingredients_text) return res.status(409).json(taken);
+    } else if (db.hasOwnList(productId)) {
+        return res.status(409).json(taken);
+    }
+
+    const name = oneLine(productName);
+    const known = catalogProduct(productId);
+    const needsName = known ? known.product_added === '1' : !details;
+    if (needsName && (name.length < 2 || name.length > 80 || /https?:|www\.|@/i.test(name))) {
+        return res.status(400).json({ error: 'Type the product’s name as it is on the packet, up to 80 characters.' });
+    }
+
+    const list = {
+        product_id: productId,
+        product_name: needsName ? name : (details || known).product_name,
+        ingredients_text: text,
+        details,
+        edit_key: hashKey(editKey),
+        added_at: new Date().toISOString()
+    };
+    try {
+        if (!(await addedLists.save(list))) return res.status(409).json(taken);
+    } catch (error) {
+        console.error('Could not store an ingredient list:', error.message);
+        return res.status(503).json({ error: 'Could not save the list right now. Please try again.' });
+    }
+    db.applyAddedList(list);
+    console.log('[ADDED LIST]', JSON.stringify({ at: list.added_at, product_id: productId, product_name: list.product_name }));
+    res.status(201).json(catalogProduct(productId));
 });
 
 // ==========================================
@@ -478,7 +563,7 @@ function pageMeta(req) {
     if (req.path.startsWith('/ingredient/')) {
         const ingredient = findIngredient(req.path.split('/')[2]);
         if (!ingredient) return { ...meta, status: 404 };
-        const count = productCounts.get(ingredient.name) || 0;
+        const count = productCount(ingredient.name);
         meta.url = `${origin}/ingredient/${ingredient.slug}`;
         meta.title = `What is ${ingredient.title}? | LabelIQ`;
         meta.description = `${ingredient.what} ${count === 0 ? '' : `See the ${count} Indian packaged ${count === 1 ? 'food' : 'foods'} on LabelIQ that ${count === 1 ? 'contains' : 'contain'} it.`}`.trim();
@@ -533,11 +618,12 @@ function renderIndex(req, res) {
     res.status(meta.status || 200).set('Cache-Control', 'no-cache').type('html').send(html);
 }
 
-// For search engines: the pages worth finding, which are the ones with something to read
+// For search engines: the pages worth finding, which are the ones with something to read.
+// Products with a list added by a visitor are left out, as nobody has checked those.
 const SITEMAP_PATHS = [
     '/', '/insights', '/scan', '/how-we-grade',
     ...INGREDIENTS.map((item) => `/ingredient/${item.slug}`),
-    ...db.query("SELECT product_id FROM products WHERE ingredients_text != '' ORDER BY product_id").map((p) => `/product/${p.product_id}`)
+    ...db.query("SELECT product_id FROM products WHERE ingredients_text != '' AND list_added = '' ORDER BY product_id").map((p) => `/product/${p.product_id}`)
 ];
 app.get('/sitemap.xml', (req, res) => {
     const origin = `${req.protocol}://${req.get('host')}`;
@@ -566,6 +652,12 @@ if (require.main === module) {
     app.listen(PORT, () => {
         console.log(`Server is running on port ${PORT}`);
     });
+    // The catalog works without these, so a database that is down doesn't stop the site
+    const load = () => loadAddedLists().catch((error) => {
+        console.error('Could not load the added ingredient lists, trying again in a minute:', error.message);
+        setTimeout(load, 60 * 1000).unref();
+    });
+    load();
 }
 
 module.exports = app;

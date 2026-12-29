@@ -1,5 +1,5 @@
-// Read-only product data from Open Food Facts (data-pipeline/products.csv), loaded into
-// in-memory SQLite at startup. Each product is graded from its ingredient list with the
+// Product data from Open Food Facts (data-pipeline/products.csv), loaded into in-memory SQLite
+// at startup, plus the ingredient lists visitors add (addedLists.js). Each product is graded from its ingredient list with the
 // same rules as the label scanner, so the catalog and the scanner always agree.
 const fs = require('fs');
 const path = require('path');
@@ -84,7 +84,9 @@ function searchable(text) {
 
 const COLUMNS = ['product_id', 'product_name', 'brand', 'category', 'quantity', 'ingredients_text',
     'additives', 'image_url', 'nutriscore_grade', 'nova_group', 'allergens', 'traces', 'labels',
-    'sugars_100g', 'proteins_100g', 'saturated_fat_100g', 'energy_kcal_100g', 'salt_100g', 'ingredients_unreadable', 'photo_url'];
+    'sugars_100g', 'proteins_100g', 'saturated_fat_100g', 'energy_kcal_100g', 'salt_100g', 'ingredients_unreadable', 'photo_url',
+    // '1' when a visitor photographed the ingredient list, and when the product itself isn't on Open Food Facts
+    'list_added', 'product_added'];
 
 // Clean product photos (background removed) made by data-pipeline/packshots.py, served at /photos/.
 // Products without one use their Open Food Facts photo.
@@ -103,12 +105,13 @@ const addProduct = database.prepare(`INSERT INTO products VALUES (${COLUMNS.map(
 const addSearch = database.prepare('INSERT INTO product_search VALUES (?, ?)');
 const addFlag = database.prepare('INSERT INTO product_ingredients VALUES (?, ?, ?, ?)');
 
-const products = readCsv('products.csv');
 const facts = new Map(); // barcode -> what a food profile can match (foodProfile.js)
 const nutrition = new Map(); // barcode -> sugar, fat and salt levels (nutrition.js)
-let flagCount = 0;
-for (const product of products) {
-    product.allergens = cleanAllergens(product.allergens);
+
+// Grades one product and adds it to the tables. `source.allergens` holds names ("Milk, Soy").
+// Returns the number of additives flagged.
+function insertProduct(source) {
+    const product = { ...source };
     // Garbled OCR, licence numbers or a nutrition table entered as the ingredient list:
     // treat it as missing so the product is "Not graded" rather than a false grade A.
     product.ingredients_unreadable = product.ingredients_text && !looksLikeIngredients(product.ingredients_text) ? '1' : '';
@@ -123,16 +126,20 @@ for (const product of products) {
 
     nutrition.set(product.product_id, nutritionLevels({ ...product, hidden_ingredients: flags }));
 
-    addProduct.run(...COLUMNS.map((c) => product[c]));
+    addProduct.run(...COLUMNS.map((c) => product[c] ?? ''));
     // Spaces at both ends let the search ask for a whole word
     addSearch.run(product.product_id, ` ${searchable(`${product.product_name} ${product.brand} ${product.category}`)} `);
     for (const flag of flags) { // none without an ingredient list: shown as "not graded"
         addFlag.run(product.product_id, flag.risk_category, flag.exact_ingredient, flag.note);
-        flagCount++;
     }
+    return flags.length;
 }
+
+const products = readCsv('products.csv').map((product) => ({ ...product, allergens: cleanAllergens(product.allergens) }));
+const catalog = new Map(products.map((product) => [product.product_id, product])); // as they are in the CSV
+const flagCount = products.reduce((sum, product) => sum + insertProduct(product), 0);
 database.exec('COMMIT');
-const unreadable = products.filter((p) => p.ingredients_unreadable).length;
+const unreadable = query("SELECT COUNT(*) AS n FROM products WHERE ingredients_unreadable = '1'")[0].n;
 console.log(`Loaded ${products.length} products and graded them (${flagCount} additives flagged, ${unreadable} unreadable ingredient lists skipped).`);
 
 const factsOf = (productId) => facts.get(productId) || { contains: {}, may_contain: {} };
@@ -143,4 +150,30 @@ function query(sql, params = []) {
     return database.prepare(sql).all(...params);
 }
 
-module.exports = { query, factsOf, nutritionOf, searchable, gradingText, cleanAllergens, PHOTOS_DIR };
+// Whether the catalog came with a readable ingredient list, which an added one never replaces
+const hasOwnList = (productId) => looksLikeIngredients(catalog.get(productId)?.ingredients_text);
+
+// Puts a visitor's ingredient list on its product and grades it, like any other. A barcode that
+// isn't in the catalog becomes a product, with what Open Food Facts knew about it (`details`).
+function applyAddedList({ product_id, product_name, ingredients_text, details }) {
+    if (hasOwnList(product_id)) return; // a data refresh has brought the real list since
+    const known = catalog.get(product_id) || details;
+    database.exec('BEGIN');
+    try {
+        for (const table of ['products', 'product_ingredients', 'product_search']) {
+            database.prepare(`DELETE FROM ${table} WHERE product_id = ?`).run(product_id);
+        }
+        insertProduct({
+            ...known, product_id, ingredients_text,
+            additives: '', // these were read from the text this list replaces
+            product_name: known?.product_name || product_name,
+            list_added: '1', product_added: known ? '' : '1'
+        });
+        database.exec('COMMIT');
+    } catch (error) {
+        database.exec('ROLLBACK');
+        throw error;
+    }
+}
+
+module.exports = { applyAddedList, hasOwnList, query, factsOf, nutritionOf, searchable, gradingText, cleanAllergens, PHOTOS_DIR };
