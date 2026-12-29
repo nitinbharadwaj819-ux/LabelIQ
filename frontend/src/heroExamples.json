@@ -1,0 +1,529 @@
+[
+  {
+    "product_id": "7622201798260",
+    "name": "Cadbury Gems",
+    "grade": "F",
+    "flag_count": 9,
+    "text": "Sugar, Hydrogenated Oils, Cocoa Solids (8%), Whey Permeate Powder, Milk Solids, Refined Wheat Flour, Emulsifiers (E 414,E 442, E 476), Colours (E 171, E 102,E 133,E 124,E 127, E 122, E 132, E 110), Glazing Agent (E 903), Liquid Glucose, Natural Flavours, Nature identical Flavours, Artificial Flavouring Substances (Caramel and Vanilla)",
+    "marks": [
+      {
+        "start": 0,
+        "end": 5,
+        "name": "Refined Sugar / Sucrose",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 7,
+        "end": 19,
+        "name": "Hydrogenated / Interesterified Fat",
+        "category": "Refined Oil / Fat"
+      },
+      {
+        "start": 127,
+        "end": 132,
+        "name": "Polyglycerol Polyricinoleate (INS 476)",
+        "category": "Emulsifier / Additive"
+      },
+      {
+        "start": 151,
+        "end": 156,
+        "name": "Tartrazine (INS 102)",
+        "category": "Synthetic Color"
+      },
+      {
+        "start": 157,
+        "end": 162,
+        "name": "Brilliant Blue (INS 133)",
+        "category": "Synthetic Color"
+      },
+      {
+        "start": 163,
+        "end": 168,
+        "name": "Ponceau 4R (INS 124)",
+        "category": "Synthetic Color"
+      },
+      {
+        "start": 176,
+        "end": 181,
+        "name": "Carmoisine (INS 122)",
+        "category": "Synthetic Color"
+      },
+      {
+        "start": 190,
+        "end": 195,
+        "name": "Sunset Yellow (INS 110)",
+        "category": "Synthetic Color"
+      },
+      {
+        "start": 221,
+        "end": 235,
+        "name": "Liquid Glucose / Glucose Syrup",
+        "category": "Hidden Sugar"
+      }
+    ]
+  },
+  {
+    "product_id": "8902268003972",
+    "name": "Anmol Yummy Elaichi",
+    "grade": "F",
+    "flag_count": 8,
+    "text": "REFINED WHEAT FLOUR, SUGAR, EDIBLE VEGETABLE OILS (PALM), HYDROGENTED EDIBLE VEGETABLE FAT, INVERT SYRUP, RAISING AGENTS [INS 503(ii), INS 500(ii)], EDIBLE STARCH, LIQUID GLUCOSE, EDIBLE COMMON SALT PERMITTED EMULSIFIERS (INS 322, INS 471) CONTAINS PERMITTED SYNTHETIC FOOD COLOURS (INS 102, INS 133) AND ADDED FLAVOURS (NATURE IDENTICAL FLAVOURING SUBSTANCE-CARDAMOM & ARTIFICIAL FLAVOURING SUBSTANCE-MILK)",
+    "marks": [
+      {
+        "start": 21,
+        "end": 26,
+        "name": "Refined Sugar / Sucrose",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 51,
+        "end": 55,
+        "name": "Palm / Palmolein Oil",
+        "category": "Refined Oil / Fat"
+      },
+      {
+        "start": 58,
+        "end": 69,
+        "name": "Hydrogenated / Interesterified Fat",
+        "category": "Refined Oil / Fat"
+      },
+      {
+        "start": 92,
+        "end": 104,
+        "name": "Invert Sugar Syrup",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 164,
+        "end": 178,
+        "name": "Liquid Glucose / Glucose Syrup",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 231,
+        "end": 238,
+        "name": "Mono & Diglycerides (INS 471)",
+        "category": "Emulsifier / Additive"
+      },
+      {
+        "start": 283,
+        "end": 290,
+        "name": "Tartrazine (INS 102)",
+        "category": "Synthetic Color"
+      },
+      {
+        "start": 292,
+        "end": 299,
+        "name": "Brilliant Blue (INS 133)",
+        "category": "Synthetic Color"
+      }
+    ]
+  },
+  {
+    "product_id": "8901808000341",
+    "name": "Weikfield Ice Cream Mix",
+    "grade": "F",
+    "flag_count": 8,
+    "text": "Sugar, Maltodextrin, Glucose Syrup Solids, Hydrogenated Palm Kernel Oil, Emulsifiers and Stabilizers (INS 472 a, INS 412, INS 471, INS 433, INS 407), Caseinate, Dextrose, Nature Identical Flavouring Substance (Strawberry), Iodised Salt, Colour (INS 122). CONTAINS PERMITTED SYNTHETIC FOOD COLOUR AND ADDED FLAVOUR (NATURE IDENTICAL FLAVOURING SUBSTANCE - STRAWBERRY).",
+    "marks": [
+      {
+        "start": 0,
+        "end": 5,
+        "name": "Refined Sugar / Sucrose",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 7,
+        "end": 19,
+        "name": "Maltodextrin",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 21,
+        "end": 34,
+        "name": "Liquid Glucose / Glucose Syrup",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 43,
+        "end": 55,
+        "name": "Hydrogenated / Interesterified Fat",
+        "category": "Refined Oil / Fat"
+      },
+      {
+        "start": 56,
+        "end": 71,
+        "name": "Palm / Palmolein Oil",
+        "category": "Refined Oil / Fat"
+      },
+      {
+        "start": 122,
+        "end": 129,
+        "name": "Mono & Diglycerides (INS 471)",
+        "category": "Emulsifier / Additive"
+      },
+      {
+        "start": 161,
+        "end": 169,
+        "name": "Dextrose",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 245,
+        "end": 252,
+        "name": "Carmoisine (INS 122)",
+        "category": "Synthetic Color"
+      }
+    ]
+  },
+  {
+    "product_id": "8901725134310",
+    "name": "Sunfeast Nice",
+    "grade": "F",
+    "flag_count": 7,
+    "text": "REFINED WHEAT FLOUR (MAIDA), SUGAR (26.4%), REFINED PALM OIL, EDIBLE DESICCATED COCONUT, INVERT SYRUP, MILK SOLIDS, STARCH, RAISING AGENTS [INS 503(ii), INS 500(1), INS 450(i)], COCONUT MILK POWDER, IODIZED SALT, EMULSIFIERS [INS 322(i), INS 471] AND FLOUR TREATMENT AGENT (INS 223). CONTAINS PERMITTED SYNTHETIC FOOD COLOUR(S) (INS 102, INS 124) AND ADDED FLAVOUR(S) (ARTIFICIAL FLAVOURING SUBSTANCES-COCONUT, VANILLA, MILKO CONTAINS WHEAT, MILK SOLIDS, SOYA, NUTS AND SULPHITES.",
+    "marks": [
+      {
+        "start": 29,
+        "end": 34,
+        "name": "Refined Sugar / Sucrose",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 52,
+        "end": 60,
+        "name": "Palm / Palmolein Oil",
+        "category": "Refined Oil / Fat"
+      },
+      {
+        "start": 89,
+        "end": 101,
+        "name": "Invert Sugar Syrup",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 238,
+        "end": 245,
+        "name": "Mono & Diglycerides (INS 471)",
+        "category": "Emulsifier / Additive"
+      },
+      {
+        "start": 274,
+        "end": 281,
+        "name": "Sodium Metabisulphite (INS 223)",
+        "category": "Preservative"
+      },
+      {
+        "start": 329,
+        "end": 336,
+        "name": "Tartrazine (INS 102)",
+        "category": "Synthetic Color"
+      },
+      {
+        "start": 338,
+        "end": 345,
+        "name": "Ponceau 4R (INS 124)",
+        "category": "Synthetic Color"
+      }
+    ]
+  },
+  {
+    "product_id": "8906005505040",
+    "name": "Bikaji Soya Sticks",
+    "grade": "F",
+    "flag_count": 7,
+    "text": "Edible Vegetable Oil (Palmolein Oil, Cottonseed Oil), Tapioca Starch, Black Gram Flour, Soya Powder (7%), Rice Flour, Whole Lentil Flour, Ground Spices & Condiments (lodised Salt, Sugar, Maltodextrin, Fennel, Cumin, Red Chilli, Ginger, Turmeric (Colouring & Spices), Dry Mango Powder, Corn Starch, Garlic, Mustard Seeds, Acidity Regulator (INS 330, INS 296), Anticaking Agent (INS 551), Asafoetida, Flavouring Enhancer (INS 627, INS 631, INS 635), Hydrolysed Vegetable Protein (Soya)), Hydrogenated Vegetable Oil (Palm, Soybean, Sunflower and Sesame) CONTAINS: SOY, SESAME, MUSTARD",
+    "marks": [
+      {
+        "start": 22,
+        "end": 35,
+        "name": "Palm / Palmolein Oil",
+        "category": "Refined Oil / Fat"
+      },
+      {
+        "start": 180,
+        "end": 185,
+        "name": "Refined Sugar / Sucrose",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 187,
+        "end": 199,
+        "name": "Maltodextrin",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 420,
+        "end": 427,
+        "name": "Disodium Guanylate (INS 627)",
+        "category": "Flavor Enhancer"
+      },
+      {
+        "start": 429,
+        "end": 436,
+        "name": "Disodium Inosinate (INS 631)",
+        "category": "Flavor Enhancer"
+      },
+      {
+        "start": 438,
+        "end": 445,
+        "name": "Disodium Ribonucleotides (INS 635)",
+        "category": "Flavor Enhancer"
+      },
+      {
+        "start": 486,
+        "end": 498,
+        "name": "Hydrogenated / Interesterified Fat",
+        "category": "Refined Oil / Fat"
+      },
+      {
+        "start": 514,
+        "end": 518,
+        "name": "Palm / Palmolein Oil",
+        "category": "Refined Oil / Fat"
+      }
+    ]
+  },
+  {
+    "product_id": "8901491435109",
+    "name": "Uncle Chipps Spicy Treat",
+    "grade": "F",
+    "flag_count": 6,
+    "text": "Potato, Edible Vegetable Oil (Palmolein), *Seasoning (Sugar, lodised Salt, ~Spices and Condiments, Acidity Regulators (330, 334, 296), Maltodextrin, Edible Starch, Salt Substitute (Potassium Chloride), Milk Solids, Anticaking Agents (551, 470), Flavour Enhancers (631, 627), Color (150d), Flavour (Natural and Nature Identical Flavouring Substances), Modified Starch (1450)). *As flavouring agent. ~Contains Onion ALLERGEN ADVICE: Contains Milk",
+    "marks": [
+      {
+        "start": 30,
+        "end": 39,
+        "name": "Palm / Palmolein Oil",
+        "category": "Refined Oil / Fat"
+      },
+      {
+        "start": 54,
+        "end": 59,
+        "name": "Refined Sugar / Sucrose",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 135,
+        "end": 147,
+        "name": "Maltodextrin",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 264,
+        "end": 267,
+        "name": "Disodium Inosinate (INS 631)",
+        "category": "Flavor Enhancer"
+      },
+      {
+        "start": 269,
+        "end": 272,
+        "name": "Disodium Guanylate (INS 627)",
+        "category": "Flavor Enhancer"
+      },
+      {
+        "start": 282,
+        "end": 286,
+        "name": "Caramel Color (INS 150d)",
+        "category": "Synthetic Color"
+      }
+    ]
+  },
+  {
+    "product_id": "8906090572842",
+    "name": "Too Yumm Potato Stix",
+    "grade": "F",
+    "flag_count": 6,
+    "text": "Corn Flour (66%), Refined Palmolein Oil, Seasoning (Sugar, Iodised Salt, Spices and Condiments, Maltodextrin, Tamarind Powder, Acidity Regulators (INS 330, INS 334, INS 296), Flavour Enhancers (INS 627, INS 631), Anticaking Agent (INS 551), Lemon Juice Powder, Antioxidant (INS 319), Colour (INS 160c), Natural and Nature Identical Flavouring Substances), Dehydrated Potato Powder (5%), Anticaking Agent (INS 170).",
+    "marks": [
+      {
+        "start": 26,
+        "end": 39,
+        "name": "Palm / Palmolein Oil",
+        "category": "Refined Oil / Fat"
+      },
+      {
+        "start": 52,
+        "end": 57,
+        "name": "Refined Sugar / Sucrose",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 96,
+        "end": 108,
+        "name": "Maltodextrin",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 194,
+        "end": 201,
+        "name": "Disodium Guanylate (INS 627)",
+        "category": "Flavor Enhancer"
+      },
+      {
+        "start": 203,
+        "end": 210,
+        "name": "Disodium Inosinate (INS 631)",
+        "category": "Flavor Enhancer"
+      },
+      {
+        "start": 274,
+        "end": 281,
+        "name": "TBHQ (INS 319)",
+        "category": "Preservative"
+      }
+    ]
+  },
+  {
+    "product_id": "8901972058612",
+    "name": "Dukes Waffy Chocolate",
+    "grade": "F",
+    "flag_count": 6,
+    "text": "REFINED WHEAT FLOUR (MAIDA), SUGAR, REFINED PALM OIL, HYDROGENATED OILS, MALTODEXTRIN, COCOA SOLIDS (1.5 %), EMULSIFIER [INS 322(1)], ARTIFICIAL FLAVOURING SUBSTANCES (CHOCOLATE, VANILLA), IODIZED SALT, RAISING AGENT [INS 500 (ii)], COLOUR (INS 150d), FLOUR TREATMENT AGENTS (INS 223, INS 1100, INS 1101).",
+    "marks": [
+      {
+        "start": 29,
+        "end": 34,
+        "name": "Refined Sugar / Sucrose",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 44,
+        "end": 52,
+        "name": "Palm / Palmolein Oil",
+        "category": "Refined Oil / Fat"
+      },
+      {
+        "start": 54,
+        "end": 66,
+        "name": "Hydrogenated / Interesterified Fat",
+        "category": "Refined Oil / Fat"
+      },
+      {
+        "start": 73,
+        "end": 85,
+        "name": "Maltodextrin",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 241,
+        "end": 249,
+        "name": "Caramel Color (INS 150d)",
+        "category": "Synthetic Color"
+      },
+      {
+        "start": 276,
+        "end": 283,
+        "name": "Sodium Metabisulphite (INS 223)",
+        "category": "Preservative"
+      }
+    ]
+  },
+  {
+    "product_id": "8901491503020",
+    "name": "Lay’s Magic Masala",
+    "grade": "D",
+    "flag_count": 5,
+    "text": "Potato (83%), Edible Vegetable Oil, *Seasoning (Spices and condiments, Maltodextrin, lodised Salt, Sugar, Flavour (Natural and Nature Identical Flavouring Substances), Edible Vegetable Oil (Sunflower Oil, Palm Oil), Flavour Enhancers (627, 631)).",
+    "marks": [
+      {
+        "start": 71,
+        "end": 83,
+        "name": "Maltodextrin",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 99,
+        "end": 104,
+        "name": "Refined Sugar / Sucrose",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 205,
+        "end": 213,
+        "name": "Palm / Palmolein Oil",
+        "category": "Refined Oil / Fat"
+      },
+      {
+        "start": 235,
+        "end": 238,
+        "name": "Disodium Guanylate (INS 627)",
+        "category": "Flavor Enhancer"
+      },
+      {
+        "start": 240,
+        "end": 243,
+        "name": "Disodium Inosinate (INS 631)",
+        "category": "Flavor Enhancer"
+      }
+    ]
+  },
+  {
+    "product_id": "8901063093287",
+    "name": "Good Day Cashew",
+    "grade": "D",
+    "flag_count": 4,
+    "text": "REFINED WHEAT FLOUR, SUGAR, EDIBLE VEGETABLE OIL (PALM), CASHEW NUTS (4.5%), BUTTER (3%), INVERT SYRUP, MILK SOLIDS, RAISING AGENTS (INS 503, INS 500), EDIBLE COMMON SALT AND EMULSIFIERS (INS 322, INS 471, INS 472e)",
+    "marks": [
+      {
+        "start": 21,
+        "end": 26,
+        "name": "Refined Sugar / Sucrose",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 50,
+        "end": 54,
+        "name": "Palm / Palmolein Oil",
+        "category": "Refined Oil / Fat"
+      },
+      {
+        "start": 90,
+        "end": 102,
+        "name": "Invert Sugar Syrup",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 197,
+        "end": 204,
+        "name": "Mono & Diglycerides (INS 471)",
+        "category": "Emulsifier / Additive"
+      }
+    ]
+  },
+  {
+    "product_id": "8901233011202",
+    "name": "Cadbury Oreo",
+    "grade": "C",
+    "flag_count": 3,
+    "text": "Refined Wheat Flour (Maida), Sugar, Edible Vegetable Fat, Palmolein, Invert Sugar, Cocoa Solids (2.3%*), Leavening Agents (500(ii), 503(ii)), Edible Salt, Emulsifier (322). CONTAINS ADDED FLAVOUR (NATURE IDENTICAL FLAVOURING SUBSTANCES).",
+    "marks": [
+      {
+        "start": 29,
+        "end": 34,
+        "name": "Refined Sugar / Sucrose",
+        "category": "Hidden Sugar"
+      },
+      {
+        "start": 58,
+        "end": 67,
+        "name": "Palm / Palmolein Oil",
+        "category": "Refined Oil / Fat"
+      },
+      {
+        "start": 69,
+        "end": 81,
+        "name": "Invert Sugar Syrup",
+        "category": "Hidden Sugar"
+      }
+    ]
+  },
+  {
+    "product_id": "8904004403800",
+    "name": "Haldiram’s Moong Dal",
+    "grade": "A",
+    "flag_count": 0,
+    "text": "Split Pulse Moong (Moong Dal) (77%), Refined Cotton Seed Oil & lodised Salt.",
+    "marks": []
+  }
+]

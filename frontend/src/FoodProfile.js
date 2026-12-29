@@ -17,13 +17,10 @@ function FoodProfile({ profile, onChange, onShowFits, onBack }) {
   const toggle = (key) => onChange(profile.includes(key) ? profile.filter((k) => k !== key) : [...profile, key]);
 
   return (
-    <article className="lq-about">
-      <button type="button" className="lq-report-link lq-about-back" onClick={onBack}>
-        ← Back to catalog
-      </button>
-
-      <h1>My food profile</h1>
-      <p className="lq-about-lead">
+    <article className="lq-wrap lq-page lq-reading-page">
+      <button type="button" className="lq-link" onClick={onBack}>Back to catalog</button>
+      <h1 className="lq-page-title">My food profile</h1>
+      <p className="lq-lead">
         Pick what you avoid. Every product, barcode and label scan will then tell you whether it contains any of it.
       </p>
 
@@ -50,11 +47,11 @@ function FoodProfile({ profile, onChange, onShowFits, onBack }) {
       <p className="lq-profile-saved" role="status">
         {profile.length === 0 ? 'Nothing picked yet.' : `Avoiding ${profile.length} ${profile.length === 1 ? 'thing' : 'things'}. Saved on this device.`}
       </p>
-      <div className="lq-report-actions">
+      <div className="lq-actions">
         <button type="button" className="lq-btn-primary" onClick={onShowFits} disabled={profile.length === 0}>
           Show products that fit
         </button>
-        <button type="button" className="lq-btn-secondary" onClick={() => onChange([])} disabled={profile.length === 0}>
+        <button type="button" className="lq-link" onClick={() => onChange([])} disabled={profile.length === 0}>
           Clear profile
         </button>
       </div>

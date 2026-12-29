@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
 const db = require('./db'); 
-const { auditIngredientText, getSafetyGrade, additiveScore, ADDITIVE_RULES, PALM_OIL, SUGAR_GROUP } = require('./labelAuditor');
+const { auditIngredientText, markFlagged, getSafetyGrade, additiveScore, ADDITIVE_RULES, PALM_OIL, SUGAR_GROUP } = require('./labelAuditor');
 const { looksLikeIngredients } = require('./ingredientCheck');
 const { checkClaims } = require('./claimCheck');
 const { profileFacts, fitsProfile, PROFILE_KEYS } = require('./foodProfile');
@@ -169,6 +169,7 @@ function catalogProduct(productId) {
         [productId]
     );
     product.additive_score = additiveScore(product.hidden_ingredients);
+    product.marks = markFlagged(product.ingredients_text, product.hidden_ingredients);
     product.claims = checkClaims(product, product.hidden_ingredients);
     Object.assign(product, db.factsOf(productId)); // contains, may_contain
     product.source = 'catalog';
@@ -313,6 +314,7 @@ app.post('/api/audit-label', (req, res) => {
     }
 
     const report = auditIngredientText(ingredientsText);
+    report.marks = markFlagged(ingredientsText, report.flagged_additives);
     // Optional front-of-pack text ("No added sugar, Multigrain") to check against this list
     const frontText = typeof req.body?.frontText === 'string' ? req.body.frontText.slice(0, 2000) : '';
     report.claims = frontText.trim()

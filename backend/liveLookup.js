@@ -1,6 +1,6 @@
 // Looks up barcodes that are not in the catalog on the live Open Food Facts API and
 // grades them with the same rules as the catalog. Results are cached in memory.
-const { auditIngredientText, additiveScore } = require('./labelAuditor');
+const { auditIngredientText, markFlagged, additiveScore } = require('./labelAuditor');
 const { looksLikeIngredients } = require('./ingredientCheck');
 const { checkClaims } = require('./claimCheck');
 const { profileFacts, allergenNames } = require('./foodProfile');
@@ -83,6 +83,7 @@ function toProduct(code, raw) {
     );
     Object.assign(product, { contains, may_contain, allergens: allergenNames(contains), traces: allergenNames(may_contain) });
     product.additive_score = additiveScore(product.hidden_ingredients);
+    product.marks = markFlagged(product.ingredients_text, product.hidden_ingredients);
     product.claims = checkClaims(product, product.hidden_ingredients);
     return product;
 }

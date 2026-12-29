@@ -39,8 +39,8 @@ function Findings({ title, items }) {
 export function ProfilePanel({ match, onEdit, scanned = false }) {
   if (!match) {
     return (
-      <button type="button" className="lq-profile-setup" onClick={onEdit}>
-        <strong>Avoiding something?</strong> Set up your food profile to check for milk, nuts, palm oil and more →
+      <button type="button" className="lq-link lq-profile-setup" onClick={onEdit}>
+        Avoiding something? Set up your food profile to check for milk, nuts, palm oil and more
       </button>
     );
   }
@@ -48,7 +48,7 @@ export function ProfilePanel({ match, onEdit, scanned = false }) {
     <section className={`lq-profile-panel lq-profile-${match.status}`} aria-label="My food profile">
       <div className="lq-profile-panel-head">
         <h3>My food profile</h3>
-        <button type="button" className="lq-report-link" onClick={onEdit}>Edit</button>
+        <button type="button" className="lq-link" onClick={onEdit}>Edit</button>
       </div>
       {match.status === 'fits' || match.status === 'unknown' ? (
         <p>
@@ -66,7 +66,7 @@ export function ProfilePanel({ match, onEdit, scanned = false }) {
       {!match.checked && match.status !== 'unknown' && (
         <p>We don’t have a readable ingredient list, so there may be more.</p>
       )}
-      <p className="lq-profile-note">
+      <p className="lq-muted">
         {scanned ? 'A blurry photo can hide words. ' : ''}Always read the packet if you have an allergy.
       </p>
     </section>

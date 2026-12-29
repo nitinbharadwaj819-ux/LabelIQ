@@ -97,49 +97,46 @@ function BarcodeScanner({ onFound }) {
   };
 
   return (
-    <section className="lq-panel lq-barcode">
-      <div className="lq-panel-header">
-        <div>
-          <h2 className="lq-panel-title">Scan a Barcode</h2>
-          <p className="lq-panel-sub">Point your camera at the barcode on the packet to open its grade.</p>
-        </div>
-      </div>
+    <section className="lq-barcode" aria-labelledby="lq-barcode-heading">
+      <h2 id="lq-barcode-heading">Barcode</h2>
 
       <div className={`lq-barcode-video ${scanning ? 'is-on' : ''}`}>
         <video ref={videoRef} muted playsInline aria-label="Camera preview" />
         {scanning && <div className="lq-barcode-guide" aria-hidden="true" />}
       </div>
 
-      <div className="lq-barcode-actions">
-        {canUseCamera && !scanning && (
-          <button type="button" className="lq-btn-primary" onClick={startCamera} disabled={starting}>
-            {starting ? 'Starting camera…' : 'Scan with camera'}
-          </button>
-        )}
-        {scanning && (
-          <button type="button" className="lq-btn-secondary" onClick={stopCamera}>
-            Stop camera
-          </button>
-        )}
-        <label className="lq-btn-secondary lq-file-btn">
-          Upload barcode photo
-          <input type="file" accept="image/*" className="lq-visually-hidden" onChange={scanPhoto} />
-        </label>
-      </div>
+      <div className="lq-barcode-ways">
+        <div className="lq-actions">
+          {canUseCamera && !scanning && (
+            <button type="button" className="lq-btn-primary" onClick={startCamera} disabled={starting}>
+              {starting ? 'Starting camera…' : 'Scan with camera'}
+            </button>
+          )}
+          {scanning && (
+            <button type="button" className="lq-btn-secondary" onClick={stopCamera}>
+              Stop camera
+            </button>
+          )}
+          <label className="lq-btn-secondary lq-file">
+            Upload a photo
+            <input type="file" accept="image/*" className="lq-visually-hidden" onChange={scanPhoto} />
+          </label>
+        </div>
 
-      <form className="lq-barcode-form" onSubmit={submitTyped}>
-        <input
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-          placeholder="Or type the barcode number"
-          aria-label="Barcode number"
-          maxLength={20}
-        />
-        <button type="submit" className="lq-btn-secondary">Look up</button>
-      </form>
+        <form className="lq-field-row" onSubmit={submitTyped}>
+          <input
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder="Or type the number"
+            aria-label="Barcode number"
+            maxLength={20}
+          />
+          <button type="submit" className="lq-btn-secondary">Look up</button>
+        </form>
+      </div>
 
       {message && <p className="lq-barcode-msg" role="status">{message}</p>}
     </section>

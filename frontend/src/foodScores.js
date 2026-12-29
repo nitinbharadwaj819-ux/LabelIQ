@@ -20,10 +20,35 @@ export function novaGroup(value) {
   return NOVA_GROUPS[n] ? n : null;
 }
 
+// LabelIQ's own grade is a square tile and Nutri-Score is a round letter, so the two
+// A-to-something scales are not mistaken for each other.
+export function GradeTile({ grade, large = false }) {
+  const known = grade && grade !== '?';
+  return (
+    <span
+      className={`lq-grade grade-${known ? grade : 'unknown'} ${large ? 'is-large' : ''}`}
+      role="img"
+      aria-label={known ? `Additive grade ${grade}` : 'Not graded'}
+    >
+      {known ? grade : '?'}
+    </span>
+  );
+}
+
+export function NutriLetter({ grade }) {
+  const g = nutriGrade(grade);
+  if (!g) return null;
+  return (
+    <span className="lq-nutri">
+      Nutri-Score <span className={`lq-nutri-letter ns-${g}`}>{g.toUpperCase()}</span>
+    </span>
+  );
+}
+
 // Five-letter strip with the product's letter raised, like on packets in Europe.
 export function NutriScoreStrip({ grade }) {
   const g = nutriGrade(grade);
-  if (!g) return <span className="lq-score-missing">Not available</span>;
+  if (!g) return <span className="lq-muted">Not available</span>;
   return (
     <div className="lq-ns-strip" role="img" aria-label={`Nutri-Score ${g.toUpperCase()}`}>
       {NUTRI_GRADES.map((letter) => (
@@ -37,7 +62,7 @@ export function NutriScoreStrip({ grade }) {
 
 export function NovaBadge({ group }) {
   const n = novaGroup(group);
-  if (!n) return <span className="lq-score-missing">Not available</span>;
+  if (!n) return <span className="lq-muted">Not available</span>;
   return (
     <div className="lq-nova">
       <span className={`lq-nova-num nova-${n}`} aria-hidden="true">{n}</span>
@@ -49,14 +74,18 @@ export function NovaBadge({ group }) {
   );
 }
 
+// The short version for a shelf edge, next to the grade
+export const flagText = (graded, count) =>
+  (!graded ? 'No ingredient list' : count > 0 ? `${count} flagged` : 'Nothing flagged');
+
 // Same thresholds as the backend (labelAuditor.js getSafetyGrade). score counts all added
 // sugars once; flagCount (every flagged ingredient) is only used for the label.
 export function additiveGrade(score, hasIngredients, flagCount = score) {
-  if (!hasIngredients) return { grade: '?', label: 'Not graded', className: 'grade-unknown' };
-  if (score === 0) return { grade: 'A', label: 'No tracked additives found', className: 'grade-A' };
+  if (!hasIngredients) return { grade: '?', label: 'Not graded' };
+  if (score === 0) return { grade: 'A', label: 'No tracked additives found' };
   const label = `${flagCount} flagged ingredient${flagCount === 1 ? '' : 's'}`;
-  if (score === 1) return { grade: 'B', label, className: 'grade-B' };
-  if (score === 2) return { grade: 'C', label, className: 'grade-C' };
-  if (score <= 4) return { grade: 'D', label, className: 'grade-D' };
-  return { grade: 'F', label, className: 'grade-F' };
+  if (score === 1) return { grade: 'B', label };
+  if (score === 2) return { grade: 'C', label };
+  if (score <= 4) return { grade: 'D', label };
+  return { grade: 'F', label };
 }

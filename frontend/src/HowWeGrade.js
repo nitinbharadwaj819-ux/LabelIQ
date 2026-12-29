@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { NOVA_GROUPS } from './foodScores';
+import { NOVA_GROUPS, GradeTile } from './foodScores';
+import { kindOf } from './additives';
 
 const GRADES = [
-  { grade: 'A', rule: 'No tracked additives found', className: 'grade-A' },
-  { grade: 'B', rule: '1 tracked additive', className: 'grade-B' },
-  { grade: 'C', rule: '2 tracked additives', className: 'grade-C' },
-  { grade: 'D', rule: '3–4 tracked additives', className: 'grade-D' },
-  { grade: 'F', rule: '5 or more tracked additives', className: 'grade-F' },
-  { grade: '?', rule: 'Not graded: no readable English ingredient list', className: 'grade-unknown' }
+  { grade: 'A', rule: 'No tracked additives found' },
+  { grade: 'B', rule: '1 tracked additive' },
+  { grade: 'C', rule: '2 tracked additives' },
+  { grade: 'D', rule: '3–4 tracked additives' },
+  { grade: 'F', rule: '5 or more tracked additives' },
+  { grade: '?', rule: 'Not graded: no readable English ingredient list' }
 ];
 
 function HowWeGrade({ onBack }) {
@@ -33,13 +34,10 @@ function HowWeGrade({ onBack }) {
   }, {});
 
   return (
-    <article className="lq-about">
-      <button type="button" className="lq-report-link lq-about-back" onClick={onBack}>
-        ← Back to catalog
-      </button>
-
-      <h1>How LabelIQ grades products</h1>
-      <p className="lq-about-lead">
+    <article className="lq-wrap lq-page lq-reading-page">
+      <button type="button" className="lq-link" onClick={onBack}>Back to catalog</button>
+      <h1 className="lq-page-title">How we grade</h1>
+      <p className="lq-lead">
         LabelIQ reads a product’s ingredient list and counts how many ingredients from a fixed list of
         added sugars, refined fats, synthetic colours, preservatives, flavour enhancers, artificial
         sweeteners and emulsifiers it contains. The label scanner and the catalog use exactly the same rules.
@@ -47,10 +45,10 @@ function HowWeGrade({ onBack }) {
 
       <section>
         <h2>The additive grade</h2>
-        <ul className="lq-about-grades">
+        <ul className="lq-grade-key">
           {GRADES.map((g) => (
             <li key={g.grade}>
-              <span className={`lq-about-grade ${g.className}`}>{g.grade}</span>
+              <GradeTile grade={g.grade} />
               {g.rule}
             </li>
           ))}
@@ -91,8 +89,8 @@ function HowWeGrade({ onBack }) {
         {!rulesError && rules.length === 0 && <p>Loading the list…</p>}
         <div className="lq-about-rules">
           {Object.entries(byCategory).map(([category, items]) => (
-            <div key={category} className="lq-about-rule-group">
-              <h3>{category}</h3>
+            <div key={category}>
+              <h3>{kindOf(category).title}</h3>
               <ul>
                 {items.map((rule) => (
                   <li key={rule.name}>

@@ -3,7 +3,7 @@ import axios from 'axios';
 import ProductImage from './ProductImage';
 import { ProfileBadge } from './ProfileMatch';
 import { matchProfile } from './profile';
-import { additiveGrade, NutriScoreStrip, NovaBadge } from './foodScores';
+import { additiveGrade, flagText, GradeTile, NutriScoreStrip, NovaBadge } from './foodScores';
 
 const flagNames = (product) => [...new Set((product.hidden_ingredients || []).map((f) => f.exact_ingredient))];
 // The grade's score (all added sugars count once), as sent by the API
@@ -35,26 +35,24 @@ function Compare({ ids, onRemove, onOpen, onBack, cleanName, profile }) {
     : new Set();
 
   return (
-    <section className="lq-compare">
-      <button type="button" className="lq-report-link lq-about-back" onClick={onBack}>
-        ← Back to catalog
-      </button>
-      <h1 className="lq-compare-title">Compare products</h1>
+    <section className="lq-wrap lq-page">
+      <button type="button" className="lq-link" onClick={onBack}>Back to catalog</button>
+      <h1 className="lq-page-title">Compare products</h1>
 
       {ids.length < 2 ? (
-        <div className="lq-empty-state">
+        <p className="lq-notice">
           Open a product and choose <strong>Add to compare</strong>. You can compare up to 3 products side by side.
-        </div>
+        </p>
       ) : (
         <div className="lq-compare-grid" style={{ '--cols': ids.length }}>
           {ids.map((id) => {
             const p = products[id];
-            if (!p) return <div key={id} className="lq-compare-col lq-compare-loading">Loading…</div>;
+            if (!p) return <div key={id} className="lq-compare-col lq-muted">Loading…</div>;
             if (p === 'error') {
               return (
                 <div key={id} className="lq-compare-col">
                   <p>Could not load this product.</p>
-                  <button type="button" className="lq-btn-secondary" onClick={() => onRemove(id)}>Remove</button>
+                  <button type="button" className="lq-link" onClick={() => onRemove(id)}>Remove from compare</button>
                 </div>
               );
             }
@@ -62,56 +60,57 @@ function Compare({ ids, onRemove, onOpen, onBack, cleanName, profile }) {
             const g = additiveGrade(scoreOf(p), Boolean(p.ingredients_text), flags.length);
             const isBest = fewest !== null && p.ingredients_text && scoreOf(p) === fewest && fewestCount === 1;
             return (
-              <article key={id} className={`lq-compare-col ${isBest ? 'is-best' : ''}`}>
-                {isBest && <span className="lq-compare-best">Fewest additives</span>}
-                <div className="lq-compare-photo">
-                  <ProductImage photo={p.photo_url} src={p.image_url} alt="" size={400} className="lq-card-photo" />
+              <article key={id} className="lq-compare-col">
+                <div className="lq-item-photo">
+                  <ProductImage photo={p.photo_url} src={p.image_url} alt="" size={400} className="lq-packet" stand
+                    fallback={<span className="lq-no-photo">No photo yet</span>} />
                 </div>
-                <div className="lq-card-brand">{p.brand}</div>
-                <button type="button" className="lq-compare-name" onClick={() => onOpen(id)}>
-                  {cleanName(p.product_name)}
-                </button>
-
-                <div className="lq-compare-row">
-                  <span className={`lq-about-grade ${g.className}`} aria-label={`Additive grade ${g.grade}`}>{g.grade}</span>
-                  <span>{g.label}</span>
+                <div className="lq-strip">
+                  <GradeTile grade={g.grade} />
+                  <span className="lq-strip-text">
+                    <span className="lq-strip-label">{!p.ingredients_text ? 'Not graded' : isBest ? 'Fewest additives' : 'Additive grade'}</span>
+                    <strong>{flagText(Boolean(p.ingredients_text), flags.length)}</strong>
+                  </span>
                 </div>
+                <div className="lq-compare-text">
+                  <h2>
+                    <button type="button" className="lq-link" onClick={() => onOpen(id)}>{cleanName(p.product_name)}</button>
+                  </h2>
+                  <p className="lq-muted">{p.brand}</p>
+                  <ProfileBadge match={matchProfile(p, profile, Boolean(p.ingredients_text))} />
 
-                <ProfileBadge match={matchProfile(p, profile, Boolean(p.ingredients_text))} />
+                  <h3>Flagged</h3>
+                  {!p.ingredients_text ? (
+                    <p>{p.ingredients_unreadable ? 'Ingredient list can’t be read' : 'No ingredient list'}</p>
+                  ) : flags.length === 0 ? (
+                    <p>None</p>
+                  ) : (
+                    <ul className="lq-compare-flags">
+                      {flags.map((name) => (
+                        <li key={name} className={shared.has(name) ? 'is-shared' : ''}>{name}</li>
+                      ))}
+                    </ul>
+                  )}
 
-                <div className="lq-score-label">Flagged additives</div>
-                {!p.ingredients_text ? (
-                  <p className="lq-compare-muted">{p.ingredients_unreadable ? 'Ingredient list can’t be read' : 'No ingredient list'}</p>
-                ) : flags.length === 0 ? (
-                  <p className="lq-compare-muted">None</p>
-                ) : (
-                  <ul className="lq-compare-flags">
-                    {flags.map((name) => (
-                      <li key={name} className={shared.has(name) ? 'is-shared' : ''}>{name}</li>
-                    ))}
-                  </ul>
-                )}
+                  <h3>Nutri-Score</h3>
+                  <NutriScoreStrip grade={p.nutriscore_grade} />
 
-                <div className="lq-score-label">Nutri-Score</div>
-                <NutriScoreStrip grade={p.nutriscore_grade} />
+                  <h3>Processing</h3>
+                  <NovaBadge group={p.nova_group} />
 
-                <div className="lq-score-label">Processing</div>
-                <NovaBadge group={p.nova_group} />
+                  <h3>Allergens</h3>
+                  <p>{p.allergens || 'None listed'}</p>
+                  {p.traces && <p>May contain: {p.traces}</p>}
 
-                <div className="lq-score-label">Allergens</div>
-                <p className="lq-compare-muted">{p.allergens || 'None listed'}</p>
-                {p.traces && <p className="lq-compare-muted">May contain: {p.traces}</p>}
-
-                <button type="button" className="lq-report-link" onClick={() => onRemove(id)}>
-                  Remove from compare
-                </button>
+                  <button type="button" className="lq-link" onClick={() => onRemove(id)}>Remove from compare</button>
+                </div>
               </article>
             );
           })}
         </div>
       )}
       {shared.size > 0 && (
-        <p className="lq-score-note">Greyed-out additives appear in every product being compared.</p>
+        <p className="lq-muted">Lighter additives appear in every product being compared.</p>
       )}
     </section>
   );

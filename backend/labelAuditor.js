@@ -13,7 +13,7 @@ function code(number) {
 
 function rule(name, category, names, number, note) {
   const parts = [names, number && code(number)].filter(Boolean);
-  return { name, category, pattern: new RegExp(parts.join('|'), 'i'), note };
+  return { name, category, pattern: new RegExp(parts.join('|'), 'i'), note, names, number };
 }
 
 const ADDITIVE_RULES = [
@@ -162,7 +162,33 @@ function auditIngredientText(rawText) {
   };
 }
 
+// Where the flagged ingredients are in the text as printed, so the app can mark them in place:
+// [{ start, end, name, category }], in reading order. `flags` is what the audit found.
+// The audit rewrites "INS 627, 631" and matches whole brackets like "(627, 631)"; here each
+// code is found on its own ("INS 627", then "631") so only that code is marked.
+function markFlagged(rawText, flags) {
+  const flagged = new Set(flags.map((f) => f.exact_ingredient));
+  let text = String(rawText || '');
+  const marks = [];
+  for (const rule of ADDITIVE_RULES) {
+    const source = rule.number
+      ? String.raw`${rule.names}|\b(?:(?:ins|e)[\s-]*)?${rule.number}\b${NOT_A_QUANTITY}`
+      : rule.pattern.source;
+    for (const match of text.matchAll(new RegExp(source, 'gi'))) {
+      const start = match.index;
+      const end = start + match[0].length;
+      const negated = findNegation(text.slice(Math.max(0, start - 200), start), match[0], text.slice(end, end + 200));
+      if (!negated && flagged.has(rule.name)) {
+        marks.push({ start, end, name: rule.name, category: rule.category });
+      }
+      // As in the audit: "invert sugar syrup" is not also "sugar"
+      text = text.slice(0, start) + '_'.repeat(match[0].length) + text.slice(end);
+    }
+  }
+  return marks.sort((a, b) => a.start - b.start);
+}
+
 module.exports = {
-  auditIngredientText, getSafetyGrade, additiveScore, ADDITIVE_RULES, PALM_OIL, SUGAR_GROUP,
+  auditIngredientText, markFlagged, getSafetyGrade, additiveScore, ADDITIVE_RULES, PALM_OIL, SUGAR_GROUP,
   findNegation, expandCodeLists, code // also used by foodProfile.js
 };

@@ -4,7 +4,10 @@ import ProductImage from './ProductImage';
 import { ProfilePanel } from './ProfileMatch';
 import { matchProfile } from './profile';
 import ClaimCards from './ClaimCards';
-import { NutriScoreStrip, NovaBadge, additiveGrade, nutriGrade } from './foodScores';
+import MarkedText from './MarkedText';
+import FlaggedList from './FlaggedList';
+import { byLine, lowerFirst } from './words';
+import { NutriScoreStrip, NovaBadge, NutriLetter, GradeTile, additiveGrade, flagText } from './foodScores';
 
 const REPORT_REASONS = [
   { value: 'ingredients', label: 'Ingredients are wrong or out of date' },
@@ -30,7 +33,7 @@ function ReportProblem({ productId }) {
 
   if (!open) {
     return (
-      <button type="button" className="lq-report-link" onClick={() => setOpen(true)}>
+      <button type="button" className="lq-link" onClick={() => setOpen(true)}>
         Report a problem with this product
       </button>
     );
@@ -94,9 +97,9 @@ function ReportProblem({ productId }) {
         />
       </label>
 
-      {status === 'error' && <p className="lq-report-error" role="alert">{errorText}</p>}
+      {status === 'error' && <p className="lq-error" role="alert">{errorText}</p>}
 
-      <div className="lq-report-actions">
+      <div className="lq-actions">
         <button type="submit" className="lq-btn-primary" disabled={status === 'sending'}>
           {status === 'sending' ? 'Sending…' : 'Send report'}
         </button>
@@ -130,8 +133,8 @@ function ShareButton({ product, cleanName }) {
     }
   };
   return (
-    <button type="button" className="lq-chip-btn" onClick={share}>
-      {copied ? 'Link copied ✓' : 'Share'}
+    <button type="button" className="lq-chip" onClick={share}>
+      {copied ? 'Link copied' : 'Share'}
     </button>
   );
 }
@@ -154,30 +157,26 @@ function Alternatives({ product, cleanName, onOpenProduct, profile, match }) {
   if (items.length === 0) return null;
   const swap = match && (match.status === 'avoid' || match.status === 'may');
   return (
-    <section className="lq-modal-section" aria-labelledby="lq-alt-heading">
-      <h3 id="lq-alt-heading" className="lq-modal-h3">
-        {swap ? 'Fits your profile' : product.ingredients_text ? 'Fewer additives' : 'Graded options'} in {product.category}
+    <section aria-labelledby="lq-alt-heading">
+      <h3 id="lq-alt-heading">
+        {swap ? 'Fits your profile' : product.ingredients_text ? 'Fewer additives' : 'Graded options'} in {lowerFirst(product.category)}
       </h3>
-      <div className="lq-alt-list">
-        {items.map((alt) => {
-          const g = additiveGrade(Number(alt.risk_count) || 0, true);
-          const ns = nutriGrade(alt.nutriscore_grade);
-          return (
-            <button key={alt.product_id} type="button" className="lq-alt-card" onClick={() => onOpenProduct(alt.product_id)}>
-              <ProductImage photo={alt.photo_url} src={alt.image_url} alt="" size={200} className="lq-alt-photo"
-                fallback={<span className="lq-alt-photo lq-alt-photo-empty" aria-hidden="true" />} />
-              <span className="lq-alt-text">
-                <span className="lq-alt-name">{cleanName(alt.product_name)}</span>
-                <span className="lq-alt-brand">{alt.brand}</span>
+      <ul className="lq-rows">
+        {items.map((alt) => (
+          <li key={alt.product_id}>
+            <button type="button" className="lq-row" onClick={() => onOpenProduct(alt.product_id)}>
+              <ProductImage photo={alt.photo_url} src={alt.image_url} alt="" size={200} className="lq-row-photo"
+                fallback={<span className="lq-row-photo" />} />
+              <span className="lq-row-text">
+                <strong>{cleanName(alt.product_name)}</strong>
+                <span className="lq-muted">{alt.brand}</span>
+                <NutriLetter grade={alt.nutriscore_grade} />
               </span>
-              <span className="lq-alt-badges">
-                <span className={`lq-alt-grade ${g.className}`} aria-label={`Additive grade ${g.grade}`}>{g.grade}</span>
-                {ns && <span className={`lq-mini-badge ns-${ns}`}>Nutri-Score {ns.toUpperCase()}</span>}
-              </span>
+              <GradeTile grade={additiveGrade(Number(alt.risk_count) || 0, true).grade} />
             </button>
-          );
-        })}
-      </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -189,7 +188,7 @@ function NotFound({ code, onScanLabel }) {
       <p>
         We couldn’t find this barcode in LabelIQ or on Open Food Facts, the open database LabelIQ uses.
       </p>
-      <div className="lq-report-actions">
+      <div className="lq-actions">
         <button type="button" className="lq-btn-primary" onClick={onScanLabel}>
           Scan the ingredient label instead
         </button>
@@ -202,7 +201,7 @@ function NotFound({ code, onScanLabel }) {
           Add it to Open Food Facts
         </a>
       </div>
-      <p className="lq-score-note">Adding a product needs a free Open Food Facts account. Once it has an ingredient list, LabelIQ can grade it.</p>
+      <p className="lq-muted">Adding a product needs a free Open Food Facts account. Once it has an ingredient list, LabelIQ can grade it.</p>
     </div>
   );
 }
@@ -254,19 +253,9 @@ function ProductModal({
 
   if (!isOpen) return null;
 
-  const getCategoryStyle = (category = '') => {
-    const lower = category.toLowerCase();
-    if (lower.includes('sugar') || lower.includes('sweetener')) return { bg: '#fffbeb', color: '#b45309' };
-    if (lower.includes('oil') || lower.includes('fat')) return { bg: '#f5f3ff', color: '#6d28d9' };
-    if (lower.includes('preservative') || lower.includes('chemical')) return { bg: '#fef2f2', color: '#dc2626' };
-    if (lower.includes('color') || lower.includes('colour') || lower.includes('dye')) return { bg: '#eff6ff', color: '#1d4ed8' };
-    return { bg: '#f3f4f6', color: '#374151' };
-  };
-
   const ingredients = product?.hidden_ingredients || [];
   const rawIngredients = product?.ingredients_text || null;
   const gradeInfo = additiveGrade(product?.additive_score ?? ingredients.length, Boolean(rawIngredients), ingredients.length);
-  const nutri = nutriGrade(product?.nutriscore_grade);
   const match = matchProfile(product, profile, Boolean(rawIngredients));
 
   return (
@@ -283,213 +272,133 @@ function ProductModal({
           ×
         </button>
 
-        {loading && (
-          <p style={{ textAlign: 'center', padding: '44px 0', color: '#828894', fontWeight: 600 }}>
-            Running additive audit...
-          </p>
-        )}
+        {loading && <p className="lq-muted lq-modal-wait" role="status">Loading…</p>}
 
-        {error && (
-          <div style={{ padding: '16px', backgroundColor: '#fef2f2', color: '#dc2626', borderRadius: '10px', fontSize: '14px', fontWeight: 600 }}>
-            {error}
-          </div>
-        )}
+        {error && <p className="lq-notice is-bad" role="alert">{error}</p>}
 
         {!loading && notFoundCode && <NotFound code={notFoundCode} onScanLabel={onScanLabel} />}
 
         {!loading && !error && product && (
           <>
-            <ProductImage
-              photo={product.photo_url}
-              src={product.image_url}
-              alt={`Packet of ${cleanName(product.product_name)}`}
-              className="lq-modal-photo"
-            />
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '22px', paddingRight: '34px' }}>
-              <div
-                className={gradeInfo.className}
-                style={{
-                  minWidth: '68px',
-                  height: '68px',
-                  borderRadius: '14px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 800
-                }}
-              >
-                <span style={{ fontSize: '26px', lineHeight: 1 }}>{gradeInfo.grade}</span>
-                <span className="lq-grade-box-label">Additive<br />grade</span>
+            <div className="lq-modal-top">
+              <div className="lq-modal-photo">
+                <ProductImage
+                  photo={product.photo_url}
+                  src={product.image_url}
+                  alt={`Packet of ${cleanName(product.product_name)}`}
+                  className="lq-packet"
+                  stand
+                  fallback={<span className="lq-no-photo">No photo yet</span>}
+                />
               </div>
-
-              <div>
-                <div style={{ fontSize: '11px', fontWeight: 700, color: '#828894', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
-                  {product.brand || 'Unknown Brand'} • {product.category || 'Packaged Food'}
+              <div className="lq-modal-words">
+                <h2 id="lq-modal-title">{cleanName(product.product_name)}</h2>
+                <p>{byLine(product)}</p>
+                <div className="lq-modal-actions">
+                  <button
+                    type="button"
+                    className={`lq-chip ${inCompare ? 'is-on' : ''}`}
+                    aria-pressed={inCompare}
+                    onClick={() => onToggleCompare(product.product_id)}
+                    disabled={!inCompare && compareCount >= 3}
+                  >
+                    {inCompare ? 'Added to compare' : compareCount >= 3 ? 'Compare is full (3)' : 'Add to compare'}
+                  </button>
+                  <ShareButton product={product} cleanName={cleanName} />
+                  {inCompare && compareCount >= 2 && (
+                    <button type="button" className="lq-link" onClick={onGoCompare}>Compare {compareCount} products</button>
+                  )}
                 </div>
-                <h2 id="lq-modal-title" style={{ margin: '4px 0 8px 0', color: '#1c1c1c', fontSize: '20px', fontWeight: 800, lineHeight: 1.25 }}>
-                  {cleanName(product.product_name)}
-                </h2>
-                <span
-                  className={gradeInfo.className}
-                  style={{
-                    display: 'inline-block',
-                    padding: '3px 10px',
-                    borderRadius: '999px',
-                    fontSize: '12px',
-                    fontWeight: 700
-                  }}
-                >
-                  {gradeInfo.label}
-                </span>
-                {nutri && (
-                  <span className={`lq-mini-badge ns-${nutri} lq-modal-nutri`}>Nutri-Score {nutri.toUpperCase()}</span>
-                )}
               </div>
             </div>
-
-            <div className="lq-modal-actions">
-              <ShareButton product={product} cleanName={cleanName} />
-              <button
-                type="button"
-                className={`lq-chip-btn ${inCompare ? 'is-on' : ''}`}
-                aria-pressed={inCompare}
-                onClick={() => onToggleCompare(product.product_id)}
-                disabled={!inCompare && compareCount >= 3}
-              >
-                {inCompare ? '✓ In compare' : compareCount >= 3 ? 'Compare is full (3)' : 'Add to compare'}
-              </button>
-              {inCompare && compareCount >= 2 && (
-                <button type="button" className="lq-chip-btn lq-chip-strong" onClick={onGoCompare}>
-                  Compare {compareCount} products →
-                </button>
-              )}
+            <div className="lq-strip lq-modal-strip">
+              <GradeTile grade={gradeInfo.grade} large />
+              <span className="lq-strip-text">
+                <span className="lq-strip-label">{rawIngredients ? 'Additive grade' : 'Not graded'}</span>
+                <strong>{flagText(Boolean(rawIngredients), ingredients.length)}</strong>
+              </span>
+              <NutriLetter grade={product.nutriscore_grade} />
             </div>
 
-            {product.source === 'openfoodfacts' && (
-              <p className="lq-live-note">
-                Not in the LabelIQ catalog yet, so it was looked up live on Open Food Facts and graded with the same rules.
-              </p>
-            )}
+            <div className="lq-modal-body">
+              {product.source === 'openfoodfacts' && (
+                <p className="lq-notice">
+                  This product isn’t in the LabelIQ catalog yet, so we looked it up on Open Food Facts and graded it with the same rules.
+                </p>
+              )}
 
-            <ProfilePanel match={match} onEdit={onEditProfile} />
+              <ProfilePanel match={match} onEdit={onEditProfile} />
 
-            <div style={{ borderTop: '1px solid #e8eaed', paddingTop: '18px' }}>
+              <section aria-labelledby="lq-list-heading">
+                <h3 id="lq-list-heading">What the packet says</h3>
+                {rawIngredients ? (
+                  <MarkedText text={rawIngredients} marks={product.marks} />
+                ) : (
+                  <p className="lq-notice">
+                    {product.ingredients_unreadable
+                      ? 'The ingredient text we have can’t be read. It looks like a blurry photo or a nutrition table, so we can’t grade this product. '
+                      : 'We don’t have an English ingredient list for this product, so we can’t grade it. '}
+                    <button type="button" className="lq-link" onClick={onScanLabel}>Scan the label on the packet</button>
+                  </p>
+                )}
+              </section>
+
+              {rawIngredients && (
+                <section aria-labelledby="lq-flagged-heading">
+                  <h3 id="lq-flagged-heading">What we flagged</h3>
+                  {ingredients.length === 0
+                    ? <p>None of the added sugars, palm oils, synthetic colours or other additives we track are in this list.</p>
+                    : <FlaggedList items={ingredients} marks={product.marks} />}
+                  <button type="button" className="lq-link" onClick={onShowHowWeGrade}>How we grade</button>
+                </section>
+              )}
+
               <ClaimCards claims={product.claims} />
 
-              <h3 style={{ margin: '0 0 12px 0', fontSize: '14px', fontWeight: 800, color: '#1c1c1c', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
-                Flagged Additives
-              </h3>
+              <Alternatives product={product} cleanName={cleanName} onOpenProduct={onOpenProduct} profile={profile} match={match} />
 
-              {!rawIngredients ? (
-                <div style={{ padding: '16px', backgroundColor: '#f3f4f6', border: '1px solid #d1d5db', color: '#555961', borderRadius: '10px', fontSize: '14px', fontWeight: 600 }}>
-                  {product.ingredients_unreadable
-                    ? 'The ingredient text we have for this product can’t be read (it looks like garbled photo text or a nutrition table), so we can’t grade it. Use Scan Label on the packet to check it.'
-                    : 'We don’t have an English ingredient list for this product, so we can’t grade it. Use Scan Label on the packet to check it.'}
-                </div>
-              ) : ingredients.length === 0 ? (
-                <div style={{ padding: '16px', backgroundColor: '#f7fff9', border: '1px solid #c5e8cc', color: '#0c831f', borderRadius: '10px', fontSize: '14px', fontWeight: 600 }}>
-                  No tracked hidden sugars, palm oils, synthetic colours or high-concern INS additives in this ingredient list.
-                </div>
-              ) : (
-                <div style={{ display: 'grid', gap: '10px' }}>
-                  {ingredients.map((item, idx) => {
-                    const pill = getCategoryStyle(item.risk_category);
-                    return (
-                      <div key={idx} className="lq-additive-row">
-                        <div>
-                          <div style={{ fontWeight: 700, color: '#1c1c1c', fontSize: '14px' }}>{item.exact_ingredient}</div>
-                          {item.note && (
-                            <div style={{ fontSize: '12px', color: '#555961', marginTop: '3px', lineHeight: 1.45 }}>{item.note}</div>
-                          )}
-                        </div>
-                        <span
-                          style={{
-                            padding: '4px 10px',
-                            borderRadius: '6px',
-                            fontSize: '11px',
-                            fontWeight: 700,
-                            whiteSpace: 'nowrap',
-                            backgroundColor: pill.bg,
-                            color: pill.color
-                          }}
-                        >
-                          {item.risk_category}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
+              <section aria-labelledby="lq-nutrition-heading">
+                <h3 id="lq-nutrition-heading">Nutrition, processing and allergens</h3>
+                <dl className="lq-facts">
+                  <div>
+                    <dt>Nutri-Score</dt>
+                    <dd><NutriScoreStrip grade={product.nutriscore_grade} /></dd>
+                  </div>
+                  <div>
+                    <dt>Processing</dt>
+                    <dd><NovaBadge group={product.nova_group} /></dd>
+                  </div>
+                  <div>
+                    <dt>Contains</dt>
+                    <dd>
+                      {product.allergens || `${rawIngredients ? 'None listed' : 'Unknown'}, which doesn’t mean it is allergen-free`}
+                    </dd>
+                  </div>
+                  {product.traces && (
+                    <div>
+                      <dt>May contain</dt>
+                      <dd>{product.traces}</dd>
+                    </div>
+                  )}
+                </dl>
+                <p className="lq-muted">
+                  Scores are from Open Food Facts. Allergens are from Open Food Facts and the ingredient list. Always check the packet if you have an allergy.
+                </p>
+              </section>
+
+              {product.product_id && (
+                <section className="lq-modal-end">
+                  <p className="lq-muted">
+                    Data from{' '}
+                    <a href={`https://world.openfoodfacts.org/product/${product.product_id}`} target="_blank" rel="noreferrer">
+                      Open Food Facts
+                    </a>
+                    . If something is wrong, you can correct it there.
+                  </p>
+                  <ReportProblem key={product.product_id} productId={product.product_id} />
+                </section>
               )}
             </div>
-
-            <button type="button" className="lq-report-link" onClick={onShowHowWeGrade}>
-              How are grades worked out?
-            </button>
-
-            <Alternatives product={product} cleanName={cleanName} onOpenProduct={onOpenProduct} profile={profile} match={match} />
-
-            <section className="lq-modal-section" aria-labelledby="lq-nutrition-heading">
-              <h3 id="lq-nutrition-heading" className="lq-modal-h3">Nutrition &amp; Processing</h3>
-              <div className="lq-score-grid">
-                <div>
-                  <div className="lq-score-label">Nutri-Score</div>
-                  <NutriScoreStrip grade={product.nutriscore_grade} />
-                </div>
-                <div>
-                  <div className="lq-score-label">Processing</div>
-                  <NovaBadge group={product.nova_group} />
-                </div>
-              </div>
-
-              <div className="lq-score-label" style={{ marginTop: '14px' }}>Allergens</div>
-              {product.allergens ? (
-                <div className="lq-allergen-list">
-                  <span className="lq-allergen-contains">Contains:</span>
-                  {product.allergens.split(', ').map((a) => (
-                    <span key={a} className="lq-allergen-chip">{a}</span>
-                  ))}
-                </div>
-              ) : (
-                <p className="lq-score-note" style={{ marginTop: 0 }}>
-                  {rawIngredients ? 'None listed.' : 'Unknown.'} This doesn’t mean the product is allergen-free.
-                </p>
-              )}
-              {product.traces && (
-                <div className="lq-allergen-list" style={{ marginTop: '6px' }}>
-                  <span className="lq-allergen-contains">May contain:</span>
-                  {product.traces.split(', ').map((a) => (
-                    <span key={a} className="lq-allergen-chip">{a}</span>
-                  ))}
-                </div>
-              )}
-              <p className="lq-score-note">
-                Scores are from Open Food Facts. Allergens are from Open Food Facts and the ingredient list. Always check the packet if you have an allergy.
-              </p>
-            </section>
-
-            {rawIngredients && (
-              <div style={{ borderTop: '1px solid #e8eaed', marginTop: '20px', paddingTop: '16px' }}>
-                <h4 style={{ margin: '0 0 8px 0', fontSize: '12px', fontWeight: 800, color: '#828894', textTransform: 'uppercase' }}>
-                  Ingredients
-                </h4>
-                <p style={{ margin: 0, fontSize: '13px', lineHeight: '1.6', color: '#555961' }}>
-                  {rawIngredients}
-                </p>
-              </div>
-            )}
-
-            {product.product_id && (
-              <div style={{ marginTop: '16px', fontSize: '12px', color: '#828894' }}>
-                Data from{' '}
-                <a href={`https://world.openfoodfacts.org/product/${product.product_id}`} target="_blank" rel="noreferrer" style={{ color: '#4338ca' }}>
-                  Open Food Facts
-                </a>
-                . Something wrong? You can correct it there.
-              </div>
-            )}
-
-            {product.product_id && <ReportProblem key={product.product_id} productId={product.product_id} />}
           </>
         )}
       </div>
