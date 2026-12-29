@@ -17,7 +17,6 @@ function HowWeGrade({ onBack }) {
   const [rulesError, setRulesError] = useState(false);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
     const controller = new AbortController();
     axios
       .get('/api/rules', { signal: controller.signal, timeout: 70000 })

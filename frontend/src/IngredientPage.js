@@ -70,7 +70,6 @@ function IngredientPage({ slug, onName, onAllIngredients, profile, cleanName, on
   const [tries, setTries] = useState(0);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
     setIngredient(null);
   }, [slug]);
 

@@ -5,6 +5,7 @@ import { matchProfile } from './profile';
 import { GradeTile, NutriLetter, additiveGrade, flagText, nutriGrade, novaGroup } from './foodScores';
 import { HighIn } from './Nutrition';
 import { byLine } from './words';
+import { Icon } from './Icons';
 
 function ShelfItem({ product, profile, cleanName, onOpen }) {
   const graded = Number(product.has_ingredients) === 1;
@@ -23,7 +24,7 @@ function ShelfItem({ product, profile, cleanName, onOpen }) {
           className="lq-packet"
           size={400}
           stand
-          fallback={<span className="lq-no-photo">No photo yet</span>}
+          fallback={<span className="lq-no-photo"><Icon name="packet" size={44} />No photo yet</span>}
         />
       </div>
       <div className="lq-strip">

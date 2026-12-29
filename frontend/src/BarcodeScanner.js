@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Icon } from './Icons';
 
 const isBarcode = (value) => /^\d{8,14}$/.test(value);
 
@@ -110,6 +111,7 @@ function BarcodeScanner({ onFound }) {
         <div className="lq-actions">
           {canUseCamera && !scanning && (
             <button type="button" className="lq-btn-primary" onClick={startCamera} disabled={starting}>
+              <Icon name="scan" size={24} />
               {starting ? 'Starting camera…' : 'Scan with camera'}
             </button>
           )}
@@ -124,18 +126,21 @@ function BarcodeScanner({ onFound }) {
           </label>
         </div>
 
-        <form className="lq-field-row" onSubmit={submitTyped}>
-          <input
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            placeholder="Or type the number"
-            aria-label="Barcode number"
-            maxLength={20}
-          />
-          <button type="submit" className="lq-btn-secondary">Look up</button>
+        <form className="lq-barcode-typed" onSubmit={submitTyped}>
+          <label htmlFor="lq-barcode-number">Or type the number under the bars</label>
+          <div className="lq-field-row">
+            <input
+              id="lq-barcode-number"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              placeholder="8901063139190"
+              maxLength={20}
+            />
+            <button type="submit" className="lq-btn-secondary">Look up</button>
+          </div>
         </form>
       </div>
 

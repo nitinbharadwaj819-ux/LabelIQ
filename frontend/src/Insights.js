@@ -1,5 +1,6 @@
 import React from 'react';
 import ProductImage from './ProductImage';
+import { NoRowPhoto } from './Icons';
 
 function Insights({ status, brands, products, onRetry, onOpen, cleanName }) {
   if (status === 'error') {
@@ -12,7 +13,19 @@ function Insights({ status, brands, products, onRetry, onOpen, cleanName }) {
       </div>
     );
   }
-  if (status !== 'done') return <p className="lq-wrap lq-page lq-muted" role="status">Loading…</p>;
+  if (status !== 'done') {
+    return (
+      <div className="lq-wrap lq-page">
+        <h1 className="lq-page-title">Most flagged brands and products</h1>
+        <p className="lq-lead" role="status">Loading…</p>
+        <div className="lq-insights" aria-hidden="true">
+          {[0, 1].map((column) => (
+            <div key={column} className="lq-waiting-rows">{Array.from({ length: 7 }, (_, i) => <span key={i} />)}</div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const most = Math.max(1, ...brands.map((b) => Number(b.avg_flags) || 0));
   return (
@@ -52,7 +65,7 @@ function Insights({ status, brands, products, onRetry, onOpen, cleanName }) {
               <li key={p.product_id}>
                 <button type="button" className="lq-row" onClick={() => onOpen(p.product_id)}>
                   <ProductImage photo={p.photo_url} src={p.image_url} alt="" className="lq-row-photo" size={200}
-                    fallback={<span className="lq-row-photo" />} />
+                    fallback={<NoRowPhoto />} />
                   <span className="lq-row-text">
                     <strong>{cleanName(p.product_name)}</strong>
                     <span className="lq-muted">{p.brand}</span>

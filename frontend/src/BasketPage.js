@@ -7,6 +7,8 @@ import { matchProfile } from './profile';
 import { GradeTile, additiveGrade } from './foodScores';
 import { basketScore, inBasket } from './basket';
 import { REQUEST_TIMEOUT_MS } from './search';
+import EmptyState from './EmptyState';
+import { NoRowPhoto } from './Icons';
 
 const gradeOf = (item) => additiveGrade(Number(item.risk_count) || 0, Number(item.has_ingredients) === 1).grade;
 const basketGrade = (items) => {
@@ -28,7 +30,7 @@ function BasketRow({ item, profile, cleanName, onOpen, children, label }) {
   return (
     <div className="lq-basket-row">
       <ProductImage photo={item.photo_url} src={item.image_url} alt="" size={200} className="lq-row-photo"
-        fallback={<span className="lq-row-photo" />} />
+        fallback={<NoRowPhoto />} />
       <div className="lq-row-text">
         {label && <span className="lq-muted">{label}</span>}
         <button type="button" className="lq-link" onClick={() => onOpen(item.product_id)}>{cleanName(item.product_name)}</button>
@@ -44,17 +46,13 @@ function BasketRow({ item, profile, cleanName, onOpen, children, label }) {
   );
 }
 
-function BasketPage({ entries, profile, cleanName, onOpen, onTakeOut, onPutBack, onSwap, onEmpty, onForget, onScan }) {
+function BasketPage({ entries, profile, cleanName, onOpen, onTakeOut, onPutBack, onSwap, onEmpty, onForget, onScan, onBrowse }) {
   const kept = useMemo(() => inBasket(entries), [entries]);
   const before = entries.filter((entry) => !entry.in_basket);
   const ids = kept.map((entry) => entry.product_id).join(',');
   const avoid = profile.join(',');
   const [found, setFound] = useState({}); // id -> the API's current details, with a swap
   const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
 
   useEffect(() => {
     if (!ids) return undefined;
@@ -87,12 +85,18 @@ function BasketPage({ entries, profile, cleanName, onOpen, onTakeOut, onPutBack,
       </p>
 
       {items.length === 0 ? (
-        <div className="lq-notice">
-          <p>
-            <strong>Your basket is empty.</strong> Scan a barcode, or open any product and choose “Add to basket”.
-          </p>
-          <button type="button" className="lq-btn-primary" onClick={onScan}>Scan a packet</button>
-        </div>
+        <EmptyState
+          title="Your basket is empty"
+          actions={(
+            <>
+              <button type="button" className="lq-btn-primary" onClick={onScan}>Scan a packet</button>
+              <button type="button" className="lq-btn-secondary" onClick={onBrowse}>Browse the catalog</button>
+            </>
+          )}
+        >
+          Scan a barcode, or open any product and choose “Add to basket”. You’ll get one grade for everything, and
+          swaps with fewer additives.
+        </EmptyState>
       ) : (
         <>
           <section className="lq-basket-grade" aria-label="Basket grade">

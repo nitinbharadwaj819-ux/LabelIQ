@@ -104,7 +104,7 @@ function LabelScanner({ profile, onEditProfile }) {
         <p className="lq-muted">Crop close to the ingredients for the best reading. Your photo stays on this device.</p>
 
         <div className="lq-actions">
-          <label className="lq-btn-primary lq-file">
+          <label className="lq-btn-secondary lq-file">
             Upload a photo of the list
             <input
               type="file"

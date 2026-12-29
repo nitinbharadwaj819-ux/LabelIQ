@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import './App.css';
 import ProductModal from './ProductModal';
@@ -11,6 +11,7 @@ import Hero from './Hero';
 import Insights from './Insights';
 import IngredientPage from './IngredientPage';
 import BasketPage from './BasketPage';
+import { Icon } from './Icons';
 import { ProductShelf, EmptyShelf } from './ProductShelf';
 import { loadProfile, saveProfile } from './profile';
 import { REQUEST_TIMEOUT_MS, SORTS, fetchProducts } from './search';
@@ -53,6 +54,30 @@ function cleanName(rawString) {
 }
 
 const SLOW_NOTICE_AFTER_MS = 4000;
+
+// Up to this width the sections sit in a bar at the bottom of the screen, with Scan in the middle
+// (App.css uses the same width). On wider screens Scan is the button at the end of the header.
+const PHONE = '(max-width: 900px)';
+const PHONE_NAV = ['search', 'analytics', 'scanner', 'basket', 'profile'];
+const WIDE_NAV = ['search', 'analytics', 'profile', 'basket', 'scanner'];
+const NAV = {
+  search: { label: 'Catalog', icon: 'catalog' },
+  analytics: { label: 'Insights', icon: 'insights' },
+  profile: { label: 'Profile', icon: 'profile' },
+  basket: { label: 'Basket', icon: 'basket' },
+  scanner: { label: 'Scan', icon: 'scan' }
+};
+
+function usePhoneNav() {
+  const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches);
+  useEffect(() => {
+    const media = window.matchMedia(PHONE);
+    const update = () => setPhone(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  return phone;
+}
 
 // Each page has its own address, so links can be shared. /product/<barcode> opens a product, and
 // /ingredient/<name> is the page of a tracked ingredient
@@ -105,13 +130,33 @@ function App() {
     pagePathRef.current = pathOf(activeTab, ingredient);
   }, [activeTab, ingredient]);
 
+  // A new page starts at the top, with the keyboard and screen reader there too. Back returns to
+  // where that page was left.
+  const mainRef = useRef(null);
+  const pageRef = useRef(pathOf(activeTab, ingredient));
+  const scrollRef = useRef({}); // page address -> how far down it was left
+  const wentBackRef = useRef(false);
+  const phoneNav = usePhoneNav();
+  useLayoutEffect(() => {
+    const page = pathOf(activeTab, ingredient);
+    if (page === pageRef.current) return;
+    pageRef.current = page;
+    window.scrollTo(0, wentBackRef.current ? scrollRef.current[page] || 0 : 0);
+    wentBackRef.current = false;
+    mainRef.current?.focus({ preventScroll: true });
+  }, [activeTab, ingredient]);
+  const rememberScroll = () => { scrollRef.current[pageRef.current] = window.scrollY; };
+
   const goTab = (tab) => {
+    rememberScroll();
+    if (tab === activeTab) window.scrollTo(0, 0);
     setActiveTab(tab);
     if (window.location.pathname !== TAB_PATHS[tab]) window.history.pushState(null, '', TAB_PATHS[tab]);
   };
 
   // Search state
   const [query, setQuery] = useState('');
+  const searchRef = useRef(null);
   const [activeSearchLabel, setActiveSearchLabel] = useState('chips');
   const [results, setResults] = useState([]);
   const [total, setTotal] = useState(0); // all matches, of which `results` are loaded so far
@@ -282,6 +327,7 @@ function App() {
     e.preventDefault();
     if (!query.trim()) return;
     showResults();
+    mainRef.current?.focus({ preventScroll: true }); // also puts the phone's keyboard away
     runSearch(query, undefined, filters, sort, profile);
   };
 
@@ -398,6 +444,7 @@ function App() {
 
   // Leave an open pop-up for another page without leaving its address in the history
   const leaveModalTo = (tab) => {
+    rememberScroll();
     resetModal();
     setActiveTab(tab);
     window.history.replaceState(null, '', TAB_PATHS[tab]);
@@ -405,6 +452,7 @@ function App() {
 
   // Added on top of an open pop-up's address, so Back returns to the product
   const goIngredient = (slug) => {
+    rememberScroll();
     resetModal();
     if (slug !== ingredient) setIngredientName(null);
     setIngredient(slug);
@@ -435,6 +483,7 @@ function App() {
         setSelectedProduct(null);
         setModalError(null);
         setModalNotFound(null);
+        wentBackRef.current = pathOf(route.tab, route.ingredient) !== pageRef.current;
         if (route.ingredient) setIngredient(route.ingredient);
         setActiveTab(route.tab);
       }
@@ -453,19 +502,25 @@ function App() {
   }, [isModalOpen, selectedProduct, activeTab, ingredientName]);
 
   const shelf = QUICK_SHELVES.find((item) => item.query === activeSearchLabel.toLowerCase());
-  const navButton = (tab, label) => (
+  const navButton = (tab) => (
     <button
+      key={tab}
       type="button"
-      onClick={() => goTab(tab)}
+      onClick={() => (tab === 'search' && activeTab === 'search' ? goHome() : goTab(tab))}
       aria-current={activeTab === tab ? 'page' : undefined}
-      className="lq-nav-btn"
+      className={`lq-nav-btn ${tab === 'scanner' ? 'is-scan' : ''}`}
     >
-      {label}
+      <span className="lq-nav-icon"><Icon name={NAV[tab].icon} size={24} /></span>
+      {NAV[tab].label}
+      {tab === 'basket' && basketCount > 0 && (
+        <span className="lq-nav-count"><span className="lq-visually-hidden">, products: </span>{basketCount}</span>
+      )}
     </button>
   );
 
   return (
     <div className={compareIds.length > 0 && activeTab !== 'compare' ? 'lq-has-tray' : undefined} onClickCapture={onIngredientLink}>
+      <a className="lq-skip" href="#main" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); }}>Skip to the page</a>
       <header className="lq-header">
         <div className="lq-wrap lq-header-inner">
           <button type="button" className="lq-logo" onClick={goHome} aria-label="LabelIQ home">
@@ -474,6 +529,7 @@ function App() {
 
           <form className="lq-search" role="search" onSubmit={handleSearchSubmit}>
             <input
+              ref={searchRef}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -481,25 +537,17 @@ function App() {
               aria-label="Search products or brands"
               enterKeyHint="search"
             />
-            <button type="submit" aria-label="Search">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-                <circle cx="10.5" cy="10.5" r="7" />
-                <line x1="21" y1="21" x2="15.8" y2="15.8" />
-              </svg>
-            </button>
+            {query && (
+              <button type="button" className="lq-search-clear" aria-label="Clear the search box"
+                onClick={() => { setQuery(''); searchRef.current?.focus(); }}>
+                <Icon name="close" size={16} />
+              </button>
+            )}
+            <button type="submit" aria-label="Search"><Icon name="search" size={21} /></button>
           </form>
 
           <nav className="lq-nav" aria-label="Sections">
-            {navButton('search', 'Catalog')}
-            {navButton('analytics', 'Insights')}
-            {navButton('profile', 'Profile')}
-            {navButton('basket', (
-              <>
-                Basket
-                {basketCount > 0 && <span className="lq-nav-count"><span className="lq-visually-hidden">, products: </span>{basketCount}</span>}
-              </>
-            ))}
-            {navButton('scanner', 'Scan')}
+            {(phoneNav ? PHONE_NAV : WIDE_NAV).map(navButton)}
           </nav>
         </div>
       </header>
@@ -510,7 +558,7 @@ function App() {
         </p>
       )}
 
-      <main>
+      <main id="main" ref={mainRef} tabIndex={-1}>
         {activeTab === 'search' && (
           <>
             {!browsing && (
@@ -540,31 +588,31 @@ function App() {
                 <p role="status">
                   {loading ? 'Loading…' : searchError ? '' : `${total} ${total === 1 ? 'product' : 'products'}`}
                 </p>
+                {anyFilter && <button type="button" className="lq-link" onClick={clearFilters}>Clear filters</button>}
               </div>
 
-              <div className="lq-filters" role="group" aria-label="Filter results">
-                <button
-                  type="button"
-                  className={`lq-chip ${filters.fits ? 'is-on' : ''}`}
-                  aria-pressed={profile.length > 0 ? filters.fits : undefined}
-                  onClick={() => (profile.length > 0 ? toggleFilter('fits') : goTab('profile'))}
-                >
-                  {profile.length > 0 ? 'Fits my profile' : 'Set up my food profile'}
-                </button>
-                {FILTERS.map((f) => (
+              <div className="lq-filters">
+                <div className="lq-filter-chips" role="group" aria-label="Filter results">
                   <button
-                    key={f.key}
                     type="button"
-                    className={`lq-chip ${filters[f.key] ? 'is-on' : ''}`}
-                    aria-pressed={filters[f.key]}
-                    onClick={() => toggleFilter(f.key)}
+                    className={`lq-chip ${filters.fits ? 'is-on' : ''}`}
+                    aria-pressed={profile.length > 0 ? filters.fits : undefined}
+                    onClick={() => (profile.length > 0 ? toggleFilter('fits') : goTab('profile'))}
                   >
-                    {f.label}
+                    {profile.length > 0 ? 'Fits my profile' : 'Set up my food profile'}
                   </button>
-                ))}
-                {anyFilter && (
-                  <button type="button" className="lq-link" onClick={clearFilters}>Clear filters</button>
-                )}
+                  {FILTERS.map((f) => (
+                    <button
+                      key={f.key}
+                      type="button"
+                      className={`lq-chip ${filters[f.key] ? 'is-on' : ''}`}
+                      aria-pressed={filters[f.key]}
+                      onClick={() => toggleFilter(f.key)}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
                 <label className="lq-sort">
                   Sort by
                   <select value={sort} onChange={(e) => changeSort(e.target.value)}>
@@ -673,6 +721,7 @@ function App() {
             onEmpty={() => setBasket(emptyBasket)}
             onForget={() => setBasket(forgetHistory)}
             onScan={() => goTab('scanner')}
+            onBrowse={() => goTab('search')}
           />
         )}
 
@@ -705,9 +754,9 @@ function App() {
             <strong>{compareIds.length} of 3</strong> picked{compareIds.length < 2 ? '. Add one more to compare.' : ''}
           </span>
           <span className="lq-tray-actions">
-            <button type="button" className="lq-btn-primary" disabled={compareIds.length < 2} onClick={() => goTab('compare')}>
-              Compare
-            </button>
+            {compareIds.length >= 2 && (
+              <button type="button" className="lq-btn-primary" onClick={() => goTab('compare')}>Compare</button>
+            )}
             <button type="button" className="lq-link" onClick={() => setCompareIds([])}>Clear</button>
           </span>
         </div>

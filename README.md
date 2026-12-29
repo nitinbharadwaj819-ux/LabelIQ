@@ -76,6 +76,7 @@
 - **My basket:** every barcode scanned is saved to a basket, which gets one grade for the whole shop, a count of the sugary products and a swap with fewer additives where there is one. Products taken out stay in the scan history. Both are stored only in the browser.
 - **My food profile:** pick from 14 allergens and 6 other ingredients to avoid, and every product, barcode and label scan is checked against them. The profile is stored only in the browser.
 - **Shareable links:** every product has its own address (`/product/<barcode>`) with a link preview.
+- **Made for phones first:** the sections sit in a bar at the bottom with Scan in the middle, a product's buttons stay in reach while you read, and everything to press is large enough for a thumb.
 - **Installable app** with an offline copy of the interface, a responsive layout, keyboard and screen-reader support, and reduced-motion support.
 - **Problem reports** on each product.
 
@@ -330,6 +331,8 @@ frontend/
   src/App.css            All styles, with design notes at the top
   src/Hero.js            Home page packets to flip over (data in heroExamples.json)
   src/ProductShelf.js    Product cards
+  src/Icons.js           The icon set
+  src/EmptyState.js      What an empty basket or comparison shows
   src/ProductModal.js    Product pop-up and report form
   src/MarkedText.js      Ingredient list with the flagged ingredients marked
   src/FlaggedList.js     Flagged ingredients, grouped and explained

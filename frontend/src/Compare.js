@@ -4,6 +4,7 @@ import ProductImage from './ProductImage';
 import { ProfileBadge } from './ProfileMatch';
 import { NutritionLevels } from './Nutrition';
 import { matchProfile } from './profile';
+import EmptyState from './EmptyState';
 import { additiveGrade, flagText, GradeTile, NutriScoreStrip, NovaBadge } from './foodScores';
 
 const flagNames = (product) => [...new Set((product.hidden_ingredients || []).map((f) => f.exact_ingredient))];
@@ -41,9 +42,12 @@ function Compare({ ids, onRemove, onOpen, onBack, cleanName, profile }) {
       <h1 className="lq-page-title">Compare products</h1>
 
       {ids.length < 2 ? (
-        <p className="lq-notice">
-          Open a product and choose <strong>Add to compare</strong>. You can compare up to 3 products side by side.
-        </p>
+        <EmptyState
+          title={ids.length === 1 ? 'Pick one more product' : 'Pick 2 or 3 products'}
+          actions={<button type="button" className="lq-btn-primary" onClick={onBack}>Browse the catalog</button>}
+        >
+          Open a product and choose “Add to compare”. Their additives, sugar, fat and salt will sit side by side here.
+        </EmptyState>
       ) : (
         <div className="lq-compare-grid" style={{ '--cols': ids.length }}>
           {ids.map((id) => {

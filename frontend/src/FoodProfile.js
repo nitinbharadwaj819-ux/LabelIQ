@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { PROFILE_GROUPS } from './profile';
 import { ProfileBadge } from './ProfileMatch';
 
@@ -10,10 +10,6 @@ const RESULTS = [
 ];
 
 function FoodProfile({ profile, onChange, onShowFits, onBack }) {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
   const toggle = (key) => onChange(profile.includes(key) ? profile.filter((k) => k !== key) : [...profile, key]);
 
   return (

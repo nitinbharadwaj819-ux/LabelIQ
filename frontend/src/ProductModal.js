@@ -10,6 +10,7 @@ import AddList from './AddList';
 import { addedHere, validBarcode } from './addedLists';
 import { HighIn, NutritionPanel } from './Nutrition';
 import { byLine, lowerFirst } from './words';
+import { Icon, NoRowPhoto } from './Icons';
 import { NutriScoreStrip, NovaBadge, NutriLetter, GradeTile, additiveGrade, flagText } from './foodScores';
 
 const REPORT_REASONS = [
@@ -136,8 +137,9 @@ function ShareButton({ product, cleanName }) {
     }
   };
   return (
-    <button type="button" className="lq-chip" onClick={share}>
-      {copied ? 'Link copied' : 'Share'}
+    <button type="button" className="lq-chip lq-share" onClick={share}>
+      <Icon name={copied ? 'check' : 'share'} size={19} />
+      <span role="status">{copied ? 'Link copied' : 'Share'}</span>
     </button>
   );
 }
@@ -169,7 +171,7 @@ function Alternatives({ product, cleanName, onOpenProduct, profile, match }) {
           <li key={alt.product_id}>
             <button type="button" className="lq-row" onClick={() => onOpenProduct(alt.product_id)}>
               <ProductImage photo={alt.photo_url} src={alt.image_url} alt="" size={200} className="lq-row-photo"
-                fallback={<span className="lq-row-photo" />} />
+                fallback={<NoRowPhoto />} />
               <span className="lq-row-text">
                 <strong>{cleanName(alt.product_name)}</strong>
                 <span className="lq-muted">{alt.brand}</span>
@@ -293,10 +295,15 @@ function ProductModal({
       >
         <button type="button" className="lq-modal-close" onClick={adding ? () => setAddingTo(null) : onClose}
           aria-label={adding ? 'Back to the product' : 'Close'} ref={closeRef}>
-          ×
+          <Icon name="close" size={20} />
         </button>
 
-        {loading && <p className="lq-muted lq-modal-wait" role="status">Loading…</p>}
+        {loading && (
+          <div className="lq-modal-wait">
+            <p role="status">Loading…</p>
+            <div className="lq-strip" aria-hidden="true" />
+          </div>
+        )}
 
         {error && <p className="lq-notice is-bad" role="alert">{error}</p>}
 
@@ -327,7 +334,7 @@ function ProductModal({
                   alt={`Packet of ${cleanName(product.product_name)}`}
                   className="lq-packet"
                   stand
-                  fallback={<span className="lq-no-photo">No photo yet</span>}
+                  fallback={<span className="lq-no-photo"><Icon name="packet" size={44} />No photo yet</span>}
                 />
               </div>
               <div className="lq-modal-words">
@@ -336,27 +343,33 @@ function ProductModal({
                 <div className="lq-modal-actions">
                   <button
                     type="button"
-                    className={`lq-chip ${inBasket ? 'is-on' : ''}`}
+                    className={inBasket ? 'lq-btn-secondary' : 'lq-btn-primary'}
                     aria-pressed={inBasket}
                     onClick={() => onToggleBasket(product, inBasket)}
                     disabled={!inBasket && basketFull}
                   >
-                    {inBasket ? 'In my basket' : basketFull ? 'Basket is full' : 'Add to basket'}
+                    {inBasket && <Icon name="check" size={18} />}
+                    {inBasket ? 'In basket' : basketFull ? 'Basket is full' : 'Add to basket'}
                   </button>
                   <button
                     type="button"
-                    className={`lq-chip ${inCompare ? 'is-on' : ''}`}
+                    className={inCompare ? 'lq-btn-secondary' : 'lq-chip'}
                     aria-pressed={inCompare}
                     onClick={() => onToggleCompare(product.product_id)}
                     disabled={!inCompare && compareCount >= 3}
                   >
-                    {inCompare ? 'Added to compare' : compareCount >= 3 ? 'Compare is full (3)' : 'Add to compare'}
+                    {inCompare && <Icon name="check" size={18} />}
+                    {inCompare ? 'In compare' : compareCount >= 3 ? 'Compare is full (3)' : 'Add to compare'}
                   </button>
                   <ShareButton product={product} cleanName={cleanName} />
-                  {inCompare && compareCount >= 2 && (
-                    <button type="button" className="lq-link" onClick={onGoCompare}>Compare {compareCount} products</button>
+                  {(inBasket || (inCompare && compareCount >= 2)) && (
+                    <div className="lq-modal-next">
+                      {inCompare && compareCount >= 2 && (
+                        <button type="button" className="lq-link" onClick={onGoCompare}>Compare {compareCount} products</button>
+                      )}
+                      {inBasket && <button type="button" className="lq-link" onClick={onGoBasket}>See my basket</button>}
+                    </div>
                   )}
-                  {inBasket && <button type="button" className="lq-link" onClick={onGoBasket}>See my basket</button>}
                 </div>
               </div>
             </div>
