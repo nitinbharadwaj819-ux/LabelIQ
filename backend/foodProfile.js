@@ -73,6 +73,9 @@ const MAY_CONTAIN = new RegExp(
 // "Flavouring (milk)" is how real allergens are declared, so that still counts.
 const FLAVOUR_BEFORE = /\bartificial[\s\-–(:]*$/i;
 const FLAVOUR_AFTER = /^\s*(?:(?!(?:and|with|added|natural|nature|artificial|contains?)\b)[a-z]+\s+)?flavou?r/i;
+// "(Vanilla, milky cocoa) flavouring substances": one of the flavours listed in a bracket. It
+// still counts as "contains", but a real ingredient is a better reason to show.
+const IN_FLAVOUR_LIST = /^[^()[\]{}]*[)\]}]\s*(?:[a-z]+\s+)?flavou?r/i;
 
 // Every wording that names this allergen. "Gluten-free" and "no milk" don't count.
 function findWords(text, patterns) {
@@ -86,7 +89,8 @@ function findWords(text, patterns) {
             const number = match[0].match(/\b22[0-8]\b/); // a sulphite code, maybe inside a long bracket
             found.push({
                 word: number ? `INS ${number[0]}` : match[0].replace(/\s+/g, ' ').trim().toLowerCase(),
-                flavour: FLAVOUR_BEFORE.test(before) || FLAVOUR_AFTER.test(after)
+                flavour: FLAVOUR_BEFORE.test(before) || FLAVOUR_AFTER.test(after),
+                flavourList: IN_FLAVOUR_LIST.test(after)
             });
         }
     }
@@ -128,15 +132,16 @@ function profileFacts(text, flags = [], product = {}) {
 
     for (const { key, name, patterns } of ALLERGENS) {
         const found = findWords(list, patterns);
-        const real = found.find((f) => !f.flavour);
+        const named = found.filter((f) => !f.flavour);
+        const real = named.find((f) => !f.flavourList) || named[0];
         const maybe = findWords(advice, patterns)[0];
         if (real) contains[key] = real.word;
         else if (maybe) mayContain[key] = maybe.word;
         else if (taggedNames.has(name)) contains[key] = '';
         else if (found.length) mayContain[key] = `${found[0].word} flavouring`;
         else {
-            const named = findWords(productName, patterns)[0];
-            if (named) mayContain[key] = `${named.word} in the product name`;
+            const inName = findWords(productName, patterns)[0];
+            if (inName) mayContain[key] = `${inName.word} in the product name`;
         }
     }
     const everything = [list, productName, product.category].join(' . ');

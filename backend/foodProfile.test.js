@@ -61,6 +61,16 @@ test('keeps the wording it found, and allergens only Open Food Facts lists', () 
   assert.strictEqual(facts.contains.eggs, '');
 });
 
+test('names a real ingredient rather than one of the flavours in a bracket', () => {
+  // Bourbon biscuits
+  const bourbon = read('Whey powder, nature identical & artificial (vanilla, milky cocoa & chocolate) flavouring substances, raising agents [500(ii)]');
+  assert.strictEqual(bourbon.contains.milk, 'whey');
+  // With nothing better to show it is still a warning: a missed allergen is worse than a false alarm
+  assert.strictEqual(read('Rice, salt, (vanilla & milk) flavouring substances').contains.milk, 'milk');
+  // A bracket after "flavouring" is how real allergens are declared
+  assert.strictEqual(read('Rice, flavouring (milk), salt').contains.milk, 'milk');
+});
+
 test('the name and category catch what a cut-short list leaves out', () => {
   const chutney = read('Roasted chana, garlic, salt', { product_name: 'Garlic peanut chutney powder' });
   assert.deepStrictEqual(Object.keys(chutney.may_contain), ['peanuts']);
